@@ -8,6 +8,10 @@ use Illuminate\Validation\ValidationException;
 class CreateTeacherAssignment extends CreateRecord
 {
     protected static string $resource = TeacherAssignmentResource::class;
+ protected static bool $canCreateAnother=false;
+protected function getRedirectUrl():string{
+    return $this->getResource()::getUrl('index');
+}
 
     protected function mutateFormDataBeforeCreate(array $data): array
     {

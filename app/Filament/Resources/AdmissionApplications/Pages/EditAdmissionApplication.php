@@ -21,8 +21,10 @@ class EditAdmissionApplication extends EditRecord
     protected static string $resource = AdmissionApplicationResource::class;
 
     private bool $sectionAssignmentCleared = false;
-
-    protected function mutateFormDataBeforeSave(array $data): array
+ protected static bool $canCreateAnother=false;
+protected function getRedirectUrl():string{
+    return $this->getResource()::getUrl('index');
+}protected function mutateFormDataBeforeSave(array $data): array
     {
         $editableFields = [
             'student_name',

@@ -2,4 +2,9 @@
 namespace App\Filament\Resources\Sections\Pages;
 use App\Filament\Resources\Sections\SectionResource;
 use Filament\Resources\Pages\EditRecord;
-class EditSection extends EditRecord { protected static string $resource=SectionResource::class; }
+class EditSection extends EditRecord {
+     protected static string $resource=SectionResource::class;
+      protected static bool $canCreateAnother=false;
+protected function getRedirectUrl():string{
+    return $this->getResource()::getUrl('index');
+} }

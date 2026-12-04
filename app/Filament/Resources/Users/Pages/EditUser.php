@@ -13,7 +13,10 @@ use Filament\Resources\Pages\EditRecord;
 class EditUser extends EditRecord
 {
     protected static string $resource = UserResource::class;
-
+    protected static bool $canCreatAnother=false;
+protected function getRedirectUrl():string{
+    return $this->getResource()::getUrl('index');
+}
     protected array $auditBefore = [];
 
     protected function afterFill(): void

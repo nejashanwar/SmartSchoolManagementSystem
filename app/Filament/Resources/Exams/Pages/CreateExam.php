@@ -9,7 +9,11 @@ use Illuminate\Validation\ValidationException;
 class CreateExam extends CreateRecord
 {
     protected static string $resource = ExamResource::class;
-
+    //this hide of create another button
+ protected static bool $canCreateAnother=false;
+protected function getRedirectUrl():string{
+    return $this->getResource()::getUrl('index');
+}
     protected function mutateFormDataBeforeCreate(array $data): array
     {
         $exists = Exam::query()

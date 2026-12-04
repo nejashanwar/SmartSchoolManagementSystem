@@ -14,6 +14,12 @@ class AccessControlSeeder extends Seeder
         app(PermissionRegistrar::class)->forgetCachedPermissions();
 
         $permissions = [
+            'ViewAny:Timetable',
+'View:Timetable',
+'Create:Timetable',
+'Update:Timetable',
+'Delete:Timetable',
+'Publish:Timetable',
             'ViewAny:User', 'View:User', 'Create:User', 'Update:User',
             'ViewAny:Role', 'View:Role', 'Create:Role', 'Update:Role', 'Delete:Role', 'DeleteAny:Role',
             'Restore:Role', 'ForceDelete:Role', 'ForceDeleteAny:Role', 'RestoreAny:Role', 'Replicate:Role', 'Reorder:Role',
@@ -40,6 +46,12 @@ class AccessControlSeeder extends Seeder
             'ViewAny:GradeScale', 'View:GradeScale', 'Create:GradeScale', 'Update:GradeScale', 'Delete:GradeScale', 'DeleteAny:GradeScale',
             'ViewAny:Result', 'View:Result', 'Publish:Result',
             'Generate:Result',
+            'Process:AcademicYearResults',
+            'ViewAny:GradeMonthlyFee', 'View:GradeMonthlyFee', 'Create:GradeMonthlyFee',
+            'ViewAny:GradeRegistrationFee', 'View:GradeRegistrationFee', 'Create:GradeRegistrationFee', 'Update:GradeRegistrationFee',
+            'ViewAny:StudentFeeInvoice', 'View:StudentFeeInvoice', 'Create:StudentFeeInvoice',
+            'ViewAny:FeePayment', 'View:FeePayment', 'Create:FeePayment',
+            'View:FeeOverview',
         ];
 
         foreach ($permissions as $permission) {
@@ -55,6 +67,16 @@ class AccessControlSeeder extends Seeder
         foreach (['TEACHER', 'STUDENT', 'PARENT', 'CASHIER'] as $name) {
             Role::findOrCreate($name, 'web');
         }
+
+        Role::findByName('CASHIER', 'web')->syncPermissions([
+            'ViewAny:StudentFeeInvoice',
+            'View:StudentFeeInvoice',
+            'Create:StudentFeeInvoice',
+            'ViewAny:FeePayment',
+            'View:FeePayment',
+            'Create:FeePayment',
+            'View:FeeOverview',
+        ]);
 
         app(PermissionRegistrar::class)->forgetCachedPermissions();
     }

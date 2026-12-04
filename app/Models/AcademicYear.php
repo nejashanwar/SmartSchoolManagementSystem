@@ -35,6 +35,25 @@ class AcademicYear extends Model
     public function terms(): HasMany { return $this->hasMany(Term::class); }
     public function sections(): HasMany { return $this->hasMany(Section::class); }
 
+    public function gradeMonthlyFees(): HasMany
+    {
+        return $this->hasMany(GradeMonthlyFee::class);
+    }
+
+    public function feeInvoices(): HasMany
+    {
+        return $this->hasMany(StudentFeeInvoice::class);
+    }
+    
+public function registrationFees(): HasMany
+{
+    return $this->hasMany(GradeRegistrationFee::class);
+}
+
+public function studentEnrollments(): HasMany
+{
+    return $this->hasMany(StudentAcademicEnrollment::class);
+}
     public function isAdmissionOpen(): bool
     {
         $now = now();

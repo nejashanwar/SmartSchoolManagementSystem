@@ -6,6 +6,7 @@ use App\Models\AuditEvent;
 use App\Models\Exam;
 use App\Models\Result;
 use App\Models\User;
+use App\Models\Timetable;
 use App\Services\BuildStudentReportCard;
 use App\Services\StudentAttendanceReport;
 use Illuminate\Http\RedirectResponse;
@@ -68,6 +69,38 @@ class StudentPortalController extends Controller
         }
 
         $student = $user->student()->with(['grade', 'academicYear', 'section', 'application'])->firstOrFail();
+
+        // Use the student's latest completed academic enrollment, not stale student.section_id.
+        $currentEnrollment = $student->academicEnrollments()
+            ->where('status', 'completed')
+            ->with(['academicYear', 'grade', 'section'])
+            ->orderByDesc('completed_at')
+            ->orderByDesc('id')
+            ->first();
+
+        $publishedTimetables = collect();
+
+        if ($currentEnrollment && $currentEnrollment->section_id) {
+            $publishedTimetables = Timetable::query()
+                ->with([
+                    'academicYear',
+                    'term',
+                    'section.grade',
+                    'entries' => fn ($query) => $query
+                        ->with([
+                            'teacherAssignment.subject',
+                            'teacherAssignment.teacherProfile.user',
+                        ])
+                        ->orderBy('weekday')
+                        ->orderBy('starts_at'),
+                ])
+                ->where('status', Timetable::STATUS_PUBLISHED)
+                ->where('academic_year_id', $currentEnrollment->academic_year_id)
+                ->where('section_id', $currentEnrollment->section_id)
+                ->orderBy('term_id')
+                ->get();
+        }
+
         $subjectAssignments = $student->section
             ? $student->section->teacherAssignments()
                 ->with(['subject', 'teacherProfile.user'])
@@ -85,7 +118,16 @@ class StudentPortalController extends Controller
         $results = $student->results()->where('status', 'published')->with(['exam.examType', 'exam.term'])->orderByDesc('published_at')->get();
         $monthlyAttendance = $attendanceReport->for($student);
 
-        return view('student.dashboard', compact('student', 'subjectAssignments', 'attendanceSummary', 'exams', 'results', 'monthlyAttendance'));
+        return view('student.dashboard', compact(
+            'student',
+            'subjectAssignments',
+            'attendanceSummary',
+            'exams',
+            'results',
+            'monthlyAttendance',
+            'currentEnrollment',
+            'publishedTimetables'
+        ));
     }
 
     public function attendance(Request $request, StudentAttendanceReport $attendanceReport): View|RedirectResponse

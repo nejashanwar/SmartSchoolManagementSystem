@@ -7,5 +7,9 @@ use Filament\Resources\Pages\ListRecords;
 
 class ListAdmissionApplications extends ListRecords
 {
+
     protected static string $resource = AdmissionApplicationResource::class;
+    protected function getRedirectUrl():string{
+    return $this->getResource()::getUrl('index');
+}
 }

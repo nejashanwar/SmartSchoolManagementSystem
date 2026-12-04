@@ -11,7 +11,10 @@ class EditGrade extends EditRecord
 {
     protected static string $resource = GradeResource::class;
     protected array $auditBefore = [];
-
+ protected static bool $canCreateAnother=false;
+protected function getRedirectUrl():string{
+    return $this->getResource()::getUrl('index');
+}
     protected function afterFill(): void
     {
         $this->auditBefore = $this->getRecord()->only(['name', 'sort_order', 'is_active']);

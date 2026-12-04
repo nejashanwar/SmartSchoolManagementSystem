@@ -56,3 +56,34 @@ If you discover a security vulnerability within Laravel, please send an e-mail t
 ## License
 
 The Laravel framework is open-sourced software licensed under the [MIT license](https://opensource.org/licenses/MIT).
+## reset password
+1. Open tinker (from your project folder):
+
+bash
+php artisan tinker
+
+2. Find the admin user (if you don't remember the email):
+
+php
+App\Models\User::select('id','name','email')->get();
+
+3. Reset the password:
+
+php
+$user = App\Models\User::where('email', 'admin@example.com')->first();
+$user->password = Illuminate\Support\Facades\Hash::make('NewStrongPassword123');
+$user->save();
+
+Or as one line:
+
+php
+App\Models\User::where('email', 'admin@example.com')->update(['password' => Hash::make('NewStrongPassword123')]);
+
+Use Hash::make() here. update() skips model casts, so a plain-text password would be saved unhashed and login would fail.
+
+Then log in at /admin with the new password.
+
+If you can't remember which user is the admin, or the user has no access to the panel after login, Filament Shield can fix the role:
+
+bash
+php artisan shield:super-admin

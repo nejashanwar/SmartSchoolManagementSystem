@@ -9,6 +9,7 @@ use App\Models\ExamAssessmentComponent;
 use App\Models\ExamSubject;
 use App\Models\Student;
 use App\Models\TeacherProfile;
+use App\Models\Timetable;
 use App\Models\User;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -77,7 +78,35 @@ class TeacherPortalController extends Controller
             ->orderByDesc('session_date')->get();
         $attendanceRowCount = $attendanceSessions->sum(fn (AttendanceSession $session): int => $session->section->students->count());
 
-        return view('teacher.dashboard', compact('teacher', 'attendanceSessions', 'attendanceRowCount'));
+        // Only published timetable lessons assigned to this teacher.
+        $teacherAssignmentIds = $teacher->assignments->pluck('id');
+
+        $publishedTimetables = Timetable::query()
+            ->with([
+                'academicYear',
+                'term',
+                'section.grade',
+                'entries' => fn ($query) => $query
+                    ->whereIn('teacher_assignment_id', $teacherAssignmentIds)
+                    ->with([
+                        'teacherAssignment.subject',
+                        'teacherAssignment.teacherProfile.user',
+                    ])
+                    ->orderBy('weekday')
+                    ->orderBy('starts_at'),
+            ])
+            ->where('status', Timetable::STATUS_PUBLISHED)
+            ->whereHas('entries', fn ($query) => $query->whereIn('teacher_assignment_id', $teacherAssignmentIds))
+            ->orderByDesc('academic_year_id')
+            ->orderBy('term_id')
+            ->get();
+
+        return view('teacher.dashboard', compact(
+            'teacher',
+            'attendanceSessions',
+            'attendanceRowCount',
+            'publishedTimetables'
+        ));
     }
 
     public function storeAttendance(Request $request): RedirectResponse

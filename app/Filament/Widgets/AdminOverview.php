@@ -26,36 +26,45 @@ class AdminOverview extends StatsOverviewWidget
         return [
             Stat::make('User accounts', User::query()->count())
                 ->description('All registered accounts')
-                ->icon('heroicon-o-users'),
+                ->icon('heroicon-o-users')
+                 ->extraAttributes(['class' => 'stat-card-blue']),
             Stat::make('Active accounts', User::query()->where('is_active', true)->count())
                 ->description('Can sign in when assigned panel access')
-                ->icon('heroicon-o-check-circle'),
+                ->icon('heroicon-o-check-circle')
+                 ->extraAttributes(['class' => 'stat-card-green']),
             Stat::make('Roles', Role::query()->count())
                 ->description('Configured access roles')
                 ->icon('heroicon-o-shield-check'),
             Stat::make('Permissions', Permission::query()->count())
                 ->description('Available access rules')
-                ->icon('heroicon-o-key'),
+                ->icon('heroicon-o-key')
+                ->extraAttributes(['class' => 'stat-card-yellow']),
             Stat::make('Grades', Grade::query()->where('is_active', true)->count())
                 ->description('Available admission grades')
-                ->icon('heroicon-o-academic-cap'),
+                ->icon('heroicon-o-academic-cap')
+                ->extraAttributes(['class' => 'stat-card-pink']),
             Stat::make('Admitted students', Student::query()->count())
                 ->description('Approved student records')
-                ->icon('heroicon-o-identification'),
+                ->icon('heroicon-o-identification')
+                ->extraAttributes(['class' => 'stat-card-blue']),
             Stat::make('Active teachers', TeacherProfile::query()->where('employment_status', 'active')->count())
                 ->description('Teacher profiles ready for assignments')
-                ->icon('heroicon-o-user-group'),
+                ->icon('heroicon-o-user-group')
+                ->extraAttributes(['class' => 'stat-card-green']),
             Stat::make('Applications to review', AdmissionApplication::query()
                 ->whereIn('status', [AdmissionApplication::STATUS_PENDING, AdmissionApplication::STATUS_CORRECTION_REQUESTED])
                 ->count())
                 ->description('Pending or awaiting correction')
-                ->icon('heroicon-o-inbox'),
+                ->icon('heroicon-o-inbox')
+                ->extraAttributes(['class' => 'stat-card-yellow']),
             Stat::make('Attendance sessions today', AttendanceSession::query()->whereDate('session_date', today())->count())
                 ->description('School-wide attendance monitoring')
-                ->icon('heroicon-o-clipboard-document-check'),
+                ->icon('heroicon-o-clipboard-document-check')
+                ->extraAttributes(['class' => 'stat-card-blue']),
             Stat::make('Published results', Result::query()->where('status', 'published')->count())
                 ->description('Student report cards available')
-                ->icon('heroicon-o-chart-bar'),
+                ->icon('heroicon-o-chart-bar')
+                ->extraAttributes(['class' => 'stat-card-pink']),
         ];
     }
 }

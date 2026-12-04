@@ -243,6 +243,7 @@ class AdmissionApplicationAdminTest extends TestCase
                 'student_name' => 'New Student Name',
                 'first_name' => 'New',
                 'father_name' => 'Student',
+                'grandfather_name' => 'Name',
                 'nationality' => 'Ethiopia',
                 'region' => 'Oromia',
                 'zone' => 'West Wellega',

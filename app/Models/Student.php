@@ -39,4 +39,18 @@ class Student extends Model
     public function examMarks(): HasMany { return $this->hasMany(ExamMark::class); }
     public function parentProfiles(): \Illuminate\Database\Eloquent\Relations\BelongsToMany { return $this->belongsToMany(ParentProfile::class,'parent_student')->withTimestamps(); }
     public function results(): HasMany { return $this->hasMany(Result::class); }
+
+    public function feeInvoices(): HasMany
+    {
+        return $this->hasMany(StudentFeeInvoice::class);
+    }
+
+    public function feeCredits(): HasMany
+    {
+        return $this->hasMany(StudentFeeCredit::class);
+    }
+    public function academicEnrollments(): HasMany
+{
+    return $this->hasMany(StudentAcademicEnrollment::class);
+}
 }

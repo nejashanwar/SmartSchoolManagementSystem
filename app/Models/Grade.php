@@ -20,4 +20,24 @@ class Grade extends Model
     }
 
     public function sections(): HasMany { return $this->hasMany(Section::class); }
+
+    public function monthlyFees(): HasMany
+    {
+        return $this->hasMany(GradeMonthlyFee::class);
+    }
+
+    public function feeInvoices(): HasMany
+    {
+        return $this->hasMany(StudentFeeInvoice::class);
+    }
+    public function registrationFees(): HasMany
+{
+    return $this->hasMany(GradeRegistrationFee::class);
+}
+
+public function academicEnrollments(): HasMany
+{
+    return $this->hasMany(StudentAcademicEnrollment::class);
+}
+    
 }

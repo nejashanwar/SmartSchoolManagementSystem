@@ -18,6 +18,7 @@ class AdmissionApplicationControllerTest extends TestCase
 
     public function test_admission_form_renders_the_extended_student_and_health_fields(): void
     {
+        $this->withSession(['locale' => 'en']);
         $this->openAdmissionData();
 
         $response = $this->get(route('admissions.create'));
@@ -93,6 +94,7 @@ class AdmissionApplicationControllerTest extends TestCase
 
     public function test_invalid_admission_documents_are_rejected_without_saving_an_application(): void
     {
+        $this->withSession(['locale' => 'en']);
         Storage::fake('local');
         $admission = $this->openAdmissionData();
 

@@ -14,12 +14,12 @@ return Application::configure(basePath: dirname(__DIR__))
     )
     ->withMiddleware(function (Middleware $middleware): void {
         $middleware->redirectGuestsTo(fn (Request $request): string => match (true) {
+            $request->is('admin') || $request->is('admin/*') => route('filament.admin.auth.login'),
             $request->is('teacher/*') => route('teacher.login'),
             $request->is('parent/*') => route('parent.login'),
             default => route('student.login'),
         });
-    })
-    ->withMiddleware(function (Middleware $middleware) {
+
         $middleware->web(append: [
             SetLocale::class,
         ]);

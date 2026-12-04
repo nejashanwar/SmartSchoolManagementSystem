@@ -3,6 +3,8 @@
 use App\Http\Controllers\AdmissionApplicationController;
 use App\Http\Controllers\AdmissionApplicationReportController;
 use App\Http\Controllers\AttendanceReportController;
+use App\Http\Controllers\FeePaymentReceiptController;
+use App\Http\Controllers\FeeReportController;
 use App\Http\Controllers\ParentPortalController;
 use App\Http\Controllers\StudentPortalController;
 use App\Http\Controllers\TeacherPortalController;
@@ -77,3 +79,21 @@ Route::middleware('auth:web')->prefix('teacher')->name('teacher.')->group(functi
     Route::post('/exam-subjects/{examSubject}/marks/submit', [TeacherPortalController::class, 'submitAssessmentMarks'])->middleware('throttle:20,1')->name('assessment-marks.submit');
     Route::post('/logout', [TeacherPortalController::class, 'logout'])->name('logout');
 });
+
+Route::middleware('auth:web')->group(function (): void {
+    Route::get('/admin/fee-reports', [FeeReportController::class, 'show'])
+        ->name('admin.fee-reports');
+
+    Route::get('/admin/fee-reports/export.xlsx', [FeeReportController::class, 'downloadXlsx'])
+        ->name('admin.fee-reports.xlsx');
+});
+
+Route::get('/admin/fee-payments/{feePayment}/receipt', [
+    FeePaymentReceiptController::class,
+    'show',
+])->middleware('auth:web')->name('admin.fee-payments.receipt');
+
+Route::get('/admin/timetable-report/export.xlsx', [
+    \App\Http\Controllers\TimetableReportController::class,
+    'downloadXlsx',
+])->middleware('auth:web')->name('admin.timetable-report.xlsx');

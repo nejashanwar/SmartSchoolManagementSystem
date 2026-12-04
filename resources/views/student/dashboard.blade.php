@@ -24,6 +24,7 @@
         <div class="nav-label">Student menu</div>
         <a class="nav-link" href="#student-overview" data-page-link="student-overview"><span class="nav-icon">⌂</span>Overview</a>
         <a class="nav-link" href="#student-subjects" data-page-link="student-subjects"><span class="nav-icon">▦</span>My subjects</a>
+        <a class="nav-link" href="#student-timetable" data-page-link="student-timetable"><span class="nav-icon">▤</span>My Timetable</a>
         <a class="nav-link" href="#student-attendance" data-page-link="student-attendance"><span class="nav-icon">✓</span>Attendance</a>
         <a class="nav-link" href="{{ route('student.attendance') }}"><span class="nav-icon">▤</span>Monthly attendance report</a>
         <a class="nav-link" href="#student-exams" data-page-link="student-exams"><span class="nav-icon">▣</span>Examination schedule</a>
@@ -82,6 +83,74 @@
                         </tr>
                     @endforeach
                 </tbody></table></div>
+            @endif
+        </section>
+
+        <section class="card" id="student-timetable" data-page="student-timetable" hidden>
+            <h2>My published timetable</h2>
+            <p class="notice">Your weekly timetable for your latest completed academic enrollment.</p>
+
+            @if (! $currentEnrollment)
+                <p class="notice">You do not have a completed academic enrollment yet. Your timetable will appear after your enrollment is completed.</p>
+            @else
+                <dl class="profile-grid" style="margin:0 0 1.25rem;padding:1rem;background:#f6f8fb;border-radius:10px">
+                    <div><dt>Academic year</dt><dd>{{ $currentEnrollment->academicYear?->name ?? '—' }}</dd></div>
+                    <div><dt>Grade</dt><dd>{{ $currentEnrollment->grade?->name ?? '—' }}</dd></div>
+                    <div><dt>Section</dt><dd>{{ $currentEnrollment->section?->name ?? '—' }}</dd></div>
+                </dl>
+
+                @forelse ($publishedTimetables as $timetable)
+                    <div style="margin-top:1.25rem;padding:1rem;border:1px solid #e6eaf0;border-radius:10px">
+                        <h3 style="margin:.1rem 0 .5rem;color:#1d2b43">
+                            {{ $timetable->term?->name ?? 'Term' }}
+                            · {{ $timetable->academicYear?->name ?? 'Academic year' }}
+                        </h3>
+
+                        @php
+                            $periods = $timetable->entries
+                                ->groupBy(fn ($entry) => substr((string) $entry->starts_at, 0, 5).'|'.substr((string) $entry->ends_at, 0, 5))
+                                ->sortKeys();
+                        @endphp
+
+                        <div style="overflow-x:auto">
+                            <table style="min-width:850px">
+                                <thead>
+                                    <tr>
+                                        <th>Time / Period</th>
+                                        @foreach (\App\Models\TimetableEntry::WEEKDAYS as $dayName)
+                                            <th>{{ $dayName }}</th>
+                                        @endforeach
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    @foreach ($periods as $periodKey => $periodEntries)
+                                        @php [$startTime, $endTime] = explode('|', $periodKey); @endphp
+                                        <tr>
+                                            <th>{{ $startTime }} – {{ $endTime }}</th>
+                                            @foreach (array_keys(\App\Models\TimetableEntry::WEEKDAYS) as $weekday)
+                                                @php $entry = $periodEntries->firstWhere('weekday', (int) $weekday); @endphp
+                                                <td>
+                                                    @if ($entry)
+                                                        <strong>{{ $entry->teacherAssignment?->subject?->name ?? 'Subject' }}</strong>
+                                                        <br>
+                                                        <span class="notice">{{ $entry->teacherAssignment?->teacherProfile?->user?->name ?? 'Teacher' }}</span>
+                                                        @if ($entry->room)
+                                                            <br><span class="notice">Room: {{ $entry->room }}</span>
+                                                        @endif
+                                                    @else
+                                                        <span class="notice">—</span>
+                                                    @endif
+                                                </td>
+                                            @endforeach
+                                        </tr>
+                                    @endforeach
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                @empty
+                    <p class="notice">No published timetable is available for your section yet.</p>
+                @endforelse
             @endif
         </section>
 

@@ -15,7 +15,7 @@ class AttendanceDailyReport extends TableWidget
 {
     protected static ?string $heading = "Today's attendance";
 
-    protected static ?int $sort = 2;
+    protected static ?int $sort = 3;
 
     public static function canView(): bool
     {
@@ -27,7 +27,11 @@ class AttendanceDailyReport extends TableWidget
     public function table(Table $table): Table
     {
         return $table
-            ->query(AttendanceSession::query()->with(['teacherProfile.user', 'section.grade', 'section.students', 'records'])->whereDate('session_date', today())->orderBy('section_id')->orderBy('teacher_profile_id')->orderBy('name'))
+            ->query(AttendanceSession::query()->with(['teacherProfile.user', 'section.grade', 'section.students', 'records'])
+            ->whereDate('session_date', today())
+            ->orderBy('section_id')
+            ->orderBy('teacher_profile_id')
+            ->orderBy('name'))
             ->columns([
                 TextColumn::make('section.grade.name')->label('Grade')->searchable(),
                 TextColumn::make('section.name')->label('Section')->searchable(),
@@ -46,7 +50,10 @@ class AttendanceDailyReport extends TableWidget
                 SelectFilter::make('section_id')->relationship('section', 'name')->searchable()->preload(),
                 SelectFilter::make('teacher_profile_id')->label('Teacher')->options(fn () => TeacherProfile::query()->with('user')->get()->mapWithKeys(fn ($teacher) => [$teacher->id => $teacher->user->name])->all())->searchable(),
             ])
-            ->headerActions([Action::make('reports')->label('Reports and downloads')->url(route('attendance.reports.show'))])
+            ->headerActions([
+                Action::make('reports')
+                ->label('Reports and downloads')
+                ->url(route('attendance.reports.show'))])
             ->paginated(false);
     }
 }

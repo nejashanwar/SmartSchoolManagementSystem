@@ -23,6 +23,7 @@
     <aside class="sidebar" aria-label="Teacher navigation">
         <div class="sidebar-label">Main menu</div>
         <a class="nav-link" href="#dashboard-top">Dashboard</a>
+        <a class="nav-link" href="#published-timetable">My Timetable</a>
         <a class="nav-link" href="#attendance-register">Attendance register</a>
         <a class="nav-link" href="{{ route('attendance.reports.show', ['from' => now()->startOfMonth()->toDateString(), 'until' => today()->toDateString()]) }}">Attendance reports</a>
 
@@ -70,6 +71,66 @@
             </tbody></table></div>
         @endif
     </section>
+    <section class="card" id="published-timetable">
+        <h2>My published timetable</h2>
+        <p class="muted">Only lessons assigned to you and published by the school administrator are displayed here.</p>
+
+        @forelse ($publishedTimetables as $timetable)
+            <div style="margin-top:1.25rem;padding:1rem;border:1px solid #e7e5e4;border-radius:.7rem">
+                <h3 style="margin:.1rem 0 .5rem">
+                    {{ $timetable->academicYear?->name ?? 'Academic year' }}
+                    · {{ $timetable->term?->name ?? 'Term' }}
+                </h3>
+                <p class="muted">
+                    {{ $timetable->section?->grade?->name ?? 'Grade' }}
+                    · {{ $timetable->section?->name ?? 'Section' }}
+                </p>
+
+                @php
+                    $periods = $timetable->entries
+                        ->groupBy(fn ($entry) => substr((string) $entry->starts_at, 0, 5).'|'.substr((string) $entry->ends_at, 0, 5))
+                        ->sortKeys();
+                @endphp
+
+                <div style="overflow-x:auto">
+                    <table style="min-width:850px">
+                        <thead>
+                            <tr>
+                                <th>Time / Period</th>
+                                @foreach (\App\Models\TimetableEntry::WEEKDAYS as $dayName)
+                                    <th>{{ $dayName }}</th>
+                                @endforeach
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach ($periods as $periodKey => $periodEntries)
+                                @php [$startTime, $endTime] = explode('|', $periodKey); @endphp
+                                <tr>
+                                    <th>{{ $startTime }} – {{ $endTime }}</th>
+                                    @foreach (array_keys(\App\Models\TimetableEntry::WEEKDAYS) as $weekday)
+                                        @php $entry = $periodEntries->firstWhere('weekday', (int) $weekday); @endphp
+                                        <td>
+                                            @if ($entry)
+                                                <strong>{{ $entry->teacherAssignment?->subject?->name ?? 'Subject' }}</strong>
+                                                @if ($entry->room)
+                                                    <br><span class="muted">Room: {{ $entry->room }}</span>
+                                                @endif
+                                            @else
+                                                <span class="muted">—</span>
+                                            @endif
+                                        </td>
+                                    @endforeach
+                                </tr>
+                            @endforeach
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        @empty
+            <p class="muted">No published timetable has been assigned to you yet.</p>
+        @endforelse
+    </section>
+
     <section class="card" id="attendance-register">
         <h2>Attendance register</h2>
         <p class="muted">One register for all your assigned sections. Ended sessions remain visible as read-only attendance reports.</p>
