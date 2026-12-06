@@ -105,7 +105,7 @@ protected function getRedirectUrl():string{
             $previousGuardianEmail = $record->guardian_email;
             $application = parent::handleRecordUpdate($record, $data);
             $student = $application->student()
-                ->with(['user', 'parentProfiles.user'])
+                ->with(['user', 'parentProfile.user'])
                 ->lockForUpdate()
                 ->first();
             $parentSynced = false;
@@ -210,65 +210,85 @@ protected function getRedirectUrl():string{
         $student->user?->update(['name' => $application->student_name]);
     }
 
-    private function synchronizeParent(Student $student, AdmissionApplication $application, ?string $previousGuardianEmail): bool
-    {
-        $profiles = $student->parentProfiles()->with('user')->get();
-        $previousEmail = filled($previousGuardianEmail) ? mb_strtolower(trim($previousGuardianEmail)) : null;
-        $currentProfile = $profiles->first(
-            fn (ParentProfile $profile): bool => $previousEmail !== null
-                && mb_strtolower((string) $profile->user?->email) === $previousEmail,
-        );
-        $newEmail = filled($application->guardian_email)
-            ? mb_strtolower(trim($application->guardian_email))
-            : null;
+    private function synchronizeParent(
+    Student $student,
+    AdmissionApplication $application,
+    ?string $previousGuardianEmail
+): bool {
+    $currentProfile = $student->parentProfile()
+        ->with('user')
+        ->first();
 
-        if ($newEmail === null) {
-            if ($currentProfile) {
-                $student->parentProfiles()->detach($currentProfile->getKey());
+    $newEmail = filled($application->guardian_email)
+        ? mb_strtolower(trim($application->guardian_email))
+        : null;
 
-                return true;
-            }
-
-            return false;
-        }
-
-        $targetUser = User::query()
-            ->whereRaw('LOWER(email) = ?', [$newEmail])
-            ->first();
-
-        if ($targetUser && ! $targetUser->hasRole('PARENT')) {
-            throw ValidationException::withMessages([
-                'guardian_email' => 'This email belongs to a non-parent account and cannot be linked to the guardian.',
-            ]);
-        }
-
-        if ($targetUser) {
-            $targetProfile = ParentProfile::query()->firstOrCreate(
-                ['user_id' => $targetUser->getKey()],
-                ['phone' => $application->guardian_phone],
-            );
-
-            if ($currentProfile && $currentProfile->isNot($targetProfile)) {
-                $student->parentProfiles()->detach($currentProfile->getKey());
-            }
-
-            $targetUser->update(['name' => $application->guardian_name]);
-            $targetProfile->update(['phone' => $application->guardian_phone]);
-            $student->parentProfiles()->syncWithoutDetaching([$targetProfile->getKey()]);
-
-            return true;
-        }
-
+    // Guardian email has been removed: unlink only this student.
+    if ($newEmail === null) {
         if ($currentProfile) {
-            $currentProfile->user?->update([
-                'name' => $application->guardian_name,
-                'email' => $newEmail,
+            $student->update([
+                'parent_profile_id' => null,
             ]);
-            $currentProfile->update(['phone' => $application->guardian_phone]);
 
             return true;
         }
 
         return false;
     }
+
+    $targetUser = User::query()
+        ->whereRaw('LOWER(email) = ?', [$newEmail])
+        ->first();
+
+    // Never link a student to a non-parent account.
+    if ($targetUser && ! $targetUser->hasRole('PARENT')) {
+        throw ValidationException::withMessages([
+            'guardian_email' => 'This email belongs to a non-parent account and cannot be linked to the guardian.',
+        ]);
+    }
+
+    // Email belongs to an existing PARENT account.
+    if ($targetUser) {
+        $targetProfile = ParentProfile::query()->firstOrCreate(
+            ['user_id' => $targetUser->getKey()],
+            ['phone' => $application->guardian_phone],
+        );
+
+        // If this is the same parent account, update its shared details.
+        if ($currentProfile && (int) $currentProfile->getKey() === (int) $targetProfile->getKey()) {
+            $targetUser->update([
+                'name' => $application->guardian_name,
+            ]);
+
+            $targetProfile->update([
+                'phone' => $application->guardian_phone,
+            ]);
+        }
+
+        // If it is another parent account, move only this student.
+        $student->update([
+            'parent_profile_id' => $targetProfile->getKey(),
+        ]);
+
+        return true;
+    }
+
+    // New email: update the existing shared parent account.
+    // All siblings remain linked to this same ParentProfile.
+    if ($currentProfile && $currentProfile->user) {
+        $currentProfile->user->update([
+            'name' => $application->guardian_name,
+            'email' => $newEmail,
+        ]);
+
+        $currentProfile->update([
+            'phone' => $application->guardian_phone,
+        ]);
+
+        return true;
+    }
+
+    // Editing an application does not create a new parent account.
+    return false;
+}
 }

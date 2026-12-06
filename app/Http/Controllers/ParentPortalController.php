@@ -12,7 +12,7 @@ use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\View\View;
-
+use App\Models\StudentAcademicEnrollment;
 class ParentPortalController extends Controller
 {
     public function login(): View|RedirectResponse
@@ -46,7 +46,23 @@ class ParentPortalController extends Controller
         $user = $this->parentUser();
         if ($user->must_change_password) {
             return redirect()->route('parent.password.edit');
-        }$parent = $user->parentProfile()->with(['students.grade', 'students.academicYear', 'students.section'])->firstOrFail();
+        }
+$parent = $user->parentProfile()
+    ->with([
+        'students.academicEnrollments' => function ($query) {
+            $query
+                ->where('status', StudentAcademicEnrollment::STATUS_COMPLETED)
+                ->with(['grade', 'section', 'academicYear'])
+                ->orderByDesc('completed_at')
+                ->orderByDesc('id');
+        },
+    ])
+    ->firstOrFail();
+
+        $parent->load([
+            'students.feeInvoices.payments.allocations',
+            'students.feeCredits',
+        ]);
 
         return view('parent.dashboard', compact('parent'));
     }
@@ -58,11 +74,33 @@ class ParentPortalController extends Controller
             return redirect()->route('parent.password.edit');
         }$parent = $user->parentProfile()->firstOrFail();
         abort_unless($parent->students()->whereKey($student->id)->exists(), 404);
-        $student->load(['grade', 'academicYear', 'section']);
+      $student->load([
+    'academicEnrollments' => function ($query) {
+        $query
+            ->where('status', StudentAcademicEnrollment::STATUS_COMPLETED)
+            ->with(['grade', 'section', 'academicYear'])
+            ->orderByDesc('completed_at')
+            ->orderByDesc('id');
+    },
+]);
+
+$currentEnrollment = $student->academicEnrollments->first();
+
+        $student->load([
+            'feeInvoices.payments.allocations',
+            'feeCredits',
+        ]);
+
         $report = $attendanceReport->for($student, $request->query('month'));
         $results = $student->results()->where('status', 'published')->with(['exam.examType', 'exam.term'])->orderByDesc('published_at')->get();
 
-        return view('parent.child', compact('parent', 'student', 'report', 'results'));
+       return view('parent.child', compact(
+    'parent',
+    'student',
+    'currentEnrollment',
+    'report',
+    'results'
+));
     }
 
     public function reportCard(Student $student, Result $result): View|RedirectResponse

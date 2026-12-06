@@ -2,69 +2,85 @@
 
 namespace App\Filament\Widgets;
 
-use App\Models\User;
+use App\Models\AcademicYear;
 use App\Models\AdmissionApplication;
-use App\Models\Grade;
-use App\Models\Student;
-use App\Models\TeacherProfile;
 use App\Models\AttendanceSession;
+use App\Models\FeePayment;
 use App\Models\Result;
-use BezhanSalleh\FilamentShield\Traits\HasWidgetShield;
+use App\Models\Student;
+use App\Models\StudentAcademicEnrollment;
+use App\Models\TeacherProfile;
 use Filament\Widgets\StatsOverviewWidget;
 use Filament\Widgets\StatsOverviewWidget\Stat;
-use Spatie\Permission\Models\Permission;
-use Spatie\Permission\Models\Role;
 
 class AdminOverview extends StatsOverviewWidget
 {
-    use HasWidgetShield;
+    protected ?string $heading = 'School at a glance';
 
-    protected ?string $heading = 'School administration';
+    protected ?string $description = 'Live figures from the school database';
+
+    protected int | string | array $columnSpan = 'full';
 
     protected function getStats(): array
     {
+        $activeYearId = AcademicYear::query()
+            ->where('is_active', true)
+            ->value('id');
+
+        $completedEnrollments = StudentAcademicEnrollment::query()
+            ->where('status', StudentAcademicEnrollment::STATUS_COMPLETED);
+
+        if ($activeYearId) {
+            $completedEnrollments->where('academic_year_id', $activeYearId);
+        }
+
+        $publishedResults = Result::query()->where('status', 'published');
+
         return [
-            Stat::make('User accounts', User::query()->count())
-                ->description('All registered accounts')
-                ->icon('heroicon-o-users')
-                 ->extraAttributes(['class' => 'stat-card-blue']),
-            Stat::make('Active accounts', User::query()->where('is_active', true)->count())
-                ->description('Can sign in when assigned panel access')
-                ->icon('heroicon-o-check-circle')
-                 ->extraAttributes(['class' => 'stat-card-green']),
-            Stat::make('Roles', Role::query()->count())
-                ->description('Configured access roles')
-                ->icon('heroicon-o-shield-check'),
-            Stat::make('Permissions', Permission::query()->count())
-                ->description('Available access rules')
-                ->icon('heroicon-o-key')
-                ->extraAttributes(['class' => 'stat-card-yellow']),
-            Stat::make('Grades', Grade::query()->where('is_active', true)->count())
-                ->description('Available admission grades')
+            Stat::make('Total students', Student::query()->count())
+                ->description('Admitted student profiles')
                 ->icon('heroicon-o-academic-cap')
-                ->extraAttributes(['class' => 'stat-card-pink']),
-            Stat::make('Admitted students', Student::query()->count())
-                ->description('Approved student records')
-                ->icon('heroicon-o-identification')
-                ->extraAttributes(['class' => 'stat-card-blue']),
-            Stat::make('Active teachers', TeacherProfile::query()->where('employment_status', 'active')->count())
-                ->description('Teacher profiles ready for assignments')
+                ->color('primary'),
+
+            Stat::make('Teachers', TeacherProfile::query()->count())
+                ->description(TeacherProfile::query()->where('employment_status', 'active')->count().' active teachers')
                 ->icon('heroicon-o-user-group')
-                ->extraAttributes(['class' => 'stat-card-green']),
+                ->color('success'),
+
             Stat::make('Applications to review', AdmissionApplication::query()
-                ->whereIn('status', [AdmissionApplication::STATUS_PENDING, AdmissionApplication::STATUS_CORRECTION_REQUESTED])
-                ->count())
+                ->whereIn('status', [
+                    AdmissionApplication::STATUS_PENDING,
+                    AdmissionApplication::STATUS_CORRECTION_REQUESTED,
+                ])->count())
                 ->description('Pending or awaiting correction')
                 ->icon('heroicon-o-inbox')
-                ->extraAttributes(['class' => 'stat-card-yellow']),
-            Stat::make('Attendance sessions today', AttendanceSession::query()->whereDate('session_date', today())->count())
-                ->description('School-wide attendance monitoring')
+                ->color('warning'),
+
+            Stat::make('Completed enrollments', $completedEnrollments->count())
+                ->description($activeYearId ? 'In the active academic year' : 'Across all academic years')
                 ->icon('heroicon-o-clipboard-document-check')
-                ->extraAttributes(['class' => 'stat-card-blue']),
-            Stat::make('Published results', Result::query()->where('status', 'published')->count())
-                ->description('Student report cards available')
+                ->color('info'),
+
+            Stat::make('Published results', $publishedResults->count())
+                ->description('Results available to students')
                 ->icon('heroicon-o-chart-bar')
-                ->extraAttributes(['class' => 'stat-card-pink']),
+                ->color('success'),
+
+            Stat::make('Average published result', number_format((float) (clone $publishedResults)->avg('average_percentage'), 2).'%')
+                ->description('Average of published result records')
+                ->icon('heroicon-o-trophy')
+                ->color('warning'),
+
+            Stat::make('Fee payments received', number_format((float) FeePayment::query()->sum('amount'), 2))
+                ->description('Total recorded payment receipts')
+                ->icon('heroicon-o-banknotes')
+                ->color('success'),
+
+            Stat::make('Attendance sessions today', AttendanceSession::query()
+                ->whereDate('session_date', today())->count())
+                ->description('Sessions scheduled for today')
+                ->icon('heroicon-o-calendar-days')
+                ->color('info'),
         ];
     }
 }

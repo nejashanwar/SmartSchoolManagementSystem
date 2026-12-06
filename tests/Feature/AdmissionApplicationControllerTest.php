@@ -262,6 +262,74 @@ class AdmissionApplicationControllerTest extends TestCase
             ->assertNotFound();
     }
 
+    public function test_local_ethiopian_guardian_and_emergency_phones_are_normalized_before_storage(): void
+    {
+        $admission = $this->openAdmissionData();
+
+        $this->post(route('admissions.store'), [
+            ...$admission,
+            'first_name' => 'Amina',
+            'father_name' => 'Abdi',
+            'guardian_name' => 'Abdi Hassan',
+            'guardian_phone' => '0912345678',
+            'emergency_contact_phone' => '0712345678',
+        ])->assertRedirect();
+
+        $application = AdmissionApplication::query()->sole();
+
+        $this->assertSame('+251912345678', $application->guardian_phone);
+        $this->assertSame('+251712345678', $application->emergency_contact_phone);
+    }
+
+    public function test_international_ethiopian_phone_format_is_accepted_and_normalized(): void
+    {
+        $admission = $this->openAdmissionData();
+
+        $this->post(route('admissions.store'), [
+            ...$admission,
+            'first_name' => 'Amina',
+            'father_name' => 'Abdi',
+            'guardian_name' => 'Abdi Hassan',
+            'guardian_phone' => '251912345678',
+        ])->assertRedirect();
+
+        $this->assertSame('+251912345678', AdmissionApplication::query()->sole()->guardian_phone);
+    }
+
+    public function test_invalid_ethiopian_phone_numbers_are_rejected(): void
+    {
+        $admission = $this->openAdmissionData();
+
+        $response = $this->from(route('admissions.create'))->post(route('admissions.store'), [
+            ...$admission,
+            'first_name' => 'Amina',
+            'father_name' => 'Abdi',
+            'guardian_name' => 'Abdi Hassan',
+            'guardian_phone' => '123ABC456',
+        ]);
+
+        $response->assertInvalid('guardian_phone');
+        $this->assertDatabaseCount('admission_applications', 0);
+    }
+
+    public function test_invalid_gender_and_future_date_of_birth_are_rejected(): void
+    {
+        $admission = $this->openAdmissionData();
+
+        $response = $this->from(route('admissions.create'))->post(route('admissions.store'), [
+            ...$admission,
+            'first_name' => 'Amina',
+            'father_name' => 'Abdi',
+            'guardian_name' => 'Abdi Hassan',
+            'guardian_phone' => '0912345678',
+            'gender' => 'other-value',
+            'date_of_birth' => '2027-01-01',
+        ]);
+
+        $response->assertInvalid(['gender', 'date_of_birth']);
+        $this->assertDatabaseCount('admission_applications', 0);
+    }
+
     /**
      * @return array{grade_id: int, academic_year_id: int}
      */

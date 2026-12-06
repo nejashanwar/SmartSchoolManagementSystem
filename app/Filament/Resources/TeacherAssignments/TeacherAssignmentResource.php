@@ -2,6 +2,8 @@
 
 namespace App\Filament\Resources\TeacherAssignments;
 
+use App\Models\AuditEvent;
+
 use App\Models\ExamSubject;
 use App\Models\Section;
 use App\Models\Subject;
@@ -81,7 +83,11 @@ class TeacherAssignmentResource extends Resource
             TextColumn::make('subject.name')->label('Subject')->searchable(),
         ])->recordActions([
             EditAction::make(),
-            DeleteAction::make(),
+            DeleteAction::make()->after(function (TeacherAssignment $record): void {
+                AuditEvent::record('teacher.assignment_deleted', $record, $record->only([
+                    'teacher_profile_id', 'section_id', 'term_id', 'subject_id',
+                ]));
+            }),
         ])->filters([
             SelectFilter::make('teacher_profile_id')
                 ->label('Teacher')

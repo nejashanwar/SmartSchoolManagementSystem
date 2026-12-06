@@ -2,6 +2,8 @@
 
 namespace App\Filament\Resources\Exams;
 
+use App\Models\AuditEvent;
+
 use App\Models\AcademicYear;
 use App\Models\Exam;
 use App\Models\ExamType;
@@ -81,7 +83,13 @@ class ExamResource extends Resource
                     Notification::make()->warning()->title('Results could not be published')->body(collect($exception->errors())->flatten()->implode(' '))->persistent()->send();
                 }
             }),
-            EditAction::make(), DeleteAction::make(),
+            EditAction::make(),
+            DeleteAction::make()->after(function (Exam $record): void {
+                AuditEvent::record('exam.deleted', $record, $record->only([
+                    'name', 'academic_year_id', 'exam_type_id',
+                    'term_id', 'section_id', 'exam_date', 'status',
+                ]));
+            }),
         ])->toolbarActions([]);
     }
 

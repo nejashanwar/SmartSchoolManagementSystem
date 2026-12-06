@@ -53,7 +53,15 @@ Route::middleware('auth:web')->prefix('student')->name('student.')->group(functi
     Route::get('/results/{result}', [StudentPortalController::class, 'reportCard'])->name('results.show');
     Route::get('/password', [StudentPortalController::class, 'editPassword'])->name('password.edit');
     Route::post('/password', [StudentPortalController::class, 'updatePassword'])->name('password.update');
-    Route::post('/logout', [StudentPortalController::class, 'logout'])->name('logout');
+Route::put('/profile', [StudentPortalController::class, 'updateProfile'])
+    ->name('profile.update');
+
+Route::post('/profile/photo', [StudentPortalController::class, 'updatePhoto'])
+    ->name('profile.photo.update');
+
+Route::delete('/profile/photo', [StudentPortalController::class, 'deletePhoto'])
+    ->name('profile.photo.delete'); 
+   Route::post('/logout', [StudentPortalController::class, 'logout'])->name('logout');
 });
 
 Route::get('/parent/login', [ParentPortalController::class, 'login'])->name('parent.login');
@@ -72,7 +80,19 @@ Route::post('/teacher/login', [TeacherPortalController::class, 'authenticate'])
     ->middleware('throttle:5,1')
     ->name('teacher.authenticate');
 Route::middleware('auth:web')->prefix('teacher')->name('teacher.')->group(function (): void {
-    Route::get('/dashboard', [TeacherPortalController::class, 'dashboard'])->name('dashboard');
+     Route::get('/dashboard', [TeacherPortalController::class, 'dashboard'])->name('dashboard');
+Route::put('/profile', [TeacherPortalController::class, 'updateProfile'])
+    ->name('profile.update');
+
+Route::post('/profile/photo', [TeacherPortalController::class, 'updatePhoto'])
+    ->name('profile.photo.update');
+
+Route::delete('/profile/photo', [TeacherPortalController::class, 'deletePhoto'])
+    ->name('profile.photo.delete');
+
+Route::put('/profile/password', [TeacherPortalController::class, 'updatePassword'])
+    ->middleware('throttle:5,1')
+    ->name('profile.password.update');
     Route::post('/attendance', [TeacherPortalController::class, 'storeAttendance'])->middleware('throttle:60,1')->name('attendance.store');
     Route::post('/marks', [TeacherPortalController::class, 'storeMark'])->middleware('throttle:60,1')->name('marks.store');
     Route::post('/exam-subjects/{examSubject}/assessment-components', [TeacherPortalController::class, 'saveAssessmentComponents'])->middleware('throttle:30,1')->name('assessment-components.save');

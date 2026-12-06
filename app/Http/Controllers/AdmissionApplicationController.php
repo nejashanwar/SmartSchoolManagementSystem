@@ -51,13 +51,19 @@ class AdmissionApplicationController extends Controller
             ? ($region['zones'][$zoneCode] ?? null)
             : null;
 
+        // Normalize Ethiopian phone numbers before validation and storage.
+        $request->merge([
+            'guardian_phone' => $this->normalizeEthiopianPhone($request->input('guardian_phone')),
+            'emergency_contact_phone' => $this->normalizeEthiopianPhone($request->input('emergency_contact_phone')),
+        ]);
+
         $data = $request->validate([
             'student_name' => ['nullable', 'string', 'max:255'],
             'first_name' => ['nullable', 'required_without:student_name', 'string', 'max:100'],
             'father_name' => ['nullable', 'required_without:student_name', 'string', 'max:100'],
             'grandfather_name' => ['nullable', 'string', 'max:100'],
-            'gender' => ['nullable', 'string', 'max:10'],
-            'date_of_birth' => ['nullable', 'date_format:Y-m-d'],
+            'gender' => ['nullable', Rule::in(['male', 'female'])],
+            'date_of_birth' => ['nullable', 'date_format:Y-m-d', 'before_or_equal:today'],
             'place_of_birth' => ['nullable', 'string', 'max:150'],
             'nationality' => ['nullable', 'string', 'max:60', Rule::in(config('african_country_codes'))],
             'region_code' => $isEthiopian
@@ -74,13 +80,13 @@ class AdmissionApplicationController extends Controller
                 : ['prohibited'],
             'address' => ['nullable', 'string', 'max:5000'],
             'guardian_name' => ['required', 'string', 'max:255'],
-            'guardian_phone' => ['required', 'string', 'max:40'],
+            'guardian_phone' => ['required', 'string', 'regex:/^\\+251[79][0-9]{8}$/', 'max:40'],
             'guardian_email' => ['nullable', 'email', 'max:255'],
             'guardian_relationship' => ['nullable', 'string', 'max:50'],
             'guardian_occupation' => ['nullable', 'string', 'max:100'],
             'guardian_address' => ['nullable', 'string', 'max:5000'],
             'emergency_contact_name' => ['nullable', 'string', 'max:150'],
-            'emergency_contact_phone' => ['nullable', 'string', 'max:25'],
+            'emergency_contact_phone' => ['nullable', 'string', 'regex:/^\\+251[79][0-9]{8}$/', 'max:25'],
             'previous_school' => ['nullable', 'string', 'max:255'],
             'previous_grade' => ['nullable', 'string', 'max:100'],
             'transfer_reason' => ['nullable', 'string', 'max:5000'],
@@ -88,7 +94,11 @@ class AdmissionApplicationController extends Controller
             'photo_path' => ['nullable', 'image', 'mimes:jpg,jpeg,png,webp', 'extensions:jpg,jpeg,png,webp', 'max:2048'],
             'birth_certificate_path' => ['nullable', 'file', 'mimes:pdf,jpg,jpeg,png', 'extensions:pdf,jpg,jpeg,png', 'max:2048'],
             'previous_transcript_path' => ['nullable', 'file', 'mimes:pdf,jpg,jpeg,png', 'extensions:pdf,jpg,jpeg,png', 'max:2048'],
-            'grade_id' => ['required', 'integer', 'exists:grades,id'],
+            'grade_id' => [
+                'required',
+                'integer',
+                Rule::exists('grades', 'id')->where('is_active', true),
+            ],
             'academic_year_id' => ['required', 'integer', 'exists:academic_years,id'],
         ]);
 
@@ -130,7 +140,11 @@ class AdmissionApplicationController extends Controller
         $year = AcademicYear::query()->whereKey($data['academic_year_id'])->firstOrFail();
         $gradeIsActive = Grade::query()->whereKey($data['grade_id'])->where('is_active', true)->exists();
 
-        abort_unless($year->isAdmissionOpen() && $gradeIsActive, 403, 'Admission registration is closed.');
+        if (! $year->isAdmissionOpen() || ! $gradeIsActive) {
+            throw ValidationException::withMessages([
+                'academic_year_id' => 'The selected academic year or grade is not currently available for admission.',
+            ]);
+        }
 
         foreach (['photo_path', 'birth_certificate_path', 'previous_transcript_path'] as $field) {
             if ($request->hasFile($field)) {
@@ -152,6 +166,30 @@ class AdmissionApplicationController extends Controller
         ]);
 
         return redirect()->route('admissions.submitted', ['reference' => $application->reference_number]);
+    }
+
+    private function normalizeEthiopianPhone(mixed $phone): mixed
+    {
+        if (! is_string($phone) || trim($phone) === '') {
+            return $phone;
+        }
+
+        // Permit common visual separators, but do not silently remove letters.
+        $phone = preg_replace('/[\s().-]+/', '', trim($phone));
+
+        if (! is_string($phone)) {
+            return $phone;
+        }
+
+        if (preg_match('/^0([79][0-9]{8})$/', $phone, $matches)) {
+            return '+251'.$matches[1];
+        }
+
+        if (preg_match('/^251([79][0-9]{8})$/', $phone, $matches)) {
+            return '+251'.$matches[1];
+        }
+
+        return $phone;
     }
 
     public function downloadDocument(AdmissionApplication $application, string $field): StreamedResponse

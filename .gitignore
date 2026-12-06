@@ -28,3 +28,9 @@ _ide_helper.php
 Homestead.json
 Homestead.yaml
 Thumbs.db
+
+# Local backup files (keep locally, do not push)
+*.backup
+*.backup_*
+*.backup-*
+*-backup

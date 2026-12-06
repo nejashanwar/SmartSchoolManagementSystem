@@ -2,6 +2,8 @@
 
 namespace App\Filament\Resources\AttendanceRecords;
 
+use App\Models\AuditEvent;
+
 use App\Models\AttendanceRecord;
 use App\Models\AttendanceSession;
 use App\Models\Student;
@@ -58,7 +60,12 @@ class AttendanceRecordResource extends Resource
             SelectFilter::make('status')->options(['present' => 'Present', 'absent' => 'Absent', 'late' => 'Late', 'excused' => 'Excused']),
             SelectFilter::make('section_id')->relationship('section', 'name')->searchable()->preload(),
             Filter::make('attendance_date')->schema([DatePicker::make('from')->label('From'), DatePicker::make('until')->label('Until')])->query(fn ($query, $data) => $query->when($data['from'] ?? null, fn ($q, $date) => $q->whereDate('attendance_date', '>=', $date))->when($data['until'] ?? null, fn ($q, $date) => $q->whereDate('attendance_date', '<=', $date))),
-        ])->recordActions([EditAction::make(), DeleteAction::make()])->toolbarActions([]);
+        ])->recordActions([EditAction::make(), DeleteAction::make()->after(function (AttendanceRecord $record): void {
+                AuditEvent::record('attendance.record_deleted', $record, $record->only([
+                    'attendance_session_id', 'student_id', 'section_id',
+                    'attendance_date', 'status', 'note',
+                ]));
+            })])->toolbarActions([]);
     }
 
     public static function getPages(): array

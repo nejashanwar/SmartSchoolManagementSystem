@@ -15,6 +15,9 @@ use Spatie\Permission\Events\RoleAttachedEvent;
 use Spatie\Permission\Events\RoleDetachedEvent;
 use Spatie\Permission\Models\Permission;
 use Spatie\Permission\Models\Role;
+use Illuminate\Auth\Events\Login;
+use Illuminate\Auth\Events\Logout;
+use Illuminate\Auth\Events\Failed;
 
 class AppServiceProvider extends ServiceProvider
 {
@@ -82,6 +85,56 @@ class AppServiceProvider extends ServiceProvider
 
         Event::listen(PermissionDetachedEvent::class, function (PermissionDetachedEvent $event): void {
             $this->auditPermissionChange($event->model, $event->permissionsOrIds, 'detached');
+        });
+                // Successful login
+        Event::listen(Login::class, function (Login $event): void {
+            if (! $event->user instanceof User) {
+                return;
+            }
+
+            AuditEvent::record(
+                'auth.login',
+                $event->user,
+                [
+                    'guard' => $event->guard,
+                    'remember' => $event->remember,
+                ],
+                'success',
+                $event->user,
+            );
+        });
+
+        // Successful logout
+        Event::listen(Logout::class, function (Logout $event): void {
+            if (! $event->user instanceof User) {
+                return;
+            }
+
+            AuditEvent::record(
+                'auth.logout',
+                $event->user,
+                [
+                    'guard' => $event->guard,
+                ],
+                'success',
+                $event->user,
+            );
+        });
+
+        // Failed login
+        Event::listen(Failed::class, function (Failed $event): void {
+            $user = $event->user instanceof User ? $event->user : null;
+
+            AuditEvent::record(
+                'auth.login_failed',
+                $user,
+                [
+                    'guard' => $event->guard,
+                    'identifier' => $event->credentials['email'] ?? null,
+                ],
+                'failed',
+                null,
+            );
         });
     }
 

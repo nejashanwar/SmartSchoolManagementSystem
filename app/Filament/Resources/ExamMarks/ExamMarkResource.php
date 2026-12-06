@@ -2,6 +2,8 @@
 
 namespace App\Filament\Resources\ExamMarks;
 
+use App\Models\AuditEvent;
+
 use App\Models\ExamAssessmentComponent;
 use App\Models\ExamMark;
 use App\Models\ExamSubject;
@@ -69,7 +71,12 @@ class ExamMarkResource extends Resource
         return $table->columns([TextColumn::make('examSubject.exam.name')->label('Examination')->searchable(), TextColumn::make('examSubject.exam.section.name')->label('Section')->searchable(), TextColumn::make('examSubject.subject.name')->label('Subject')->searchable(), TextColumn::make('assessmentComponent.name')->label('Assessment')->searchable(), TextColumn::make('student.full_name')->label('Student')->searchable(), TextColumn::make('marks_obtained')->label('Mark'), TextColumn::make('assessmentComponent.max_marks')->label('Out of'), TextColumn::make('assessmentComponent.weight')->label('Weight')->suffix('%'), TextColumn::make('status')->badge(), TextColumn::make('examiner.name')->label('Entered by')->searchable()])->filters([
             SelectFilter::make('status')->label('Review status')->options(['draft' => 'Draft', 'submitted' => 'Submitted', 'verified' => 'Verified']),
             SelectFilter::make('exam_subject_id')->label('Examination subject')->options(fn () => ExamSubject::query()->with(['exam', 'subject'])->get()->mapWithKeys(fn ($examSubject) => [$examSubject->id => $examSubject->exam->name.' · '.$examSubject->subject->name])->all())->searchable()->preload(),
-        ])->recordActions([EditAction::make(), DeleteAction::make()])->toolbarActions([]);
+        ])->recordActions([EditAction::make(), DeleteAction::make()->after(function (ExamMark $record): void {
+                AuditEvent::record('exam.mark_deleted', $record, $record->only([
+                    'exam_subject_id', 'assessment_component_id',
+                    'student_id', 'marks_obtained', 'status',
+                ]));
+            })])->toolbarActions([]);
     }
 
     public static function getPages(): array

@@ -8,13 +8,28 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 
 class TeacherProfile extends Model
 {
-    protected $fillable = ['user_id', 'phone', 'joined_on', 'employment_status'];
+    protected $fillable = [
+        'user_id',
+        'phone',
+        'photo_path',
+        'joined_on',
+        'employment_status',
+    ];
 
     protected function casts(): array
     {
-        return ['joined_on' => 'date'];
+        return [
+            'joined_on' => 'date',
+        ];
     }
 
-    public function user(): BelongsTo { return $this->belongsTo(User::class); }
-    public function assignments(): HasMany { return $this->hasMany(TeacherAssignment::class); }
+    public function user(): BelongsTo
+    {
+        return $this->belongsTo(User::class);
+    }
+
+    public function assignments(): HasMany
+    {
+        return $this->hasMany(TeacherAssignment::class);
+    }
 }

@@ -172,6 +172,7 @@
         input[type=file]::file-selector-button:hover{filter:brightness(1.08);transform:translateY(-1px)}
 
         .error{color:#b91c1c;font-size:.85rem;margin-top:.3rem}
+        small[id$="-help"]{display:block;margin-top:.3rem;color:var(--muted);font-size:.78rem;line-height:1.5}
         .alert{
             background:#fef2f2;border:1px solid #fecaca;color:#b91c1c;border-radius:.9rem;
             padding:.9rem 1.1rem;margin-bottom:.5rem;font-weight:600;animation:shake .5s ease;
@@ -365,6 +366,311 @@
             .pill{font-size:.82rem;padding:.45rem .7rem}
             legend{font-size:.92rem}
         }
+
+        /* ===== MADRASA IFAA ISLAAMAA — NAVY & GOLD BRAND ===== */
+        :root {
+            --text: #172b4d;
+            --muted: #64748b;
+            --primary: #172b4d;
+            --primary-dark: #10213d;
+            --primary-light: #294b78;
+            --accent: #a47c22;
+            --accent-light: #d5a83b;
+            --bg: #f4f6fa;
+            --border: #dce3ed;
+            --heading: #172b4d;
+            --body: #26364d;
+            --soft: #64748b;
+            --placeholder: #94a3b8;
+        }
+
+        body {
+            background:
+                radial-gradient(ellipse at 8% 12%, rgb(213 168 59 / 9%), transparent 32%),
+                radial-gradient(ellipse at 92% 78%, rgb(23 43 77 / 8%), transparent 35%),
+                #f4f6fa;
+        }
+
+        body::before {
+            background: radial-gradient(circle, #d5a83b, transparent 70%);
+            opacity: .16;
+        }
+
+        body::after {
+            background: radial-gradient(circle, #294b78, transparent 70%);
+            opacity: .13;
+        }
+
+        .topbar {
+            background: rgb(255 255 255 / 94%);
+            border-bottom: 1px solid rgb(213 168 59 / 45%);
+            box-shadow: 0 4px 18px rgb(23 43 77 / 5%);
+        }
+
+        .topbar.scrolled {
+            box-shadow: 0 8px 26px rgb(23 43 77 / 12%);
+        }
+
+        .brand {
+            gap: .8rem;
+            color: var(--primary);
+        }
+
+        .brand .logo {
+            width: 3.15rem;
+            height: 3.15rem;
+            padding: 3px;
+            overflow: hidden;
+            border: 2px solid var(--accent-light);
+            background: #fff;
+            box-shadow: 0 4px 14px rgb(23 43 77 / 16%);
+            animation: none;
+        }
+
+        .brand .logo img {
+            display: block;
+            width: 100%;
+            height: 100%;
+            object-fit: contain;
+            border-radius: 50%;
+        }
+
+        .brand .name {
+            background: none;
+            color: var(--primary);
+            -webkit-text-fill-color: var(--primary);
+            animation: none;
+            font-weight: 800;
+        }
+
+        .pill {
+            color: var(--primary);
+        }
+
+        .pill:hover {
+            color: var(--primary-dark);
+            background: #f8f2e4;
+            border-color: #e8d39c;
+            box-shadow: 0 5px 14px rgb(23 43 77 / 9%);
+        }
+
+        .progress {
+            background: linear-gradient(90deg, #172b4d, #d5a83b);
+        }
+
+        .page {
+            max-width: 68rem;
+            padding-top: 2.2rem;
+        }
+
+        .hero {
+            padding: 1.5rem 1rem 1.8rem;
+            margin-bottom: 1.5rem;
+            border-radius: 1.4rem;
+            background: linear-gradient(125deg, #172b4d 0%, #203d65 72%, #6e592c 100%);
+            box-shadow: 0 16px 36px rgb(23 43 77 / 17%);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .hero::before,
+        .hero::after {
+            content: "";
+            position: absolute;
+            border: 1px solid rgb(255 255 255 / 12%);
+            border-radius: 50%;
+            pointer-events: none;
+        }
+
+        .hero::before {
+            width: 230px;
+            height: 230px;
+            top: -150px;
+            right: -35px;
+            box-shadow: 0 0 0 22px rgb(255 255 255 / 3%),
+                        0 0 0 46px rgb(255 255 255 / 3%);
+        }
+
+        .hero::after {
+            width: 150px;
+            height: 150px;
+            bottom: -115px;
+            left: 8%;
+        }
+
+        .hero .bismillah {
+            color: #f5d98f;
+            text-shadow: none;
+            position: relative;
+            z-index: 1;
+        }
+
+        .eyebrow {
+            color: #f5d98f;
+            background: rgb(255 255 255 / 9%);
+            border: 1px solid rgb(245 217 143 / 45%);
+            position: relative;
+            z-index: 1;
+        }
+
+        .eyebrow::before {
+            background: #d5a83b;
+        }
+
+        .hero h1 {
+            color: #fff;
+            background: none;
+            -webkit-text-fill-color: #fff;
+            position: relative;
+            z-index: 1;
+        }
+
+        .hero .note {
+            color: rgb(255 255 255 / 86%);
+            position: relative;
+            z-index: 1;
+        }
+
+        .divider {
+            color: #e7c66f;
+            position: relative;
+            z-index: 1;
+        }
+
+        .card-main {
+            background: #fff;
+            border: 1px solid #e0e6ef;
+            border-radius: 1.35rem;
+            padding: clamp(1.1rem, 3vw, 2rem);
+            box-shadow: 0 18px 48px rgb(23 43 77 / 9%);
+        }
+
+        .card-main::before {
+            height: 5px;
+            background: linear-gradient(90deg, #172b4d, #d5a83b, #172b4d);
+        }
+
+        fieldset {
+            border: 1px solid #dce3ed;
+            background: linear-gradient(180deg, #fff 0%, #fcfdff 100%);
+            border-radius: 1rem;
+            padding: 1.2rem 1.25rem 1.35rem;
+        }
+
+        fieldset:hover,
+        fieldset:focus-within {
+            border-color: #d5a83b;
+            box-shadow: 0 9px 24px rgb(23 43 77 / 7%);
+        }
+
+        legend {
+            color: #172b4d;
+            background: #f8f2e4;
+            border: 1px solid #e8d39c;
+            padding: .4rem 1rem;
+        }
+
+        label {
+            color: #243b5c;
+        }
+
+        input,
+        select,
+        textarea {
+            color: #26364d;
+            background: #f8fafc;
+            border: 1.5px solid #d5deea;
+            border-radius: .65rem;
+        }
+
+        input:hover,
+        select:hover,
+        textarea:hover {
+            border-color: #c5a04a;
+        }
+
+        input:focus,
+        select:focus,
+        textarea:focus {
+            border-color: #d5a83b;
+            box-shadow: 0 0 0 4px rgb(213 168 59 / 16%);
+            background: #fff;
+        }
+
+        input[type=file] {
+            background: #f8f6ef;
+            border-color: #d9c58e;
+        }
+
+        input[type=file]::file-selector-button {
+            background: linear-gradient(135deg, #172b4d, #294b78);
+        }
+
+        .error {
+            color: #b42318;
+        }
+
+        .alert {
+            color: #991b1b;
+            background: #fff5f4;
+            border-color: #fecaca;
+        }
+
+        button[type=submit] {
+            background: linear-gradient(120deg, #172b4d, #294b78);
+            box-shadow: 0 8px 20px rgb(23 43 77 / 22%);
+        }
+
+        button[type=submit]:hover {
+            box-shadow: 0 13px 28px rgb(23 43 77 / 28%);
+        }
+
+        .back {
+            color: #172b4d;
+            border-color: #d5a83b;
+        }
+
+        .back:hover {
+            background: #f8f2e4;
+        }
+
+        button:focus-visible,
+        .pill:focus-visible,
+        .back:focus-visible {
+            outline-color: #d5a83b;
+        }
+
+        .dua {
+            color: #a47c22;
+        }
+
+        .site-footer {
+            color: #e4eaf3;
+            background: #10213d;
+            border-top: 4px solid #d5a83b;
+        }
+
+        .site-footer .ar,
+        .site-footer a {
+            color: #f5d98f;
+        }
+
+        @media (max-width: 600px) {
+            .brand .logo {
+                width: 2.6rem;
+                height: 2.6rem;
+            }
+
+            .hero {
+                padding: 1.35rem .85rem;
+                border-radius: 1rem;
+            }
+
+            .card-main {
+                border-radius: 1rem;
+            }
+        }
+
     </style>
 </head>
 <body>
@@ -372,7 +678,9 @@
 <div class="topbar" id="topbar">
     <div class="topbar-inner">
         <a class="brand" href="{{ url('/') }}">
-            <span class="logo">☪</span>
+            <span class="logo">
+                <img src="{{ asset('images/logo.jpg') }}" alt="Madrasa Ifaa Islaamaa logo">
+            </span>
             <span class="name">{{ $schoolName ?? config('app.name') }}</span>
         </a>
         <div class="top-actions">
@@ -406,17 +714,17 @@
                     <div class="grid">
                         <div>
                             <label for="first_name">{{ __('First name') }}</label>
-                            <input id="first_name" name="first_name" value="{{ old('first_name') }}" required maxlength="100" autocomplete="given-name">
+                            <input id="first_name" name="first_name" value="{{ old('first_name') }}" required maxlength="100" autocomplete="given-name" placeholder="Example: Amina">
                             @error('first_name')<div class="error">{{ $message }}</div>@enderror
                         </div>
                         <div>
                             <label for="father_name">{{ __('Father name') }}</label>
-                            <input id="father_name" name="father_name" value="{{ old('father_name') }}" required maxlength="100">
+                            <input id="father_name" name="father_name" value="{{ old('father_name') }}" required maxlength="100" autocomplete="additional-name" placeholder="Example: Abdi">
                             @error('father_name')<div class="error">{{ $message }}</div>@enderror
                         </div>
                         <div>
                             <label for="grandfather_name">{{ __('Grandfather name ') }}</label>
-                            <input id="grandfather_name" name="grandfather_name" value="{{ old('grandfather_name') }}" maxlength="100">
+                            <input id="grandfather_name" name="grandfather_name" value="{{ old('grandfather_name') }}" maxlength="100" placeholder="Example: Hassan">
                             @error('grandfather_name')<div class="error">{{ $message }}</div>@enderror
                         </div>
                         <div>
@@ -430,7 +738,7 @@
                         </div>
                         <div>
                             <label for="date_of_birth">{{ __('Date of birth ') }}</label>
-                            <input id="date_of_birth" type="date" name="date_of_birth" value="{{ old('date_of_birth') }}">
+                            <input id="date_of_birth" type="date" name="date_of_birth" value="{{ old('date_of_birth') }}" max="{{ now()->toDateString() }}">
                             @error('date_of_birth')<div class="error">{{ $message }}</div>@enderror
                         </div>
                         <div>
@@ -471,14 +779,15 @@
                                 </div>
                                 <div>
                                     <label for="kebele">{{ __('Kebele') }}</label>
-                                    <input id="kebele" name="kebele" value="{{ old('kebele') }}" maxlength="100" disabled>
+                                    <input id="kebele" name="kebele" value="{{ old('kebele') }}" maxlength="100" placeholder="Example: Kebele 03" disabled>
                                     @error('kebele')<div class="error">{{ $message }}</div>@enderror
                                 </div>
                             </div>
                         </div>
                         <div>
                             <label for="photo_path">{{ __('Student photo (JPG, PNG, or WebP; up to 2 MB)') }}</label>
-                            <input id="photo_path" type="file" name="photo_path" accept="image/jpeg,image/png,image/webp">
+                            <input id="photo_path" type="file" name="photo_path" accept="image/jpeg,image/png,image/webp" aria-describedby="photo-help">
+                            <small id="photo-help">Choose a clear recent student photo (JPG, PNG, WebP; maximum 2 MB).</small>
                             @error('photo_path')<div class="error">{{ $message }}</div>@enderror
                         </div>
                     </div>
@@ -489,42 +798,43 @@
                     <div class="grid">
                         <div class="span-2">
                             <label for="guardian_name">{{ __('Parent or guardian full name') }}</label>
-                            <input id="guardian_name" name="guardian_name" value="{{ old('guardian_name') }}" required maxlength="255" autocomplete="name">
+                            <input id="guardian_name" name="guardian_name" value="{{ old('guardian_name') }}" required maxlength="255" autocomplete="name" placeholder="Example: Abdi Hassan">
                             @error('guardian_name')<div class="error">{{ $message }}</div>@enderror
                         </div>
                         <div>
                             <label for="guardian_phone">{{ __('Parent or guardian phone') }}</label>
-                            <input id="guardian_phone" name="guardian_phone" value="{{ old('guardian_phone') }}" required maxlength="40" autocomplete="tel">
+                            <input id="guardian_phone" type="tel" name="guardian_phone" value="{{ old('guardian_phone') }}" required maxlength="20" autocomplete="tel" inputmode="tel" placeholder="+251 91 234 5678 or 0912345678" aria-describedby="guardian-phone-help"> 
+                            <small id="guardian-phone-help">Use an Ethiopian mobile number beginning with 09, 07, or +251.</small>
                             @error('guardian_phone')<div class="error">{{ $message }}</div>@enderror
                         </div>
                         <div>
                             <label for="guardian_email">{{ __('Parent or guardian email (optional)') }}</label>
-                            <input id="guardian_email" type="email" name="guardian_email" value="{{ old('guardian_email') }}" maxlength="255" autocomplete="email">
+                            <input id="guardian_email" type="email" name="guardian_email" value="{{ old('guardian_email') }}" maxlength="255" autocomplete="email" placeholder="Example: parent@example.com">
                             @error('guardian_email')<div class="error">{{ $message }}</div>@enderror
                         </div>
                         <div>
                             <label for="guardian_relationship">{{ __('Relationship (optional)') }}</label>
-                            <input id="guardian_relationship" name="guardian_relationship" value="{{ old('guardian_relationship') }}" maxlength="50">
+                            <input id="guardian_relationship" name="guardian_relationship" value="{{ old('guardian_relationship') }}" maxlength="50" placeholder="Example: Father, Mother, Guardian">
                             @error('guardian_relationship')<div class="error">{{ $message }}</div>@enderror
                         </div>
                         <div>
                             <label for="guardian_occupation">{{ __('Occupation (optional)') }}</label>
-                            <input id="guardian_occupation" name="guardian_occupation" value="{{ old('guardian_occupation') }}" maxlength="100">
+                            <input id="guardian_occupation" name="guardian_occupation" value="{{ old('guardian_occupation') }}" maxlength="100" placeholder="Example: Teacher, Farmer">
                             @error('guardian_occupation')<div class="error">{{ $message }}</div>@enderror
                         </div>
                         <div class="span-2">
                             <label for="guardian_address">{{ __('Guardian address ') }}</label>
-                            <textarea id="guardian_address" name="guardian_address" rows="2" maxlength="5000">{{ old('guardian_address') }}</textarea>
+                            <textarea id="guardian_address" name="guardian_address" rows="2" maxlength="5000" placeholder="Example: Bole, Addis Ababa">{{ old('guardian_address') }}</textarea>
                             @error('guardian_address')<div class="error">{{ $message }}</div>@enderror
                         </div>
                         <div>
                             <label for="emergency_contact_name">{{ __('Emergency contact name (optional)') }}</label>
-                            <input id="emergency_contact_name" name="emergency_contact_name" value="{{ old('emergency_contact_name') }}" maxlength="150">
+                            <input id="emergency_contact_name" name="emergency_contact_name" value="{{ old('emergency_contact_name') }}" maxlength="150" placeholder="Example: Fatima Hassan">
                             @error('emergency_contact_name')<div class="error">{{ $message }}</div>@enderror
                         </div>
                         <div>
                             <label for="emergency_contact_phone">{{ __('Emergency contact phone (optional)') }}</label>
-                            <input id="emergency_contact_phone" name="emergency_contact_phone" value="{{ old('emergency_contact_phone') }}" maxlength="25">
+                            <input id="emergency_contact_phone" type="tel" name="emergency_contact_phone" value="{{ old('emergency_contact_phone') }}" maxlength="20" inputmode="tel" placeholder="Example: +251 91 234 5678">
                             @error('emergency_contact_phone')<div class="error">{{ $message }}</div>@enderror
                         </div>
                     </div>
@@ -535,32 +845,34 @@
                     <div class="grid">
                         <div>
                             <label for="previous_school">{{ __('Previous school (optional)') }}</label>
-                            <input id="previous_school" name="previous_school" value="{{ old('previous_school') }}" maxlength="255">
+                            <input id="previous_school" name="previous_school" value="{{ old('previous_school') }}" maxlength="255" placeholder="Example: Ifaa Primary School">
                             @error('previous_school')<div class="error">{{ $message }}</div>@enderror
                         </div>
                         <div>
                             <label for="previous_grade">{{ __('Previous grade (optional)') }}</label>
-                            <input id="previous_grade" name="previous_grade" value="{{ old('previous_grade') }}" maxlength="100">
+                            <input id="previous_grade" name="previous_grade" value="{{ old('previous_grade') }}" maxlength="100" placeholder="Example: Grade 3">
                             @error('previous_grade')<div class="error">{{ $message }}</div>@enderror
                         </div>
                         <div class="span-2">
                             <label for="transfer_reason">{{ __('Reason for transfer (optional)') }}</label>
-                            <textarea id="transfer_reason" name="transfer_reason" rows="2" maxlength="5000">{{ old('transfer_reason') }}</textarea>
+                            <textarea id="transfer_reason" name="transfer_reason" rows="2" maxlength="5000" placeholder="Briefly explain why the student is transferring (if applicable).">{{ old('transfer_reason') }}</textarea>
                             @error('transfer_reason')<div class="error">{{ $message }}</div>@enderror
                         </div>
                         <div class="span-2">
                             <label for="health_notes">{{ __('Health notes (optional)') }}</label>
-                            <textarea id="health_notes" name="health_notes" rows="2" maxlength="5000">{{ old('health_notes') }}</textarea>
+                            <textarea id="health_notes" name="health_notes" rows="2" maxlength="5000" placeholder="Mention important health information, allergies, or write None.">{{ old('health_notes') }}</textarea>
                             @error('health_notes')<div class="error">{{ $message }}</div>@enderror
                         </div>
                         <div>
                             <label for="birth_certificate_path">{{ __('Birth certificate (PDF, JPG, or PNG; up to 2 MB)') }}</label>
-                            <input id="birth_certificate_path" type="file" name="birth_certificate_path" accept="application/pdf,image/jpeg,image/png">
+                            <input id="birth_certificate_path" type="file" name="birth_certificate_path" accept="application/pdf,image/jpeg,image/png" aria-describedby="birth-help">
+                            <small id="birth-help">Upload a readable birth certificate file, maximum 2 MB.</small>
                             @error('birth_certificate_path')<div class="error">{{ $message }}</div>@enderror
                         </div>
                         <div>
                             <label for="previous_transcript_path">{{ __('Previous transcript (PDF, JPG, or PNG; up to 2 MB)') }}</label>
-                            <input id="previous_transcript_path" type="file" name="previous_transcript_path" accept="application/pdf,image/jpeg,image/png">
+                            <input id="previous_transcript_path" type="file" name="previous_transcript_path" accept="application/pdf,image/jpeg,image/png" aria-describedby="transcript-help">
+                            <small id="transcript-help">Upload the previous school transcript, if available (maximum 2 MB).</small>
                             @error('previous_transcript_path')<div class="error">{{ $message }}</div>@enderror
                         </div>
                     </div>

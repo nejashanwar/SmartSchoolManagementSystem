@@ -5,7 +5,6 @@ namespace App\Filament\Resources\GradeMonthlyFees\Tables;
 use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Filters\SelectFilter;
 use Filament\Tables\Table;
-use Filament\Actions\EditAction;
 use Filament\Actions\ViewAction;
 
 class GradeMonthlyFeesTable
@@ -56,7 +55,6 @@ class GradeMonthlyFeesTable
             ])
             ->recordActions([
             ViewAction::make(),
-                EditAction::make(),
 
             ])
             ->toolbarActions([]);

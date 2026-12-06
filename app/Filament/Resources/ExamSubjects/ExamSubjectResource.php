@@ -81,7 +81,12 @@ class ExamSubjectResource extends Resource
                 AuditEvent::record('exam.marks_returned', $record, ['returned_by' => auth()->id(), 'note' => $data['review_note']]);
                 Notification::make()->warning()->title('Marks returned to teacher')->send();
             }),
-            EditAction::make(), DeleteAction::make(),
+            EditAction::make(),
+            DeleteAction::make()->after(function (ExamSubject $record): void {
+                AuditEvent::record('exam.subject_deleted', $record, $record->only([
+                    'exam_id', 'subject_id', 'max_marks', 'marks_status',
+                ]));
+            }),
         ])->filters([
             SelectFilter::make('marks_status')->label('Register status')->options(['draft' => 'Draft', 'submitted' => 'Submitted', 'returned' => 'Returned', 'approved' => 'Approved']),
             SelectFilter::make('exam_id')->relationship('exam', 'name')->label('Examination')->searchable()->preload(),

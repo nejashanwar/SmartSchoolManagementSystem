@@ -177,15 +177,21 @@ class ReviewAdmissionApplication
 
                     if ($parentUser->hasRole('PARENT')) {
                         $parentProfile = ParentProfile::query()->firstOrCreate(
-                            ['user_id' => $parentUser->id],
-                            ['phone' => $locked->guardian_phone],
-                        );
+    ['user_id' => $parentUser->id],
+    ['phone' => $locked->guardian_phone],
+);
 
-                        $parentProfile->students()->syncWithoutDetaching([$student->id]);
+$parentProfile->update([
+    'phone' => $locked->guardian_phone,
+]);
 
-                        AuditEvent::record('parent.student_linked', $parentProfile, [
-                            'student_id' => $student->id,
-                        ]);
+$student->update([
+    'parent_profile_id' => $parentProfile->id,
+]);
+
+AuditEvent::record('parent.student_linked', $parentProfile, [
+    'student_id' => $student->id,
+]);
                     } else {
                         $parentAccountConflict = true;
                         $parentUsername = null;

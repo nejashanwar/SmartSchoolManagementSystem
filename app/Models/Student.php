@@ -10,13 +10,24 @@ use Illuminate\Support\Str;
 class Student extends Model
 {
     protected $fillable = [
-        'user_id', 'admission_application_id', 'admission_number',
-        'grade_id', 'academic_year_id', 'section_id', 'full_name', 'status', 'admitted_at',
+        'user_id',
+        'admission_application_id',
+        'admission_number',
+        'grade_id',
+        'academic_year_id',
+        'section_id',
+        'parent_profile_id',
+        'full_name',
+        'photo_path',
+        'status',
+        'admitted_at',
     ];
 
     protected function casts(): array
     {
-        return ['admitted_at' => 'datetime'];
+        return [
+            'admitted_at' => 'datetime',
+        ];
     }
 
     public static function newAdmissionNumber(AcademicYear $academicYear): string
@@ -30,15 +41,50 @@ class Student extends Model
         return $number;
     }
 
-    public function user(): BelongsTo { return $this->belongsTo(User::class); }
-    public function application(): BelongsTo { return $this->belongsTo(AdmissionApplication::class, 'admission_application_id'); }
-    public function grade(): BelongsTo { return $this->belongsTo(Grade::class); }
-    public function academicYear(): BelongsTo { return $this->belongsTo(AcademicYear::class); }
-    public function section(): BelongsTo { return $this->belongsTo(Section::class); }
-    public function attendanceRecords(): HasMany { return $this->hasMany(AttendanceRecord::class); }
-    public function examMarks(): HasMany { return $this->hasMany(ExamMark::class); }
-    public function parentProfiles(): \Illuminate\Database\Eloquent\Relations\BelongsToMany { return $this->belongsToMany(ParentProfile::class,'parent_student')->withTimestamps(); }
-    public function results(): HasMany { return $this->hasMany(Result::class); }
+    public function user(): BelongsTo
+    {
+        return $this->belongsTo(User::class);
+    }
+
+    public function application(): BelongsTo
+    {
+        return $this->belongsTo(AdmissionApplication::class, 'admission_application_id');
+    }
+
+    public function grade(): BelongsTo
+    {
+        return $this->belongsTo(Grade::class);
+    }
+
+    public function academicYear(): BelongsTo
+    {
+        return $this->belongsTo(AcademicYear::class);
+    }
+
+    public function section(): BelongsTo
+    {
+        return $this->belongsTo(Section::class);
+    }
+
+    public function parentProfile(): BelongsTo
+    {
+        return $this->belongsTo(ParentProfile::class, 'parent_profile_id');
+    }
+
+    public function attendanceRecords(): HasMany
+    {
+        return $this->hasMany(AttendanceRecord::class);
+    }
+
+    public function examMarks(): HasMany
+    {
+        return $this->hasMany(ExamMark::class);
+    }
+
+    public function results(): HasMany
+    {
+        return $this->hasMany(Result::class);
+    }
 
     public function feeInvoices(): HasMany
     {
@@ -49,8 +95,9 @@ class Student extends Model
     {
         return $this->hasMany(StudentFeeCredit::class);
     }
+
     public function academicEnrollments(): HasMany
-{
-    return $this->hasMany(StudentAcademicEnrollment::class);
-}
+    {
+        return $this->hasMany(StudentAcademicEnrollment::class);
+    }
 }

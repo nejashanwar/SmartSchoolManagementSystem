@@ -230,7 +230,9 @@ class AdmissionApplicationAdminTest extends TestCase
             'user_id' => $parentUser->getKey(),
             'phone' => '+251900000000',
         ]);
-        $parentProfile->students()->attach($student->getKey());
+        $student->update([
+            'parent_profile_id' => $parentProfile->getKey(),
+        ]);
 
         $this->actingAs($this->userWithPermissions([
             'ViewAny:AdmissionApplication',

@@ -93,3 +93,1574 @@
         transition: none;
     }
 }
+
+
+/* Madrasa Ifaa Islaamaa — Admission application editor */
+.admission-edit-brand {
+    display: flex;
+    align-items: center;
+    gap: 1.25rem;
+    position: relative;
+    overflow: hidden;
+    padding: 1.5rem 1.75rem;
+    margin-bottom: 1.25rem;
+    border: 1px solid rgb(213 168 59 / 35%);
+    border-radius: 1rem;
+    color: #fff;
+    background: linear-gradient(112deg, #172b4d 0%, #203b63 72%, #8e7130 100%);
+    box-shadow: 0 10px 28px rgb(23 43 77 / 16%);
+}
+.admission-edit-brand::after {
+    content: "";
+    position: absolute;
+    width: 210px;
+    height: 210px;
+    right: 7%;
+    top: -145px;
+    border: 1px solid rgb(255 255 255 / 12%);
+    border-radius: 50%;
+    box-shadow: 0 0 0 22px rgb(255 255 255 / 4%), 0 0 0 46px rgb(255 255 255 / 3%);
+    pointer-events: none;
+}
+.admission-edit-brand__logo-wrap {
+    flex: 0 0 76px;
+    width: 76px;
+    height: 76px;
+    display: grid;
+    place-items: center;
+    padding: 5px;
+    border-radius: 50%;
+    background: #fff;
+    border: 3px solid #d5a83b;
+    box-shadow: 0 4px 14px rgb(0 0 0 / 18%);
+}
+.admission-edit-brand__logo-wrap img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+    border-radius: 50%;
+}
+.admission-edit-brand__content {
+    min-width: 0;
+}
+.admission-edit-brand__eyebrow {
+    margin-bottom: .25rem;
+    color: #f2d78e;
+    font-size: .7rem;
+    font-weight: 800;
+    letter-spacing: .16em;
+}
+.admission-edit-brand__content h2 {
+    margin: 0;
+    color: #fff;
+    font-size: clamp(1.2rem, 2vw, 1.65rem);
+    font-weight: 800;
+    line-height: 1.25;
+}
+.admission-edit-brand__content p {
+    margin: .35rem 0 0;
+    color: rgb(255 255 255 / 82%);
+    font-size: .9rem;
+}
+.admission-edit-brand__tag {
+    z-index: 1;
+    margin-left: auto;
+    padding: .55rem .85rem;
+    border: 1px solid rgb(242 215 142 / 55%);
+    border-radius: 999px;
+    color: #ffe7a8;
+    background: rgb(255 255 255 / 8%);
+    font-size: .68rem;
+    font-weight: 800;
+    letter-spacing: .09em;
+    white-space: nowrap;
+}
+.admission-edit-brand + .fi-section,
+.fi-page .fi-section {
+    border-color: rgb(23 43 77 / 9%);
+}
+@media (max-width: 640px) {
+    .admission-edit-brand {
+        align-items: flex-start;
+        flex-wrap: wrap;
+        gap: .85rem;
+        padding: 1.1rem;
+    }
+    .admission-edit-brand__logo-wrap {
+        flex-basis: 58px;
+        width: 58px;
+        height: 58px;
+    }
+    .admission-edit-brand__tag {
+        margin-left: 0;
+    }
+}
+
+
+/* Madrasa Ifaa Islaamaa — Admin Dashboard redesign */
+.fi-body {
+    background: #f4f6fa;
+}
+
+.fi-header-heading {
+    color: #172b4d;
+}
+
+.school-dashboard-welcome {
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1.5rem;
+    min-height: 190px;
+    overflow: hidden;
+    padding: 2rem 2.25rem;
+    border: 1px solid rgb(213 168 59 / 38%);
+    border-radius: 1.25rem;
+    color: #fff;
+    background: linear-gradient(112deg, #172b4d 0%, #203b63 68%, #80652e 100%);
+    box-shadow: 0 12px 30px rgb(23 43 77 / 16%);
+}
+
+.school-dashboard-welcome__content {
+    position: relative;
+    z-index: 2;
+}
+
+.school-dashboard-welcome__eyebrow {
+    margin-bottom: .55rem;
+    color: #f2d78e;
+    font-size: .72rem;
+    font-weight: 800;
+    letter-spacing: .19em;
+}
+
+.school-dashboard-welcome h1 {
+    margin: 0;
+    color: #fff;
+    font-size: clamp(1.45rem, 3vw, 2.15rem);
+    font-weight: 800;
+    line-height: 1.2;
+}
+
+.school-dashboard-welcome p {
+    margin: .55rem 0 1rem;
+    color: rgb(255 255 255 / 82%);
+    font-size: .95rem;
+}
+
+.school-dashboard-welcome__date {
+    display: flex;
+    align-items: center;
+    gap: .65rem;
+    color: #f5dfaa;
+    font-size: .8rem;
+    font-weight: 600;
+}
+
+.school-dashboard-welcome__dot {
+    width: 5px;
+    height: 5px;
+    border-radius: 50%;
+    background: #d5a83b;
+}
+
+.school-dashboard-welcome__logo {
+    position: relative;
+    z-index: 2;
+    display: grid;
+    flex: 0 0 112px;
+    width: 112px;
+    height: 112px;
+    place-items: center;
+    padding: 7px;
+    border: 3px solid #d5a83b;
+    border-radius: 50%;
+    background: #fff;
+    box-shadow: 0 6px 22px rgb(0 0 0 / 22%);
+}
+
+.school-dashboard-welcome__logo img {
+    width: 100%;
+    height: 100%;
+    border-radius: 50%;
+    object-fit: contain;
+}
+
+.school-dashboard-welcome__ornament {
+    position: absolute;
+    top: -115px;
+    right: 8%;
+    width: 300px;
+    height: 300px;
+    border: 1px solid rgb(255 255 255 / 12%);
+    border-radius: 50%;
+    box-shadow: 0 0 0 28px rgb(255 255 255 / 4%), 0 0 0 58px rgb(255 255 255 / 3%);
+    pointer-events: none;
+}
+
+.fi-wi-stats-overview-stat {
+    border: 1px solid rgb(23 43 77 / 7%);
+    border-radius: 1rem;
+    box-shadow: 0 5px 18px rgb(23 43 77 / 6%);
+    transition: transform 180ms ease, box-shadow 180ms ease;
+}
+
+.fi-wi-stats-overview-stat:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 12px 24px rgb(23 43 77 / 12%);
+}
+
+.fi-wi-chart {
+    overflow: hidden;
+    border: 1px solid rgb(23 43 77 / 8%);
+    border-radius: 1rem;
+    box-shadow: 0 5px 18px rgb(23 43 77 / 6%);
+}
+
+@media (max-width: 640px) {
+    .school-dashboard-welcome {
+        min-height: 160px;
+        padding: 1.35rem;
+    }
+
+    .school-dashboard-welcome__logo {
+        flex-basis: 70px;
+        width: 70px;
+        height: 70px;
+    }
+
+    .school-dashboard-welcome__eyebrow {
+        font-size: .62rem;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .fi-wi-stats-overview-stat {
+        transition: none;
+    }
+}
+
+
+/* =========================================================
+   MADRASA IFAA ISLAAMAA — ADMIN DASHBOARD BRAND SYSTEM
+   Navy: #172b4d | Gold: #d5a83b
+   ========================================================= */
+
+:root {
+    --school-navy: #172b4d;
+    --school-navy-light: #233f68;
+    --school-gold: #d5a83b;
+    --school-gold-light: #f3dfaa;
+    --school-surface: #ffffff;
+    --school-page: #f3f5f9;
+}
+
+.fi-body {
+    background: var(--school-page) !important;
+}
+
+.fi-sidebar {
+    border-right: 1px solid rgb(23 43 77 / 9%);
+}
+
+.fi-sidebar-header {
+    background: #fff;
+    border-bottom: 1px solid rgb(23 43 77 / 9%);
+}
+
+.fi-sidebar-header .fi-logo {
+    max-height: 2.75rem;
+    object-fit: contain;
+}
+
+.fi-sidebar-item.fi-active > .fi-sidebar-item-btn {
+    color: var(--school-navy) !important;
+    background: rgb(213 168 59 / 15%) !important;
+}
+
+.fi-sidebar-item.fi-active > .fi-sidebar-item-btn .fi-sidebar-item-icon {
+    color: var(--school-navy) !important;
+}
+
+.fi-header {
+    border-bottom: 1px solid rgb(23 43 77 / 8%);
+    background: rgb(255 255 255 / 96%);
+}
+
+.fi-header-heading {
+    color: var(--school-navy) !important;
+    font-weight: 800;
+}
+
+/* Welcome hero: explicitly spans the complete dashboard grid */
+.fi-wi-widget:has(.school-dashboard-welcome) {
+    grid-column: 1 / -1 !important;
+    width: 100%;
+    min-width: 0;
+}
+
+.school-dashboard-welcome {
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 2rem;
+    width: 100%;
+    min-width: 0;
+    min-height: 220px;
+    overflow: hidden;
+    padding: clamp(1.5rem, 3vw, 2.6rem);
+    border: 1px solid rgb(213 168 59 / 48%);
+    border-radius: 1.25rem;
+    color: #fff;
+    background:
+        radial-gradient(circle at 78% 25%, rgb(213 168 59 / 18%), transparent 26%),
+        linear-gradient(112deg, #122440 0%, #172b4d 53%, #29466d 100%);
+    box-shadow: 0 14px 34px rgb(23 43 77 / 16%);
+}
+
+.school-dashboard-welcome__content {
+    position: relative;
+    z-index: 3;
+    flex: 1 1 auto;
+    min-width: 0;
+}
+
+.school-dashboard-welcome__eyebrow {
+    margin-bottom: .65rem;
+    color: var(--school-gold-light);
+    font-size: .72rem;
+    font-weight: 850;
+    letter-spacing: .2em;
+}
+
+.school-dashboard-welcome h1 {
+    margin: 0;
+    color: #fff !important;
+    font-size: clamp(1.45rem, 2.7vw, 2.35rem);
+    font-weight: 850;
+    line-height: 1.2;
+    overflow-wrap: anywhere;
+}
+
+.school-dashboard-welcome__subtitle {
+    max-width: 620px;
+    margin: .7rem 0 1.15rem;
+    color: rgb(255 255 255 / 82%);
+    font-size: .94rem;
+    line-height: 1.6;
+}
+
+.school-dashboard-welcome__date {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: .7rem;
+    color: #f5dfaa;
+    font-size: .82rem;
+    font-weight: 650;
+}
+
+.school-dashboard-welcome__dot {
+    width: 5px;
+    height: 5px;
+    flex: 0 0 5px;
+    border-radius: 50%;
+    background: var(--school-gold);
+}
+
+.school-dashboard-welcome__identity {
+    position: relative;
+    z-index: 3;
+    display: flex;
+    flex: 0 0 160px;
+    flex-direction: column;
+    align-items: center;
+    gap: .75rem;
+}
+
+.school-dashboard-welcome__logo {
+    display: grid;
+    width: 132px;
+    height: 132px;
+    place-items: center;
+    padding: 8px;
+    border: 4px solid var(--school-gold);
+    border-radius: 50%;
+    background: #fff;
+    box-shadow: 0 8px 26px rgb(0 0 0 / 24%);
+}
+
+.school-dashboard-welcome__logo img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    border-radius: 50%;
+    object-fit: contain;
+}
+
+.school-dashboard-welcome__identity-label {
+    color: #f5dfaa;
+    font-size: .58rem;
+    font-weight: 800;
+    letter-spacing: .13em;
+    text-align: center;
+    white-space: nowrap;
+}
+
+.school-dashboard-welcome__ornament {
+    position: absolute;
+    z-index: 1;
+    border: 1px solid rgb(255 255 255 / 10%);
+    border-radius: 50%;
+    pointer-events: none;
+}
+
+.school-dashboard-welcome__ornament--one {
+    top: -175px;
+    right: 12%;
+    width: 390px;
+    height: 390px;
+    box-shadow: 0 0 0 28px rgb(255 255 255 / 3%), 0 0 0 58px rgb(255 255 255 / 2%);
+}
+
+.school-dashboard-welcome__ornament--two {
+    right: 32%;
+    bottom: -190px;
+    width: 280px;
+    height: 280px;
+    border-color: rgb(213 168 59 / 15%);
+}
+
+/* Overview cards */
+.fi-wi-stats-overview {
+    gap: 1rem;
+}
+
+.fi-wi-stats-overview-stat {
+    min-width: 0;
+    border: 1px solid rgb(23 43 77 / 9%) !important;
+    border-radius: 1rem !important;
+    background: #fff !important;
+    box-shadow: 0 5px 18px rgb(23 43 77 / 6%) !important;
+    transition: transform 180ms ease, box-shadow 180ms ease;
+}
+
+.fi-wi-stats-overview-stat:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 12px 25px rgb(23 43 77 / 12%) !important;
+}
+
+.fi-wi-stats-overview-stat-label {
+    color: #64748b !important;
+    font-weight: 650;
+}
+
+.fi-wi-stats-overview-stat-value {
+    color: var(--school-navy) !important;
+    font-weight: 850;
+    overflow-wrap: anywhere;
+}
+
+.fi-wi-stats-overview-stat-description {
+    color: #64748b !important;
+}
+
+/* Chart cards */
+.fi-wi-chart {
+    min-width: 0;
+    overflow: hidden;
+    border: 1px solid rgb(23 43 77 / 9%);
+    border-radius: 1rem;
+    background: #fff;
+    box-shadow: 0 5px 18px rgb(23 43 77 / 6%);
+}
+
+.fi-wi-chart .fi-section {
+    height: 100%;
+    border: 0;
+    border-radius: inherit;
+    background: #fff;
+    box-shadow: none;
+}
+
+.fi-wi-chart .fi-section-header-heading {
+    color: var(--school-navy);
+    font-weight: 800;
+}
+
+.fi-wi-chart .fi-section-header-description {
+    color: #64748b;
+}
+
+.fi-wi-chart .fi-wi-chart-canvas-ctn {
+    min-height: 190px !important;
+    height: 190px !important;
+    max-height: 190px !important;
+}
+
+.fi-wi-chart .fi-section-content {
+    padding: .85rem 1rem !important;
+}
+
+@media (max-width: 767px) {
+    .school-dashboard-welcome {
+        align-items: flex-start;
+        flex-direction: column-reverse;
+        gap: 1.1rem;
+        min-height: 0;
+        padding: 1.35rem;
+    }
+
+    .school-dashboard-welcome__identity {
+        flex: 0 0 auto;
+        flex-direction: row;
+        gap: .7rem;
+    }
+
+    .school-dashboard-welcome__logo {
+        width: 66px;
+        height: 66px;
+        padding: 4px;
+        border-width: 2px;
+    }
+
+    .school-dashboard-welcome__identity-label {
+        white-space: normal;
+        text-align: left;
+    }
+
+    .school-dashboard-welcome__eyebrow {
+        font-size: .62rem;
+    }
+
+    .school-dashboard-welcome__subtitle {
+        font-size: .85rem;
+    }
+
+    .fi-wi-chart .fi-wi-chart-canvas-ctn {
+        min-height: 170px !important;
+        height: 170px !important;
+        max-height: 170px !important;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .fi-wi-stats-overview-stat {
+        transition: none;
+    }
+}
+
+
+/* Madrasa Ifaa Islaamaa — Filament 5 dashboard welcome banner */
+.school-dashboard-welcome {
+    position: relative !important;
+    display: flex !important;
+    align-items: center !important;
+    justify-content: space-between !important;
+    gap: 2rem !important;
+    box-sizing: border-box !important;
+    width: 100% !important;
+    min-width: 0 !important;
+    min-height: 0 !important;
+    height: auto !important;
+    padding: 1.5rem 2rem !important;
+    overflow: hidden !important;
+    border: 1px solid rgb(213 168 59 / 35%) !important;
+    border-radius: 1.25rem !important;
+    background: linear-gradient(115deg, #172b4d 0%, #203d68 68%, #294b78 100%) !important;
+    box-shadow: 0 12px 30px rgb(23 43 77 / 14%) !important;
+}
+
+.school-dashboard-welcome__content {
+    position: relative !important;
+    z-index: 2 !important;
+    flex: 1 1 0 !important;
+    width: auto !important;
+    min-width: 0 !important;
+}
+
+.school-dashboard-welcome h1 {
+    max-width: 100% !important;
+    overflow-wrap: break-word !important;
+    word-break: normal !important;
+}
+
+.school-dashboard-welcome__subtitle {
+    max-width: 650px !important;
+    overflow-wrap: break-word !important;
+    word-break: normal !important;
+}
+
+.school-dashboard-welcome__identity {
+    position: relative !important;
+    z-index: 2 !important;
+    flex: 0 0 140px !important;
+    min-width: 0 !important;
+}
+
+.school-dashboard-welcome__logo {
+    width: 112px !important;
+    height: 112px !important;
+}
+
+.school-dashboard-welcome__ornament {
+    pointer-events: none !important;
+}
+
+@media (max-width: 767px) {
+    .school-dashboard-welcome {
+        flex-direction: column-reverse !important;
+        align-items: flex-start !important;
+        gap: 1rem !important;
+        padding: 1.25rem !important;
+    }
+
+    .school-dashboard-welcome__identity {
+        flex: 0 0 auto !important;
+        flex-direction: row !important;
+        align-items: center !important;
+        gap: .75rem !important;
+    }
+
+    .school-dashboard-welcome__logo {
+        width: 64px !important;
+        height: 64px !important;
+    }
+}
+
+
+
+/* =========================================================
+   ADMIN PANEL — NAVIGATION, SIDEBAR & WIDGET CARD POLISH
+   Madrasa Ifaa Islaamaa | Navy + Gold
+   ========================================================= */
+
+:root {
+    --school-navy: #172b4d;
+    --school-navy-soft: #263f63;
+    --school-gold: #d5a83b;
+    --school-gold-soft: #f8edcf;
+    --school-page: #f4f6fa;
+}
+
+/* Main page */
+.fi-body {
+    background: var(--school-page) !important;
+}
+
+/* Top navigation / header */
+.fi-header {
+    min-height: 4.25rem;
+    background: #fff !important;
+    border-bottom: 1px solid #e6eaf0 !important;
+    box-shadow: 0 2px 10px rgb(23 43 77 / 4%);
+}
+
+.fi-header-heading {
+    color: var(--school-navy) !important;
+    font-weight: 800 !important;
+    letter-spacing: -.02em;
+}
+
+.fi-header .fi-icon-btn {
+    border-radius: .75rem !important;
+    transition: background .18s ease, color .18s ease;
+}
+
+.fi-header .fi-icon-btn:hover {
+    color: var(--school-navy) !important;
+    background: var(--school-gold-soft) !important;
+}
+
+/* Sidebar surface */
+.fi-sidebar {
+    background: #fff !important;
+    border-right: 1px solid #e5eaf1 !important;
+    box-shadow: 4px 0 18px rgb(23 43 77 / 3%);
+}
+
+.fi-sidebar-header {
+    min-height: 4.25rem;
+    background: #fff !important;
+    border-bottom: 1px solid #edf0f5 !important;
+}
+
+.fi-sidebar-header .fi-logo {
+    max-height: 2.8rem;
+    object-fit: contain;
+}
+
+/* Sidebar navigation spacing */
+.fi-sidebar-nav {
+    padding: 1rem .75rem 1.5rem !important;
+}
+
+.fi-sidebar-nav-groups {
+    gap: 1.15rem !important;
+}
+
+/* Sidebar group labels */
+.fi-sidebar-group {
+    gap: .4rem !important;
+}
+
+.fi-sidebar-group-label {
+    color: #8490a2 !important;
+    font-size: .68rem !important;
+    font-weight: 800 !important;
+    letter-spacing: .11em !important;
+    text-transform: uppercase;
+}
+
+.fi-sidebar-group-collapse-btn {
+    color: #8994a5 !important;
+}
+
+/* Every sidebar item */
+.fi-sidebar-item {
+    margin: 2px 0 !important;
+}
+
+.fi-sidebar-item-btn {
+    min-height: 2.65rem;
+    padding: .62rem .8rem !important;
+    border: 1px solid transparent !important;
+    border-radius: .8rem !important;
+    color: #46546a !important;
+    font-size: .86rem !important;
+    font-weight: 600 !important;
+    transition: background .18s ease, color .18s ease,
+                border-color .18s ease, transform .18s ease;
+}
+
+.fi-sidebar-item-icon {
+    color: #8491a4 !important;
+    transition: color .18s ease;
+}
+
+.fi-sidebar-item-btn:hover {
+    color: var(--school-navy) !important;
+    background: #f5f7fb !important;
+    border-color: #e9edf4 !important;
+    transform: translateX(2px);
+}
+
+.fi-sidebar-item-btn:hover .fi-sidebar-item-icon {
+    color: var(--school-gold) !important;
+}
+
+/* Active navigation item */
+.fi-sidebar-item.fi-active > .fi-sidebar-item-btn {
+    color: var(--school-navy) !important;
+    background: linear-gradient(100deg, #f8edcf 0%, #fff9e9 100%) !important;
+    border-color: rgb(213 168 59 / 30%) !important;
+    box-shadow: 0 3px 9px rgb(23 43 77 / 5%);
+    font-weight: 800 !important;
+}
+
+.fi-sidebar-item.fi-active > .fi-sidebar-item-btn .fi-sidebar-item-icon {
+    color: var(--school-navy) !important;
+}
+
+/* Nested navigation items */
+.fi-sidebar-item .fi-sidebar-item .fi-sidebar-item-btn {
+    min-height: 2.4rem;
+    padding-left: 1rem !important;
+    font-size: .82rem !important;
+}
+
+/* Sidebar scrollbar */
+.fi-sidebar-nav::-webkit-scrollbar {
+    width: 5px;
+}
+
+.fi-sidebar-nav::-webkit-scrollbar-thumb {
+    border-radius: 10px;
+    background: #dce2eb;
+}
+
+/* Overview statistic cards */
+.fi-wi-stats-overview {
+    gap: .85rem !important;
+}
+
+.fi-wi-stats-overview-stat {
+    position: relative;
+    min-width: 0;
+    overflow: hidden;
+    padding: 1rem !important;
+    border: 1px solid #e8edf4 !important;
+    border-radius: 1rem !important;
+    background: #fff !important;
+    box-shadow: 0 4px 14px rgb(23 43 77 / 5%) !important;
+    transition: transform .2s ease, box-shadow .2s ease;
+}
+
+.fi-wi-stats-overview-stat::after {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 4px;
+    height: 100%;
+    background: var(--school-gold);
+    content: "";
+}
+
+.fi-wi-stats-overview-stat:nth-child(4n + 1)::after {
+    background: #d5a83b;
+}
+
+.fi-wi-stats-overview-stat:nth-child(4n + 2)::after {
+    background: #3b82a0;
+}
+
+.fi-wi-stats-overview-stat:nth-child(4n + 3)::after {
+    background: #26966a;
+}
+
+.fi-wi-stats-overview-stat:nth-child(4n)::after {
+    background: #8b72bd;
+}
+
+.fi-wi-stats-overview-stat:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 9px 22px rgb(23 43 77 / 10%) !important;
+}
+
+.fi-wi-stats-overview-stat-label {
+    color: #68778d !important;
+    font-size: .78rem !important;
+    font-weight: 700 !important;
+}
+
+.fi-wi-stats-overview-stat-value {
+    color: var(--school-navy) !important;
+    font-size: 1.65rem !important;
+    font-weight: 850 !important;
+}
+
+.fi-wi-stats-overview-stat-description {
+    color: #8792a3 !important;
+    font-size: .72rem !important;
+}
+
+/* Chart widget cards */
+.fi-wi-chart {
+    min-width: 0;
+    overflow: hidden;
+    border: 1px solid #e7ebf2 !important;
+    border-radius: 1rem !important;
+    background: #fff !important;
+    box-shadow: 0 4px 16px rgb(23 43 77 / 5%) !important;
+}
+
+.fi-wi-chart .fi-section {
+    height: 100%;
+    border: 0 !important;
+    border-radius: inherit !important;
+    background: #fff !important;
+    box-shadow: none !important;
+}
+
+.fi-wi-chart .fi-section-header {
+    padding: 1rem 1.15rem !important;
+    border-bottom: 1px solid #edf0f5 !important;
+}
+
+.fi-wi-chart .fi-section-header-heading {
+    color: var(--school-navy) !important;
+    font-size: .98rem !important;
+    font-weight: 800 !important;
+}
+
+.fi-wi-chart .fi-section-header-description {
+    color: #8994a5 !important;
+    font-size: .78rem !important;
+}
+
+.fi-wi-chart .fi-section-content {
+    padding: .65rem .9rem .85rem !important;
+}
+
+/* Keep charts compact */
+.fi-wi-chart .fi-wi-chart-canvas-ctn {
+    min-height: 155px !important;
+    height: 155px !important;
+    max-height: 155px !important;
+}
+
+.fi-wi-chart canvas {
+    max-height: 155px !important;
+}
+
+/* Dashboard widget spacing */
+.fi-page > .fi-page-content,
+.fi-page-content {
+    gap: 1.15rem;
+}
+
+/* Responsive navigation and cards */
+@media (max-width: 767px) {
+    .fi-sidebar-nav {
+        padding: .75rem !important;
+    }
+
+    .fi-sidebar-item-btn {
+        min-height: 2.55rem;
+    }
+
+    .fi-wi-stats-overview-stat {
+        padding: .85rem !important;
+    }
+
+    .fi-wi-stats-overview-stat-value {
+        font-size: 1.35rem !important;
+    }
+
+    .fi-wi-chart .fi-wi-chart-canvas-ctn {
+        min-height: 145px !important;
+        height: 145px !important;
+        max-height: 145px !important;
+    }
+
+    .fi-wi-chart canvas {
+        max-height: 145px !important;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .fi-sidebar-item-btn,
+    .fi-wi-stats-overview-stat {
+        transition: none !important;
+    }
+}
+
+/* =========================================================
+   ADMIN NAVIGATION — NAVY & GOLD PREMIUM THEME
+   ========================================================= */
+
+:root {
+    --admin-navy: #172b4d;
+    --admin-navy-deep: #10213c;
+    --admin-navy-soft: #263f64;
+    --admin-gold: #d5a83b;
+    --admin-gold-light: #f3dfaa;
+    --admin-white: #ffffff;
+}
+
+/* Main sidebar */
+.fi-sidebar {
+    background: linear-gradient(
+        180deg,
+        var(--admin-navy-deep) 0%,
+        var(--admin-navy) 55%,
+        #1d365a 100%
+    ) !important;
+    border-right: 1px solid rgb(213 168 59 / 25%) !important;
+    box-shadow: 5px 0 22px rgb(16 33 60 / 12%);
+}
+
+/* Sidebar logo/header area */
+.fi-sidebar-header {
+    min-height: 76px;
+    background: var(--admin-navy-deep) !important;
+    border-bottom: 1px solid rgb(213 168 59 / 30%) !important;
+}
+
+.fi-sidebar-header .fi-logo {
+    max-height: 2.8rem;
+    filter: drop-shadow(0 2px 5px rgb(0 0 0 / 15%));
+}
+
+/* Sidebar spacing */
+.fi-sidebar-nav {
+    padding: 1.1rem .8rem 1.5rem !important;
+    gap: 1.15rem !important;
+}
+
+.fi-sidebar-nav-groups {
+    gap: 1.25rem !important;
+}
+
+/* Navigation group labels */
+.fi-sidebar-group-label {
+    color: var(--admin-gold-light) !important;
+    font-size: .69rem !important;
+    font-weight: 800 !important;
+    letter-spacing: .12em !important;
+    text-transform: uppercase;
+}
+
+.fi-sidebar-group-collapse-button {
+    color: var(--admin-gold-light) !important;
+}
+
+/* Individual navigation items */
+.fi-sidebar-item {
+    margin-block: .16rem !important;
+}
+
+.fi-sidebar-item-btn {
+    min-height: 43px;
+    padding: .65rem .8rem !important;
+    border: 1px solid transparent !important;
+    border-radius: .75rem !important;
+    color: rgb(255 255 255 / 88%) !important;
+    background: transparent !important;
+    transition:
+        background-color 220ms ease,
+        color 220ms ease,
+        transform 220ms ease,
+        box-shadow 220ms ease,
+        border-color 220ms ease !important;
+}
+
+/* Menu text */
+.fi-sidebar-item-label {
+    color: inherit !important;
+    font-size: .88rem !important;
+    font-weight: 600 !important;
+    letter-spacing: .005em;
+    line-height: 1.35;
+}
+
+/* Menu icons */
+.fi-sidebar-item-icon {
+    color: #d8c18a !important;
+    transition:
+        color 220ms ease,
+        transform 220ms ease !important;
+}
+
+/* Hover effect */
+.fi-sidebar-item.fi-sidebar-item-has-url > .fi-sidebar-item-btn:hover,
+.fi-sidebar-item.fi-sidebar-item-has-url > .fi-sidebar-item-btn:focus-visible {
+    color: #fff !important;
+    background: rgb(213 168 59 / 16%) !important;
+    border-color: rgb(213 168 59 / 30%) !important;
+    transform: translateX(4px);
+    box-shadow: 0 4px 12px rgb(0 0 0 / 12%);
+}
+
+.fi-sidebar-item.fi-sidebar-item-has-url > .fi-sidebar-item-btn:hover .fi-sidebar-item-icon {
+    color: var(--admin-gold-light) !important;
+    transform: scale(1.1);
+}
+
+/* Active/current menu */
+.fi-sidebar-item.fi-active > .fi-sidebar-item-btn {
+    color: var(--admin-navy-deep) !important;
+    background: linear-gradient(
+        100deg,
+        #e7c66f 0%,
+        var(--admin-gold) 100%
+    ) !important;
+    border-color: rgb(255 255 255 / 24%) !important;
+    box-shadow: 0 5px 14px rgb(0 0 0 / 18%) !important;
+    transform: translateX(3px);
+}
+
+.fi-sidebar-item.fi-active .fi-sidebar-item-label,
+.fi-sidebar-item.fi-active .fi-sidebar-item-icon {
+    color: var(--admin-navy-deep) !important;
+    font-weight: 800 !important;
+}
+
+/* Nested navigation items */
+.fi-sidebar-item.fi-sidebar-item-has-children > .fi-sidebar-item-btn {
+    color: #fff !important;
+}
+
+.fi-sidebar-item.fi-sidebar-item-has-children > .fi-sidebar-item-btn:hover {
+    background: rgb(213 168 59 / 12%) !important;
+}
+
+/* Top navigation / page header */
+.fi-header {
+    min-height: 68px;
+    background: var(--admin-navy) !important;
+    border-bottom: 2px solid var(--admin-gold) !important;
+    box-shadow: 0 4px 15px rgb(16 33 60 / 12%);
+}
+
+.fi-header-heading {
+    color: #fff !important;
+    font-size: 1.2rem !important;
+    font-weight: 800 !important;
+    letter-spacing: .01em;
+}
+
+.fi-header .fi-icon-btn,
+.fi-header .fi-icon-btn .fi-icon {
+    color: #fff !important;
+}
+
+.fi-header .fi-icon-btn:hover {
+    color: var(--admin-gold-light) !important;
+    background: rgb(255 255 255 / 10%) !important;
+}
+
+/* Search input in the header */
+.fi-header .fi-input-wrp {
+    border: 1px solid rgb(213 168 59 / 35%) !important;
+    border-radius: .7rem !important;
+}
+
+/* Sidebar collapse button */
+.fi-sidebar-header button {
+    color: var(--admin-gold-light) !important;
+}
+
+/* Widget cards: consistent hover and border */
+.fi-wi-chart,
+.fi-wi-stats-overview-stat {
+    transition:
+        transform 220ms ease,
+        box-shadow 220ms ease,
+        border-color 220ms ease !important;
+}
+
+.fi-wi-chart:hover,
+.fi-wi-stats-overview-stat:hover {
+    transform: translateY(-3px);
+    border-color: rgb(213 168 59 / 55%) !important;
+    box-shadow: 0 12px 25px rgb(23 43 77 / 13%) !important;
+}
+
+/* Respect reduced-motion preferences */
+@media (prefers-reduced-motion: reduce) {
+    .fi-sidebar-item-btn,
+    .fi-sidebar-item-icon,
+    .fi-wi-chart,
+    .fi-wi-stats-overview-stat {
+        transition: none !important;
+        transform: none !important;
+    }
+}
+
+/* Mobile sidebar */
+@media (max-width: 767px) {
+    .fi-sidebar {
+        box-shadow: 8px 0 28px rgb(0 0 0 / 20%);
+    }
+
+    .fi-sidebar-item-label {
+        font-size: .86rem !important;
+    }
+
+    .fi-header-heading {
+        font-size: 1rem !important;
+    }
+}
+
+/* =========================================================
+   ADMIN TYPOGRAPHY — FINAL NAVIGATION POLISH
+   ========================================================= */
+
+/* Sidebar group headings */
+.fi-sidebar-group-label {
+    color: #f3d88f !important;
+    font-size: .72rem !important;
+    font-weight: 850 !important;
+    letter-spacing: .13em !important;
+    line-height: 1.5 !important;
+    text-transform: uppercase !important;
+}
+
+/* Sidebar menu labels */
+.fi-sidebar-item-label {
+    color: #f8fafc !important;
+    font-size: .91rem !important;
+    font-weight: 650 !important;
+    line-height: 1.45 !important;
+    letter-spacing: .01em !important;
+}
+
+/* Sidebar menu icons */
+.fi-sidebar-item-icon {
+    color: #e5c66f !important;
+    width: 1.25rem !important;
+    height: 1.25rem !important;
+}
+
+/* Menu hover typography */
+.fi-sidebar-item-btn:hover .fi-sidebar-item-label {
+    color: #ffe8a8 !important;
+    font-weight: 750 !important;
+}
+
+.fi-sidebar-item-btn:hover .fi-sidebar-item-icon {
+    color: #ffe8a8 !important;
+}
+
+/* Active menu */
+.fi-sidebar-item.fi-active .fi-sidebar-item-label {
+    color: #172b4d !important;
+    font-size: .92rem !important;
+    font-weight: 850 !important;
+}
+
+.fi-sidebar-item.fi-active .fi-sidebar-item-icon {
+    color: #172b4d !important;
+}
+
+/* Expand / collapse arrows */
+.fi-sidebar-group-collapse-button,
+.fi-sidebar-item-btn .fi-icon {
+    color: #e5c66f !important;
+}
+
+/* Top navigation heading */
+.fi-header-heading {
+    color: #ffffff !important;
+    font-size: 1.22rem !important;
+    font-weight: 850 !important;
+    letter-spacing: .015em !important;
+}
+
+/* Header buttons and icons */
+.fi-header .fi-icon-btn,
+.fi-header .fi-icon-btn .fi-icon {
+    color: #f3d88f !important;
+}
+
+.fi-header .fi-icon-btn:hover {
+    color: #ffffff !important;
+    background: rgb(213 168 59 / 18%) !important;
+}
+
+/* Dashboard page headings */
+.fi-page-header-heading {
+    color: #172b4d !important;
+    font-size: 1.55rem !important;
+    font-weight: 850 !important;
+    letter-spacing: -.02em !important;
+}
+
+/* Widget titles */
+.fi-wi-chart .fi-section-header-heading {
+    color: #172b4d !important;
+    font-size: 1.02rem !important;
+    font-weight: 850 !important;
+}
+
+.fi-wi-chart .fi-section-header-description {
+    color: #64748b !important;
+    font-size: .84rem !important;
+    font-weight: 500 !important;
+}
+
+/* Overview card labels and values */
+.fi-wi-stats-overview-stat-label {
+    color: #52627a !important;
+    font-size: .84rem !important;
+    font-weight: 750 !important;
+}
+
+.fi-wi-stats-overview-stat-value {
+    color: #172b4d !important;
+    font-size: 1.75rem !important;
+    font-weight: 900 !important;
+    letter-spacing: -.035em !important;
+}
+
+.fi-wi-stats-overview-stat-description {
+    color: #718096 !important;
+    font-size: .78rem !important;
+    font-weight: 550 !important;
+}
+
+/* Responsive typography */
+@media (max-width: 767px) {
+    .fi-sidebar-item-label {
+        font-size: .87rem !important;
+    }
+
+    .fi-sidebar-group-label {
+        font-size: .67rem !important;
+    }
+
+    .fi-header-heading {
+        font-size: 1.05rem !important;
+    }
+
+    .fi-page-header-heading {
+        font-size: 1.3rem !important;
+    }
+}
+
+/* =========================================================
+   MADRASA IFAA ISLAAMAA — PREMIUM ADMIN NAVIGATION
+   Navy: #172b4d | Gold: #d5a83b
+   ========================================================= */
+
+:root {
+    --school-navy: #172b4d;
+    --school-navy-deep: #10213b;
+    --school-navy-soft: #25446d;
+    --school-gold: #d5a83b;
+    --school-gold-light: #f3d985;
+}
+
+/* Main top navigation */
+.fi-header {
+    background: linear-gradient(105deg, var(--school-navy-deep), var(--school-navy)) !important;
+    border-bottom: 2px solid var(--school-gold) !important;
+    box-shadow: 0 4px 16px rgb(16 33 59 / 16%) !important;
+}
+
+.fi-header-heading,
+.fi-header .fi-icon-btn,
+.fi-header .fi-icon-btn .fi-icon {
+    color: #fff !important;
+}
+
+.fi-header .fi-icon-btn:hover {
+    color: var(--school-gold-light) !important;
+    background: rgb(255 255 255 / 10%) !important;
+    border-radius: 10px;
+}
+
+.fi-header .fi-global-search-field input {
+    border: 1px solid rgb(255 255 255 / 22%) !important;
+    border-radius: 12px !important;
+    background: rgb(255 255 255 / 12%) !important;
+    color: #fff !important;
+}
+
+.fi-header .fi-global-search-field input::placeholder {
+    color: rgb(255 255 255 / 70%) !important;
+}
+
+/* Sidebar background and brand area */
+.fi-sidebar {
+    background: linear-gradient(180deg, #10213b 0%, #172b4d 55%, #1c365b 100%) !important;
+    border-right: 1px solid rgb(213 168 59 / 35%) !important;
+    box-shadow: 5px 0 20px rgb(16 33 59 / 10%) !important;
+}
+
+.fi-sidebar-header {
+    min-height: 76px;
+    background: #10213b !important;
+    border-bottom: 1px solid rgb(213 168 59 / 35%) !important;
+}
+
+.fi-sidebar-header .fi-logo {
+    max-height: 48px !important;
+    filter: drop-shadow(0 2px 5px rgb(0 0 0 / 20%));
+}
+
+/* Sidebar group headings */
+.fi-sidebar-group {
+    margin-bottom: 8px !important;
+}
+
+.fi-sidebar-group-label {
+    color: var(--school-gold-light) !important;
+    font-size: .70rem !important;
+    font-weight: 850 !important;
+    letter-spacing: .13em !important;
+    text-transform: uppercase !important;
+}
+
+.fi-sidebar-group-button,
+.fi-sidebar-group-button .fi-icon {
+    color: var(--school-gold-light) !important;
+}
+
+.fi-sidebar-group-button:hover {
+    background: rgb(255 255 255 / 6%) !important;
+    border-radius: 10px !important;
+}
+
+/* Sidebar menu items */
+.fi-sidebar-nav {
+    padding: 18px 12px !important;
+    gap: 12px !important;
+}
+
+.fi-sidebar-nav-groups {
+    gap: 17px !important;
+}
+
+.fi-sidebar-item {
+    margin-block: 3px !important;
+}
+
+.fi-sidebar-item-btn {
+    min-height: 43px !important;
+    padding: 9px 12px !important;
+    border: 1px solid transparent !important;
+    border-radius: 11px !important;
+    color: #edf2fa !important;
+    transition:
+        background-color .22s ease,
+        color .22s ease,
+        transform .22s ease,
+        border-color .22s ease,
+        box-shadow .22s ease !important;
+}
+
+.fi-sidebar-item-label {
+    color: inherit !important;
+    font-size: .88rem !important;
+    font-weight: 600 !important;
+    letter-spacing: .005em !important;
+}
+
+.fi-sidebar-item-icon {
+    color: #c7d3e5 !important;
+    transition: color .22s ease, transform .22s ease !important;
+}
+
+/* Hover effect */
+.fi-sidebar-item.fi-sidebar-item-has-url > .fi-sidebar-item-btn:hover,
+.fi-sidebar-item-btn:hover {
+    color: #fff !important;
+    background: rgb(213 168 59 / 15%) !important;
+    border-color: rgb(213 168 59 / 28%) !important;
+    box-shadow: 0 4px 12px rgb(0 0 0 / 12%) !important;
+    transform: translateX(4px);
+}
+
+.fi-sidebar-item-btn:hover .fi-sidebar-item-label,
+.fi-sidebar-item-btn:hover .fi-sidebar-item-icon {
+    color: var(--school-gold-light) !important;
+}
+
+.fi-sidebar-item-btn:hover .fi-sidebar-item-icon {
+    transform: scale(1.08);
+}
+
+/* Active navigation item */
+.fi-sidebar-item.fi-active > .fi-sidebar-item-btn {
+    color: var(--school-navy-deep) !important;
+    background: linear-gradient(100deg, #f3d985, #d5a83b) !important;
+    border-color: #f3d985 !important;
+    box-shadow: 0 5px 15px rgb(0 0 0 / 18%) !important;
+    transform: none !important;
+}
+
+.fi-sidebar-item.fi-active .fi-sidebar-item-label,
+.fi-sidebar-item.fi-active .fi-sidebar-item-icon {
+    color: var(--school-navy-deep) !important;
+    font-weight: 800 !important;
+}
+
+/* Sidebar scrollbar */
+.fi-sidebar::-webkit-scrollbar {
+    width: 5px;
+}
+
+.fi-sidebar::-webkit-scrollbar-thumb {
+    border-radius: 10px;
+    background: rgb(213 168 59 / 55%);
+}
+
+/* Widget cards */
+.fi-wi-stats-overview-stat {
+    position: relative;
+    overflow: hidden;
+    border: 1px solid rgb(23 43 77 / 9%) !important;
+    border-left: 4px solid var(--school-gold) !important;
+    border-radius: 14px !important;
+    background: #fff !important;
+    box-shadow: 0 5px 16px rgb(23 43 77 / 7%) !important;
+    transition: transform .24s ease, box-shadow .24s ease !important;
+}
+
+.fi-wi-stats-overview-stat:hover {
+    transform: translateY(-5px) !important;
+    box-shadow: 0 12px 25px rgb(23 43 77 / 14%) !important;
+}
+
+.fi-wi-stats-overview-stat-label {
+    color: #64748b !important;
+    font-size: .83rem !important;
+    font-weight: 700 !important;
+}
+
+.fi-wi-stats-overview-stat-value {
+    color: var(--school-navy) !important;
+    font-size: 1.75rem !important;
+    font-weight: 850 !important;
+}
+
+.fi-wi-stats-overview-stat-description {
+    color: #718096 !important;
+    font-size: .78rem !important;
+}
+
+/* Gold and navy chart panels */
+.fi-wi-chart {
+    border: 1px solid rgb(23 43 77 / 10%) !important;
+    border-radius: 15px !important;
+    background: #fff !important;
+    box-shadow: 0 5px 18px rgb(23 43 77 / 7%) !important;
+    transition: box-shadow .22s ease, transform .22s ease !important;
+}
+
+.fi-wi-chart:hover {
+    box-shadow: 0 10px 24px rgb(23 43 77 / 12%) !important;
+    transform: translateY(-2px);
+}
+
+.fi-wi-chart .fi-section-header-heading {
+    color: var(--school-navy) !important;
+    font-size: 1rem !important;
+    font-weight: 800 !important;
+}
+
+.fi-wi-chart .fi-section-header-description {
+    color: #718096 !important;
+    font-size: .82rem !important;
+}
+
+/* Page headings */
+.fi-page-header-heading {
+    color: var(--school-navy) !important;
+    font-weight: 850 !important;
+}
+
+/* Smooth entrance for navigation and dashboard cards */
+@keyframes school-nav-enter {
+    from {
+        opacity: 0;
+        transform: translateX(-7px);
+    }
+    to {
+        opacity: 1;
+        transform: translateX(0);
+    }
+}
+
+.fi-sidebar-item {
+    animation: school-nav-enter .3s ease both;
+}
+
+.fi-sidebar-item:nth-child(2) { animation-delay: .025s; }
+.fi-sidebar-item:nth-child(3) { animation-delay: .05s; }
+.fi-sidebar-item:nth-child(4) { animation-delay: .075s; }
+
+@media (max-width: 767px) {
+    .fi-sidebar-item-label {
+        font-size: .85rem !important;
+    }
+
+    .fi-sidebar-item-btn {
+        min-height: 41px !important;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .fi-sidebar-item,
+    .fi-sidebar-item-btn,
+    .fi-wi-stats-overview-stat,
+    .fi-wi-chart {
+        animation: none !important;
+        transition: none !important;
+    }
+}

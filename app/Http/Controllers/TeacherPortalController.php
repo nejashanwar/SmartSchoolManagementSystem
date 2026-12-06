@@ -15,6 +15,8 @@ use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Facades\Storage;
 use Illuminate\Validation\ValidationException;
 use Illuminate\View\View;
 
@@ -225,6 +227,19 @@ class TeacherPortalController extends Controller
                     continue;
                 }
                 abort_if($component->marks_count > 0, 422, "{$component->name} already has marks and cannot be removed.");
+                AuditEvent::record(
+                    'exam.assessment_component_deleted',
+                    $component,
+                    [
+                        'exam_subject_id' => $examSubject->id,
+                        'component' => $component->only([
+                            'name', 'max_marks', 'weight', 'sort_order',
+                        ]),
+                    ],
+                    'success',
+                    $user,
+                );
+
                 $component->delete();
             }
 
@@ -300,6 +315,134 @@ class TeacherPortalController extends Controller
     {
         abort_unless(! in_array($examSubject->exam->status, ['completed', 'published'], true), 403, 'Completed or published examination marks are locked.');
         abort_unless($profile->assignments()->where('section_id', $examSubject->exam->section_id)->where('subject_id', $examSubject->subject_id)->exists(), 403);
+    }
+
+    public function updateProfile(Request $request): RedirectResponse
+    {
+        $user = $request->user();
+        abort_unless($user instanceof User && $user->hasRole('TEACHER'), 403);
+
+        $teacher = $user->teacherProfile()
+            ->where('employment_status', 'active')
+            ->firstOrFail();
+
+        $data = $request->validate([
+            'name' => ['required', 'string', 'max:255'],
+            'email' => ['required', 'email', 'max:255', "unique:users,email,{$user->id}"],
+            'phone' => ['nullable', 'string', 'max:40'],
+        ]);
+
+        DB::transaction(function () use ($user, $teacher, $data): void {
+            $user->name = trim($data['name']);
+            $user->email = strtolower(trim($data['email']));
+            $user->save();
+
+            $teacher->phone = filled($data['phone'] ?? null)
+                ? trim($data['phone'])
+                : null;
+            $teacher->save();
+
+            AuditEvent::record('teacher.profile_updated', $teacher, [
+                'user_id' => $user->id,
+                'updated_fields' => ['name', 'email', 'phone'],
+            ]);
+        });
+
+        return back()->with('status', 'Your profile details have been updated successfully.');
+    }
+
+    public function updatePhoto(Request $request): RedirectResponse
+    {
+        $user = $request->user();
+        abort_unless($user instanceof User && $user->hasRole('TEACHER'), 403);
+
+        $teacher = $user->teacherProfile()
+            ->where('employment_status', 'active')
+            ->firstOrFail();
+
+        $data = $request->validate([
+            'photo' => ['required', 'image', 'mimes:jpg,jpeg,png,webp', 'max:3072'],
+        ]);
+
+        $newPath = $data['photo']->store('teacher-profiles', 'public');
+
+        if (! $newPath) {
+            throw ValidationException::withMessages([
+                'photo' => 'The profile photo could not be saved. Please try again.',
+            ]);
+        }
+
+        $oldPath = $teacher->photo_path;
+        $teacher->photo_path = $newPath;
+        $teacher->save();
+
+        if ($oldPath) {
+            Storage::disk('public')->delete($oldPath);
+        }
+
+        AuditEvent::record('teacher.profile_photo_updated', $teacher, [
+            'user_id' => $user->id,
+        ]);
+
+        return back()->with('status', 'Your profile photo has been updated successfully.');
+    }
+
+    public function deletePhoto(Request $request): RedirectResponse
+    {
+        $user = $request->user();
+        abort_unless($user instanceof User && $user->hasRole('TEACHER'), 403);
+
+        $teacher = $user->teacherProfile()
+            ->where('employment_status', 'active')
+            ->firstOrFail();
+
+        if ($teacher->photo_path) {
+            Storage::disk('public')->delete($teacher->photo_path);
+            $teacher->photo_path = null;
+            $teacher->save();
+
+            AuditEvent::record('teacher.profile_photo_deleted', $teacher, [
+                'user_id' => $user->id,
+            ]);
+        }
+
+        return back()->with('status', 'Your profile photo has been removed.');
+    }
+
+    public function updatePassword(Request $request): RedirectResponse
+    {
+        $user = $request->user();
+        abort_unless($user instanceof User && $user->hasRole('TEACHER'), 403);
+
+        $user->teacherProfile()
+            ->where('employment_status', 'active')
+            ->firstOrFail();
+
+        $data = $request->validate([
+            'current_password' => ['required', 'string'],
+            'password' => ['required', 'string', 'min:8', 'confirmed', 'different:current_password'],
+        ]);
+
+        if (! Hash::check($data['current_password'], $user->password)) {
+            throw ValidationException::withMessages([
+                'current_password' => 'The current password is incorrect.',
+            ]);
+        }
+
+        $user->password = $data['password'];
+
+        if ($user->must_change_password) {
+            $user->must_change_password = false;
+        }
+
+        $user->save();
+        $request->session()->regenerate();
+
+        AuditEvent::record('teacher.password_updated', $user, [
+            'user_id' => $user->id,
+        ]);
+
+        return back()->with('status', 'Your password has been changed successfully.');
     }
 
     public function logout(Request $request): RedirectResponse
