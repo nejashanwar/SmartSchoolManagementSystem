@@ -34,11 +34,11 @@ class Student extends Model
     {
         $year = $academicYear->starts_on?->format('Y') ?? now()->format('Y');
 
-        do {
-            $number = 'MII-'.$year.'-'.Str::upper(Str::random(6));
-        } while (static::query()->where('admission_number', $number)->exists());
-
-        return $number;
+        return app(\App\Services\CodeGenerator::class)->generate(
+            new static,
+            'admission_number',
+            'MII-'.$year,
+        );
     }
 
     public function user(): BelongsTo

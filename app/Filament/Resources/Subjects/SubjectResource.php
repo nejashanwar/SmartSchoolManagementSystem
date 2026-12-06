@@ -30,7 +30,7 @@ class SubjectResource extends Resource
 
     public static function form(Schema $schema): Schema
     {
-        return $schema->components([TextInput::make('name')->required()->maxLength(120)->unique(ignoreRecord: true), TextInput::make('code')->maxLength(30)->unique(ignoreRecord: true), Toggle::make('is_active')->default(true)]);
+        return $schema->components([TextInput::make('name')->required()->maxLength(120)->unique(ignoreRecord: true), Toggle::make('is_active')->default(true)]);
     }
 
     public static function table(Table $table): Table

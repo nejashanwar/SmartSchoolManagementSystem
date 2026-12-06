@@ -9,6 +9,7 @@ use Filament\Http\Middleware\DisableBladeIconComponents;
 use Filament\Http\Middleware\DispatchServingFilamentEvent;
 use App\Filament\Pages\AdminDashboard;
 use Filament\Panel;
+use Filament\Navigation\NavigationItem;
 use Filament\PanelProvider;
 use Filament\Support\Colors\Color;
 use Filament\Widgets\AccountWidget;
@@ -42,6 +43,14 @@ class AdminPanelProvider extends PanelProvider
                 'primary' => Color::hex('#172b4d'),
             ])
         ->discoverResources(in: app_path('Filament/Resources'), for: 'App\Filament\Resources')
+
+            ->navigationItems([
+                NavigationItem::make('School Assets Management')->icon('heroicon-o-building-office-2')->group('Resource Management')->sort(1),
+                NavigationItem::make('Inventory & Stock Management')->icon('heroicon-o-rectangle-stack')->group('Resource Management')->sort(2),
+                NavigationItem::make('Procurement Management')->icon('heroicon-o-shopping-cart')->group('Resource Management')->sort(3),
+                NavigationItem::make('Maintenance Management')->icon('heroicon-o-wrench-screwdriver')->group('Resource Management')->sort(4),
+                NavigationItem::make('Store & Distribution Management')->icon('heroicon-o-building-storefront')->group('Resource Management')->sort(5),
+            ])
         ->discoverPages(in: app_path('Filament/Pages'), for: 'App\Filament\Pages')
             ->pages([
                 AdminDashboard::class,

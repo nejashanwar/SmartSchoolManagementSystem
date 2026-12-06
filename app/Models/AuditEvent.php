@@ -56,6 +56,8 @@ class AuditEvent extends Model
         str_starts_with($event, 'auth.') => 'Authentication',
         str_starts_with($event, 'admission.') => 'Admissions',
 
+        str_starts_with($event, 'stock.'),
+        str_starts_with($event, 'resource.'),
         str_starts_with($event, 'student_fee_'),
         str_starts_with($event, 'fee_'),
         str_starts_with($event, 'payment.'),

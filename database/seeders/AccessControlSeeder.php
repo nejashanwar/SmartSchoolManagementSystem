@@ -52,6 +52,25 @@ class AccessControlSeeder extends Seeder
             'ViewAny:StudentFeeInvoice', 'View:StudentFeeInvoice', 'Create:StudentFeeInvoice',
             'ViewAny:FeePayment', 'View:FeePayment', 'Create:FeePayment',
             'View:FeeOverview',
+
+            // Resource Management permissions
+            'ViewAny:Store', 'View:Store', 'Create:Store', 'Update:Store',
+            'ViewAny:InventoryCategory', 'View:InventoryCategory',
+            'Create:InventoryCategory', 'Update:InventoryCategory',
+            'ViewAny:MeasurementUnit', 'View:MeasurementUnit',
+            'Create:MeasurementUnit', 'Update:MeasurementUnit',
+            'ViewAny:InventoryItem', 'View:InventoryItem',
+            'Create:InventoryItem', 'Update:InventoryItem',
+            'ViewAny:StockBalance', 'View:StockBalance',
+            'ViewAny:StockMovement', 'View:StockMovement', 'Create:StockMovement',
+            'ViewAny:Supplier', 'View:Supplier', 'Create:Supplier', 'Update:Supplier',
+            'ViewAny:PurchaseRequest', 'View:PurchaseRequest',
+            'Create:PurchaseRequest', 'Update:PurchaseRequest',
+            'Submit:PurchaseRequest', 'Approve:PurchaseRequest',
+            'Reject:PurchaseRequest', 'Cancel:PurchaseRequest',
+            'ViewAny:PurchaseOrder', 'View:PurchaseOrder',
+            'Create:PurchaseOrder', 'Update:PurchaseOrder',
+            'Order:PurchaseOrder', 'Cancel:PurchaseOrder',
         ];
 
         foreach ($permissions as $permission) {

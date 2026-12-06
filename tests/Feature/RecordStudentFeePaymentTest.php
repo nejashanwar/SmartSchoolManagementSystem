@@ -196,6 +196,10 @@ class RecordStudentFeePaymentTest extends TestCase
             'payment_method' => 'card_other',
         ]);
 
+        $prefix = 'MII-RCP-'.now()->format('Ymd');
+
+        $this->assertSame($prefix.'-0001', $first->receipt_number);
+        $this->assertSame($prefix.'-0002', $second->receipt_number);
         $this->assertNotSame($first->receipt_number, $second->receipt_number);
         $this->assertDatabaseCount('fee_payments', 2);
     }

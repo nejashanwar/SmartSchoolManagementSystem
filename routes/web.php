@@ -4,6 +4,7 @@ use App\Http\Controllers\AdmissionApplicationController;
 use App\Http\Controllers\AdmissionApplicationReportController;
 use App\Http\Controllers\AttendanceReportController;
 use App\Http\Controllers\FeePaymentReceiptController;
+use App\Http\Controllers\PurchaseOrderPrintController;
 use App\Http\Controllers\FeeReportController;
 use App\Http\Controllers\ParentPortalController;
 use App\Http\Controllers\StudentPortalController;
@@ -112,6 +113,12 @@ Route::get('/admin/fee-payments/{feePayment}/receipt', [
     FeePaymentReceiptController::class,
     'show',
 ])->middleware('auth:web')->name('admin.fee-payments.receipt');
+
+Route::get('/admin/purchase-orders/{purchaseOrder}/print', [
+    PurchaseOrderPrintController::class,
+    'show',
+])->middleware('auth:web')->name('admin.purchase-orders.print');
+
 
 Route::get('/admin/timetable-report/export.xlsx', [
     \App\Http\Controllers\TimetableReportController::class,

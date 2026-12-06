@@ -104,8 +104,11 @@ class RecordStudentFeePayment
                 ]);
             }
 
-            $receiptNumber = 'MII-RCP-'.now()->format('Ymd').'-'
-                .Str::upper(Str::random(12));
+            $receiptNumber = app(CodeGenerator::class)->generate(
+                new FeePayment,
+                'receipt_number',
+                'MII-RCP-'.now()->format('Ymd'),
+            );
 
             $payment = FeePayment::query()->create([
                 'student_fee_invoice_id' => $lockedInvoice->id,

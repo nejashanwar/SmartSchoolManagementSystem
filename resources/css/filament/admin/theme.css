@@ -1664,3 +1664,36 @@
         transition: none !important;
     }
 }
+
+/* Resource Management: independently collapsible parent navigation items */
+.fi-sidebar-item > .fi-sidebar-item-btn[aria-haspopup="true"] {
+    display: flex;
+    align-items: center;
+    width: 100%;
+}
+
+.resource-nav-chevron {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    margin-left: auto;
+    padding-left: .5rem;
+    font-size: 1.2rem;
+    line-height: 1;
+    opacity: .7;
+    transition: transform 150ms ease;
+}
+
+.resource-nav-chevron.is-expanded {
+    transform: rotate(180deg);
+}
+
+[x-cloak] {
+    display: none !important;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .resource-nav-chevron {
+        transition: none;
+    }
+}

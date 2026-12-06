@@ -37,11 +37,11 @@ class AdmissionApplication extends Model
 
     public static function newReferenceNumber(): string
     {
-        do {
-            $reference = 'MII-'.now()->format('Y').'-'.Str::upper(Str::random(8));
-        } while (static::query()->where('reference_number', $reference)->exists());
-
-        return $reference;
+        return app(\App\Services\CodeGenerator::class)->generate(
+            new static,
+            'reference_number',
+            'MII-APP-'.now()->format('Y'),
+        );
     }
 
     public function grade(): BelongsTo
