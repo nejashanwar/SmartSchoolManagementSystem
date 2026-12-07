@@ -337,7 +337,7 @@ class PurchaseOrderService
                 'max:999999999999.99',
             ],
             'items.*.tax_rate' => [
-                'nullable',
+                'required',
                 'numeric',
                 'gte:0',
                 'lte:100',

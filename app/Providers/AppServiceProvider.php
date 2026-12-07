@@ -3,8 +3,10 @@
 namespace App\Providers;
 
 use App\Models\AuditEvent;
+use App\Models\GoodsReceipt;
 use App\Models\PurchaseOrder;
 use App\Policies\PurchaseOrderPolicy;
+use App\Policies\GoodsReceiptPolicy;
 use App\Models\TeacherProfile;
 use App\Models\User;
 use Filament\Tables\Enums\FiltersLayout;
@@ -38,6 +40,7 @@ class AppServiceProvider extends ServiceProvider
     public function boot(): void
     {
         Gate::policy(PurchaseOrder::class, PurchaseOrderPolicy::class);
+        Gate::policy(GoodsReceipt::class, GoodsReceiptPolicy::class);
 
         Table::configureUsing(function (Table $table): void {
             $table->filtersLayout(FiltersLayout::AboveContentCollapsible);

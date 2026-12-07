@@ -19,6 +19,21 @@ class User extends Authenticatable implements FilamentUser
     /** @use HasFactory<UserFactory> */
     use HasFactory, Notifiable, HasRoles;
 
+    public function createdDistributions(): \Illuminate\Database\Eloquent\Relations\HasMany
+    {
+        return $this->hasMany(Distribution::class, 'created_by');
+    }
+
+    public function issuedDistributions(): \Illuminate\Database\Eloquent\Relations\HasMany
+    {
+        return $this->hasMany(Distribution::class, 'issued_by');
+    }
+
+    public function receivedStockReturns(): \Illuminate\Database\Eloquent\Relations\HasMany
+    {
+        return $this->hasMany(StockReturn::class, 'received_by');
+    }
+
     public function canAccessPanel(Panel $panel): bool
     {
         return $this->is_active && $this->hasAnyRole(['super_admin', 'ADMIN', 'CASHIER']);

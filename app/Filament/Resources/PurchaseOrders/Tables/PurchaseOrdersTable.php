@@ -122,7 +122,7 @@ class PurchaseOrdersTable
                     ->visible(fn (PurchaseOrder $record): bool => auth()->user()?->can('order', $record) ?? false)
                     ->action(function (PurchaseOrder $record): void {
                         try {
-                            app(PurchaseOrderService::class)->markOrdered(auth()->user(), $record);
+                            app(PurchaseOrderService::class)->markOrdered($record, auth()->user());
 
                             Notification::make()
                                 ->title('Purchase Order marked as ordered')

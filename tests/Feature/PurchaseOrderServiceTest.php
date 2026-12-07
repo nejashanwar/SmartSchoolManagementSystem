@@ -185,6 +185,7 @@ class PurchaseOrderServiceTest extends TestCase
                 'purchase_request_item_id' => $context['request']->items()->first()->id,
                 'quantity' => '8.000',
                 'unit_price' => '10.00',
+                'tax_rate' => '5.000',
             ]]),
         );
 
@@ -194,6 +195,7 @@ class PurchaseOrderServiceTest extends TestCase
                 'purchase_request_item_id' => $context['request']->items()->first()->id,
                 'quantity' => '12.000',
                 'unit_price' => '11.00',
+                'tax_rate' => '5.000',
             ]]),
         );
 
@@ -215,6 +217,7 @@ class PurchaseOrderServiceTest extends TestCase
                 'purchase_request_item_id' => $context['request']->items()->first()->id,
                 'quantity' => '7.000',
                 'unit_price' => '10.00',
+                'tax_rate' => '5.000',
             ]]),
         );
 
@@ -225,6 +228,7 @@ class PurchaseOrderServiceTest extends TestCase
                     'purchase_request_item_id' => $context['request']->items()->first()->id,
                     'quantity' => '4.000',
                     'unit_price' => '10.00',
+                    'tax_rate' => '5.000',
                 ]]),
             );
 
@@ -277,6 +281,7 @@ class PurchaseOrderServiceTest extends TestCase
                 'purchase_request_item_id' => $context['request']->items()->first()->id,
                 'quantity' => '10.000',
                 'unit_price' => '10.00',
+                'tax_rate' => '5.000',
             ]]),
         );
 
@@ -294,6 +299,7 @@ class PurchaseOrderServiceTest extends TestCase
                 'purchase_request_item_id' => $context['request']->items()->first()->id,
                 'quantity' => '10.000',
                 'unit_price' => '12.00',
+                'tax_rate' => '5.000',
             ]]),
         );
 

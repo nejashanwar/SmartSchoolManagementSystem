@@ -29,10 +29,10 @@ class EditPurchaseOrder extends EditRecord
     protected function handleRecordUpdate($record, array $data): PurchaseOrder
     {
         return app(PurchaseOrderService::class)->updateDraft(
-            auth()->user(),
-            $record,
-            $data,
-        );
+    $record,
+    auth()->user(),
+    $data,
+);
     }
 
     protected function getHeaderActions(): array

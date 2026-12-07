@@ -45,7 +45,6 @@ class AdminPanelProvider extends PanelProvider
         ->discoverResources(in: app_path('Filament/Resources'), for: 'App\Filament\Resources')
 
             ->navigationItems([
-                NavigationItem::make('School Assets Management')->icon('heroicon-o-building-office-2')->group('Resource Management')->sort(1),
                 NavigationItem::make('Inventory & Stock Management')->icon('heroicon-o-rectangle-stack')->group('Resource Management')->sort(2),
                 NavigationItem::make('Procurement Management')->icon('heroicon-o-shopping-cart')->group('Resource Management')->sort(3),
                 NavigationItem::make('Maintenance Management')->icon('heroicon-o-wrench-screwdriver')->group('Resource Management')->sort(4),

@@ -71,6 +71,15 @@ class AccessControlSeeder extends Seeder
             'ViewAny:PurchaseOrder', 'View:PurchaseOrder',
             'Create:PurchaseOrder', 'Update:PurchaseOrder',
             'Order:PurchaseOrder', 'Cancel:PurchaseOrder',
+            'ViewAny:GoodsReceipt', 'View:GoodsReceipt',
+            'Create:GoodsReceipt', 'Update:GoodsReceipt',
+            'Confirm:GoodsReceipt',
+
+            // School Assets Management permissions
+            'ViewAny:Asset', 'View:Asset',
+            'Create:Asset', 'Update:Asset',
+            'Assign:Asset', 'Transfer:Asset',
+            'Maintain:Asset', 'Dispose:Asset',
         ];
 
         foreach ($permissions as $permission) {

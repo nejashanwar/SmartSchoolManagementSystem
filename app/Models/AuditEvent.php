@@ -55,8 +55,12 @@ class AuditEvent extends Model
     return match (true) {
         str_starts_with($event, 'auth.') => 'Authentication',
         str_starts_with($event, 'admission.') => 'Admissions',
-
+        str_starts_with($event, 'procurement.') => 'Procurement',
+        str_starts_with($event, 'assets.'),
         str_starts_with($event, 'stock.'),
+        str_starts_with($event, 'distribution.'),
+        str_starts_with($event, 'stock_return.') => 'Resource Management',
+
         str_starts_with($event, 'resource.'),
         str_starts_with($event, 'student_fee_'),
         str_starts_with($event, 'fee_'),

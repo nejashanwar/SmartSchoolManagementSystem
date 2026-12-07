@@ -29,6 +29,11 @@ class Store extends Model
         'code', 'name', 'location', 'address', 'manager_id', 'status', 'notes',
     ];
 
+    public function distributions(): \Illuminate\Database\Eloquent\Relations\HasMany
+    {
+        return $this->hasMany(Distribution::class);
+    }
+
     public function manager(): BelongsTo
     {
         return $this->belongsTo(User::class, 'manager_id');
@@ -47,5 +52,9 @@ class Store extends Model
     public function movementsTo(): HasMany
     {
         return $this->hasMany(StockMovement::class, 'to_store_id');
+    }
+    public function goodsReceipts(): HasMany
+    {
+        return $this->hasMany(GoodsReceipt::class);
     }
 }

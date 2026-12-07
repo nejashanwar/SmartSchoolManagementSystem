@@ -19,10 +19,30 @@ use Filament\Schemas\Schema;
 
 class PurchaseOrderForm
 {
+    private static function remainingQuantity(
+        PurchaseRequestItem $item,
+        ?PurchaseOrder $record = null,
+    ): float {
+        $query = PurchaseOrderItem::query()
+            ->where('purchase_request_item_id', $item->id)
+            ->whereHas('purchaseOrder', function ($query) use ($record): void {
+                $query->where('status', '!=', PurchaseOrder::STATUS_CANCELLED);
+
+                if ($record?->exists) {
+                    $query->where('id', '!=', $record->id);
+                }
+            });
+
+        $alreadyOrdered = (float) $query->sum('quantity');
+
+        return round(max(0, (float) $item->quantity - $alreadyOrdered), 3);
+    }
+
     public static function configure(Schema $schema): Schema
     {
         return $schema->components([
             Section::make('Purchase Order Information')
+                ->description('Enter supplier, order date and delivery information.')
                 ->columns(2)
                 ->schema([
                     Select::make('purchase_request_id')
@@ -45,6 +65,7 @@ class PurchaseOrderForm
 
                     Select::make('supplier_id')
                         ->label('Supplier')
+                        ->helperText('Select the active supplier who will provide these goods.')
                         ->options(fn (): array => Supplier::query()
                             ->where('status', 'active')
                             ->orderBy('name')
@@ -61,19 +82,24 @@ class PurchaseOrderForm
                     DatePicker::make('order_date')
                         ->label('Order Date')
                         ->default(today())
-                        ->required(),
+                        ->required()
+                        ->native(false),
 
                     DatePicker::make('expected_delivery_date')
                         ->label('Expected Delivery Date')
-                        ->minDate(fn (Get $get) => $get('order_date')),
+                        ->helperText('Must be on or after the order date.')
+                        ->minDate(fn (Get $get) => $get('order_date'))
+                        ->native(false),
 
                     Textarea::make('delivery_address')
                         ->label('Delivery Address')
+                        ->placeholder('Enter the school delivery address')
                         ->rows(2)
                         ->maxLength(5000),
 
                     Textarea::make('delivery_instructions')
                         ->label('Delivery Instructions')
+                        ->placeholder('Example: Deliver to the school store.')
                         ->rows(2)
                         ->maxLength(5000),
 
@@ -86,43 +112,102 @@ class PurchaseOrderForm
                 ]),
 
             Section::make('Purchase Order Items')
-                ->description('Choose items from the approved Purchase Request. One Purchase Order is for one supplier.')
+                ->description('Select items from the approved request. The form displays only quantities that remain available. One Purchase Order is for one supplier.')
                 ->schema([
                     Repeater::make('items')
                         ->label('Items')
                         ->schema([
                             Select::make('purchase_request_item_id')
                                 ->label('Requested Item')
-                                ->options(fn (Get $get): array => filled($get('../../purchase_request_id'))
-                                    ? PurchaseRequestItem::query()
-                                        ->where('purchase_request_id', $get('../../purchase_request_id'))
+                                ->options(function (
+                                    Get $get,
+                                    ?PurchaseOrder $record,
+                                ): array {
+                                    $requestId = $get('../../purchase_request_id');
+
+                                    if (! filled($requestId)) {
+                                        return [];
+                                    }
+
+                                    return PurchaseRequestItem::query()
+                                        ->where('purchase_request_id', $requestId)
                                         ->orderBy('id')
                                         ->get()
-                                        ->mapWithKeys(function (PurchaseRequestItem $item): array {
+                                        ->mapWithKeys(function (PurchaseRequestItem $item) use ($record): array {
+                                            $remaining = self::remainingQuantity($item, $record);
+
+                                            if ($remaining <= 0) {
+                                                return [];
+                                            }
+
                                             $label = $item->item_name
-                                                . ' — Requested: ' . number_format((float) $item->quantity, 3)
-                                                . ' ' . $item->unit_name;
+                                                . ' — Remaining: '
+                                                . number_format($remaining, 3)
+                                                . ' '
+                                                . $item->unit_name;
 
                                             return [$item->id => $label];
                                         })
-                                        ->all()
-                                    : [])
+                                        ->all();
+                                })
                                 ->searchable()
                                 ->live()
                                 ->required()
+                                ->disableOptionsWhenSelectedInSiblingRepeaterItems()
                                 ->native(false),
 
                             TextInput::make('quantity')
                                 ->label('Order Quantity')
                                 ->numeric()
                                 ->minValue(0.001)
+                                ->maxValue(function (
+                                    Get $get,
+                                    ?PurchaseOrder $record,
+                                ): ?float {
+                                    $itemId = $get('purchase_request_item_id');
+
+                                    if (! filled($itemId)) {
+                                        return null;
+                                    }
+
+                                    $item = PurchaseRequestItem::query()->find($itemId);
+
+                                    return $item
+                                        ? self::remainingQuantity($item, $record)
+                                        : null;
+                                })
                                 ->step(0.001)
-                                ->required(),
+                                ->required()
+                                ->helperText(function (
+                                    Get $get,
+                                    ?PurchaseOrder $record,
+                                ): string {
+                                    $itemId = $get('purchase_request_item_id');
+
+                                    if (! filled($itemId)) {
+                                        return 'Select a requested item first.';
+                                    }
+
+                                    $item = PurchaseRequestItem::query()->find($itemId);
+
+                                    if (! $item) {
+                                        return 'Selected request item could not be found.';
+                                    }
+
+                                    return 'Maximum available quantity: '
+                                        . number_format(
+                                            self::remainingQuantity($item, $record),
+                                            3,
+                                        )
+                                        . ' '
+                                        . $item->unit_name;
+                                }),
 
                             TextInput::make('unit_price')
                                 ->label('Unit Price (ETB)')
                                 ->numeric()
                                 ->minValue(0)
+                                ->maxValue(999999999999.99)
                                 ->step(0.01)
                                 ->default(0)
                                 ->required(),
@@ -133,7 +218,8 @@ class PurchaseOrderForm
                                 ->minValue(0)
                                 ->maxValue(100)
                                 ->step(0.001)
-                                ->default(0),
+                                ->default(0)
+                                ->required(),
 
                             Textarea::make('notes')
                                 ->label('Item Notes')
@@ -152,14 +238,17 @@ class PurchaseOrderForm
                 ]),
 
             Section::make('Financial Adjustments & Notes')
+                ->description('Add a discount if applicable. The system calculates tax and totals automatically.')
                 ->columns(2)
                 ->schema([
                     TextInput::make('discount_amount')
                         ->label('Discount (ETB)')
                         ->numeric()
                         ->minValue(0)
+                        ->maxValue(999999999999.99)
                         ->step(0.01)
-                        ->default(0),
+                        ->default(0)
+                        ->helperText('Discount cannot exceed the subtotal.'),
 
                     Textarea::make('notes')
                         ->label('Additional Notes')

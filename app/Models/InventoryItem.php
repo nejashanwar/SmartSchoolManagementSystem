@@ -48,6 +48,11 @@ class InventoryItem extends Model
         ];
     }
 
+    public function distributionItems(): \Illuminate\Database\Eloquent\Relations\HasMany
+    {
+        return $this->hasMany(DistributionItem::class);
+    }
+
     public function category(): BelongsTo
     {
         return $this->belongsTo(InventoryCategory::class, 'inventory_category_id');
