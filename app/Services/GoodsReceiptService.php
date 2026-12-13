@@ -19,6 +19,7 @@ class GoodsReceiptService
 {
     public function __construct(
         private readonly StockMovementService $stockMovementService,
+        private readonly GoodsReceiptFinanceIntegrationService $financeIntegrationService,
     ) {}
 
     public function createDraft(User $actor, array $data): GoodsReceipt
@@ -264,7 +265,15 @@ class GoodsReceiptService
                     ]);
                 }
 
-                if ($line->inventory_item_id !== null) {
+                $goodQuantity = $received - $damaged;
+
+                if ($goodQuantity > 0) {
+                    if ($line->inventory_item_id === null) {
+                        throw ValidationException::withMessages([
+                            'items' => "The accepted quantity of {$line->item_name} has no inventory item mapping. Configure its inventory and accounting treatment before confirming this receipt.",
+                        ]);
+                    }
+
                     $inventoryItem = InventoryItem::query()
                         ->whereKey($line->inventory_item_id)
                         ->where('is_active', true)
@@ -274,6 +283,12 @@ class GoodsReceiptService
                     if (! $inventoryItem) {
                         throw ValidationException::withMessages([
                             'items' => "Inventory item {$line->item_name} is inactive or unavailable.",
+                        ]);
+                    }
+
+                    if ($inventoryItem->item_type !== 'consumable') {
+                        throw ValidationException::withMessages([
+                            'items' => "The item {$line->item_name} is not a consumable inventory item. Its fixed-asset accounting treatment must be configured before confirmation.",
                         ]);
                     }
                 }
@@ -370,6 +385,14 @@ class GoodsReceiptService
                         ? PurchaseOrder::STATUS_PARTIALLY_RECEIVED
                         : PurchaseOrder::STATUS_ORDERED),
             ]);
+
+            // Create the Finance journal inside this same transaction.
+            // If accounting fails, stock and Purchase Order changes roll back too.
+            $this->financeIntegrationService->recordConfirmedReceipt(
+                $receipt,
+                $actor,
+                $receiptItems->load('inventoryItem'),
+            );
 
             $receipt->update([
                 'status' => GoodsReceipt::STATUS_RECEIVED,
@@ -478,9 +501,12 @@ class GoodsReceiptService
             ],
             'items.*.notes' => ['nullable', 'string', 'max:5000'],
         ])->after(function ($validator) use ($data): void {
+            $totalGood = 0;
+            $totalDamaged = 0;
+
             foreach (($data['items'] ?? []) as $index => $item) {
-                $received = (float) ($item['received_quantity'] ?? 0);
-                $damaged = (float) ($item['damaged_quantity'] ?? 0);
+                $received = $this->toMilliunits($item['received_quantity'] ?? 0);
+                $damaged = $this->toMilliunits($item['damaged_quantity'] ?? 0);
 
                 if ($damaged > $received) {
                     $validator->errors()->add(
@@ -488,6 +514,32 @@ class GoodsReceiptService
                         'Damaged quantity cannot exceed received quantity.',
                     );
                 }
+
+                $totalDamaged += $damaged;
+                $totalGood += max(0, $received - $damaged);
+            }
+
+            $inspectionStatus = $data['inspection_status']
+                ?? GoodsReceipt::INSPECTION_PENDING;
+
+            if (
+                $inspectionStatus === GoodsReceipt::INSPECTION_PASSED
+                && $totalDamaged > 0
+            ) {
+                $validator->errors()->add(
+                    'inspection_status',
+                    'A passed inspection cannot contain damaged goods. Use Partial when some goods are damaged.',
+                );
+            }
+
+            if (
+                $inspectionStatus === GoodsReceipt::INSPECTION_PARTIAL
+                && ($totalDamaged === 0 || $totalGood === 0)
+            ) {
+                $validator->errors()->add(
+                    'inspection_status',
+                    'A partial inspection must contain both accepted goods and damaged goods.',
+                );
             }
         })->validate();
     }

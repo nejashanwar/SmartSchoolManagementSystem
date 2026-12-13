@@ -1,0 +1,227 @@
+<?php
+
+namespace Tests\Feature;
+
+use App\Filament\Pages\FinanceManagement;
+use App\Models\User;
+use Illuminate\Foundation\Testing\LazilyRefreshDatabase;
+use Livewire\Livewire;
+use Spatie\Permission\Models\Permission;
+use Spatie\Permission\Models\Role;
+use Tests\TestCase;
+
+class FinanceManagementTest extends TestCase
+{
+    use LazilyRefreshDatabase;
+
+    private function makeUserWithPermissions(array $permissions): User
+    {
+        $user = User::factory()->create([
+            'is_active' => true,
+        ]);
+
+        foreach ($permissions as $permission) {
+            $user->givePermissionTo(
+                Permission::findOrCreate($permission, 'web')
+            );
+        }
+
+        $cashierRole = Role::findOrCreate('CASHIER', 'web');
+        $user->assignRole($cashierRole);
+
+        $this->actingAs($user);
+
+        return $user;
+    }
+
+    private function financePermissions(): array
+    {
+        return [
+            'ViewAny:FinanceManagement',
+            'ViewAny:FiscalYear',
+            'Create:FiscalYear',
+            'Update:FiscalYear',
+            'Close:FiscalYear',
+            'ViewAny:ChartOfAccount',
+            'Create:ChartOfAccount',
+            'Update:ChartOfAccount',
+            'ViewAny:JournalEntry',
+            'Create:JournalEntry',
+            'Update:JournalEntry',
+            'Submit:JournalEntry',
+            'Approve:JournalEntry',
+            'Post:JournalEntry',
+            'Reverse:JournalEntry',
+            'ViewAny:FinanceReport',
+        ];
+    }
+
+    public function test_user_without_finance_management_permission_cannot_access_page(): void
+    {
+        $this->actingAs(User::factory()->create());
+
+        Livewire::test(FinanceManagement::class)
+            ->assertForbidden();
+    }
+
+    public function test_user_with_finance_management_permission_can_open_page(): void
+    {
+        $this->makeUserWithPermissions($this->financePermissions());
+
+        Livewire::test(FinanceManagement::class)
+            ->assertOk()
+            ->assertSet('activeTab', 'overview')
+            ->assertSee('Finance Management');
+    }
+
+    public function test_finance_management_route_is_registered_and_accessible(): void
+    {
+        $this->makeUserWithPermissions($this->financePermissions());
+
+        $this->get(route('filament.admin.pages.finance-management'))
+            ->assertOk();
+    }
+
+    public function test_only_allowed_tabs_can_be_selected(): void
+    {
+        $this->makeUserWithPermissions($this->financePermissions());
+
+        Livewire::test(FinanceManagement::class)
+            ->call('setTab', 'trial-balance')
+            ->assertSet('activeTab', 'trial-balance')
+            ->call('setTab', 'invalid-tab')
+            ->assertSet('activeTab', 'trial-balance');
+    }
+
+    public function test_user_without_finance_permissions_cannot_query_finance_data(): void
+    {
+        $this->makeUserWithPermissions([
+            'ViewAny:FinanceManagement',
+        ]);
+
+        Livewire::test(FinanceManagement::class)
+            ->call('fiscalYears')
+            ->assertForbidden();
+    }
+
+    public function test_open_fiscal_year_query_requires_related_permission(): void
+    {
+        $this->makeUserWithPermissions([
+            'ViewAny:FinanceManagement',
+        ]);
+
+        Livewire::test(FinanceManagement::class)
+            ->call('openFiscalYears')
+            ->assertForbidden();
+    }
+
+    public function test_report_fiscal_year_query_requires_report_permission(): void
+    {
+        $this->makeUserWithPermissions([
+            'ViewAny:FinanceManagement',
+            'ViewAny:FiscalYear',
+        ]);
+
+        Livewire::test(FinanceManagement::class)
+            ->call('allFiscalYearsForReports')
+            ->assertForbidden();
+    }
+
+    public function test_account_option_queries_require_permissions(): void
+    {
+        $this->makeUserWithPermissions([
+            'ViewAny:FinanceManagement',
+        ]);
+
+        Livewire::test(FinanceManagement::class)
+            ->call('postableAccounts')
+            ->assertForbidden();
+    }
+
+    public function test_parent_account_query_requires_chart_of_account_permission(): void
+    {
+        $this->makeUserWithPermissions([
+            'ViewAny:FinanceManagement',
+        ]);
+
+        Livewire::test(FinanceManagement::class)
+            ->call('parentAccounts')
+            ->assertForbidden();
+    }
+
+    public function test_journal_line_actions_require_create_permission(): void
+    {
+        $this->makeUserWithPermissions([
+            'ViewAny:FinanceManagement',
+            'ViewAny:JournalEntry',
+        ]);
+
+        Livewire::test(FinanceManagement::class)
+            ->call('addJournalLine')
+            ->assertForbidden();
+    }
+
+    public function test_journal_line_removal_requires_create_permission(): void
+    {
+        $this->makeUserWithPermissions([
+            'ViewAny:FinanceManagement',
+            'ViewAny:JournalEntry',
+        ]);
+
+        Livewire::test(FinanceManagement::class)
+            ->call('removeJournalLine', 0)
+            ->assertForbidden();
+    }
+
+    public function test_authorized_user_can_add_and_remove_journal_lines(): void
+    {
+        $this->makeUserWithPermissions([
+            'ViewAny:FinanceManagement',
+            'Create:JournalEntry',
+        ]);
+
+        Livewire::test(FinanceManagement::class)
+            ->assertSet('journalData.lines', [
+                [
+                    'chart_of_account_id' => '',
+                    'description' => '',
+                    'debit' => '0.00',
+                    'credit' => '0.00',
+                ],
+                [
+                    'chart_of_account_id' => '',
+                    'description' => '',
+                    'debit' => '0.00',
+                    'credit' => '0.00',
+                ],
+            ])
+            ->call('addJournalLine')
+            ->assertCount('journalData.lines', 3)
+            ->call('removeJournalLine', 2)
+            ->assertCount('journalData.lines', 2);
+    }
+
+    public function test_journal_form_cannot_remove_below_two_lines(): void
+    {
+        $this->makeUserWithPermissions([
+            'ViewAny:FinanceManagement',
+            'Create:JournalEntry',
+        ]);
+
+        Livewire::test(FinanceManagement::class)
+            ->call('removeJournalLine', 0)
+            ->assertCount('journalData.lines', 2);
+    }
+
+    public function test_unknown_journal_line_index_is_ignored(): void
+    {
+        $this->makeUserWithPermissions([
+            'ViewAny:FinanceManagement',
+            'Create:JournalEntry',
+        ]);
+
+        Livewire::test(FinanceManagement::class)
+            ->call('removeJournalLine', 99)
+            ->assertCount('journalData.lines', 2);
+    }
+}

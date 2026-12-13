@@ -1,0 +1,1355 @@
+<x-filament-panels::page>
+    @php
+        $tabs = [
+            'overview' => 'Overview',
+            'fiscal-years' => 'Fiscal Years',
+            'accounts' => 'Chart of Accounts',
+            'journal-entries' => 'Journal Entries',
+            'general-ledger' => 'General Ledger',
+            'trial-balance' => 'Trial Balance',
+            'income-statement' => 'Income Statement',
+            'balance-sheet' => 'Balance Sheet',
+            'cash-flow' => 'Cash Flow',
+            'financial-reports' => 'Financial Reports',
+        ];
+
+        $can = fn (string $permission): bool => auth()->user()?->can($permission) ?? false;
+        $money = fn ($amount): string => number_format((float) ($amount ?? 0), 2);
+    @endphp
+
+    <style>
+        .fm-wrap { display:grid; gap:1.25rem; }
+        .fm-tabs { display:flex; flex-wrap:wrap; gap:.5rem; border-bottom:1px solid rgb(148 163 184 / .25); padding-bottom:1rem; }
+        .fm-tab { padding:.6rem .9rem; border-radius:.6rem; font-size:.85rem; font-weight:600; background:rgb(148 163 184 / .10); color:inherit; }
+        .fm-tab.active { background:#1d4ed8; color:white; }
+        .fm-panel { border:1px solid rgb(148 163 184 / .25); border-radius:.85rem; padding:1rem; background:var(--fi-section-bg, transparent); }
+        .fm-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(190px,1fr)); gap:1rem; }
+        .fm-field { display:grid; gap:.35rem; min-width:0; }
+        .fm-field label { font-size:.82rem; font-weight:600; }
+        .fm-input { width:100%; border:1px solid rgb(148 163 184 / .45); border-radius:.5rem; padding:.6rem .7rem; background:transparent; color:inherit; }
+        .fm-button { display:inline-flex; align-items:center; justify-content:center; gap:.4rem; border-radius:.5rem; padding:.55rem .85rem; font-size:.82rem; font-weight:600; background:#1d4ed8; color:white; cursor:pointer; }
+        .fm-button.secondary { background:rgb(148 163 184 / .18); color:inherit; }
+        .fm-button.success { background:#15803d; color:white; }
+        .fm-button.warning { background:#b45309; color:white; }
+        .fm-button.danger { background:#b91c1c; color:white; }
+        .fm-actions { display:flex; flex-wrap:wrap; gap:.45rem; }
+        .fm-table-wrap { overflow-x:auto; }
+        .fm-table { width:100%; border-collapse:collapse; font-size:.83rem; }
+        .fm-table th,.fm-table td { padding:.7rem .65rem; border-bottom:1px solid rgb(148 163 184 / .2); text-align:left; vertical-align:top; white-space:nowrap; }
+        .fm-table th { font-weight:700; background:rgb(148 163 184 / .08); }
+        .fm-muted { color:rgb(148 163 184); font-size:.78rem; }
+        .fm-stat { border:1px solid rgb(148 163 184 / .25); border-radius:.8rem; padding:1rem; }
+        .fm-stat strong { display:block; font-size:1.55rem; margin-top:.3rem; }
+        .fm-title { font-size:1.05rem; font-weight:750; margin-bottom:.9rem; }
+        .fm-error { color:#dc2626; font-size:.78rem; }
+        .fm-status { display:inline-block; border-radius:999px; padding:.2rem .55rem; font-size:.72rem; font-weight:700; background:rgb(148 163 184 / .18); }
+        .fm-form-actions { display:flex; flex-wrap:wrap; gap:.5rem; margin-top:1rem; }
+
+        .fm-coa-hero { background:linear-gradient(120deg, rgb(30 64 175 / .10), rgb(14 116 144 / .06)); }
+        .fm-coa-brand { display:flex; align-items:center; gap:1rem; }
+        .fm-coa-brand img { width:64px; height:64px; object-fit:contain; border-radius:.75rem; background:white; padding:.25rem; }
+        .fm-coa-brand .fm-title { margin:.15rem 0; }
+        .fm-coa-summary,.fm-coa-section-heading { display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:.75rem; }
+        .fm-coa-summary { margin-top:1rem; }
+        .fm-coa-filters { margin:1rem 0; padding:1rem; border-radius:.7rem; background:rgb(148 163 184 / .07); }
+        .fm-coa-table th { position:sticky; top:0; z-index:1; }
+        .fm-coa-detail { border-color:rgb(37 99 235 / .45); }
+        .fm-coa-detail .fm-stat strong { font-size:1rem; overflow-wrap:anywhere; }
+        @media (max-width:640px) { .fm-coa-brand { align-items:flex-start; } .fm-coa-brand img { width:48px; height:48px; } .fm-coa-summary { align-items:flex-start; } }
+
+        @media (max-width:640px) { .fm-panel { padding:.75rem; } .fm-tab { padding:.5rem .65rem; } }
+    
+    /* FINANCE MANAGEMENT PROFESSIONAL UI */
+    .fm-wrap {
+        gap: 1.5rem;
+        max-width: 100%;
+    }
+
+    .fm-tabs {
+        position: sticky;
+        top: 0;
+        z-index: 20;
+        padding: .75rem;
+        border: 1px solid rgb(148 163 184 / .22);
+        border-radius: .9rem;
+        background: var(--fi-body-bg, var(--bg, white));
+        box-shadow: 0 4px 18px rgb(15 23 42 / .05);
+    }
+
+    .fm-tab {
+        border: 1px solid transparent;
+        transition: background .18s ease, border-color .18s ease,
+                    transform .18s ease;
+    }
+
+    .fm-tab:hover {
+        border-color: rgb(59 130 246 / .35);
+        transform: translateY(-1px);
+    }
+
+    .fm-tab.active {
+        background: #1d4ed8;
+        border-color: #1d4ed8;
+        box-shadow: 0 3px 10px rgb(29 78 216 / .2);
+    }
+
+    .fm-panel {
+        padding: 1.25rem;
+        border-radius: 1rem;
+        box-shadow: 0 3px 14px rgb(15 23 42 / .035);
+        min-width: 0;
+    }
+
+    .fm-title {
+        letter-spacing: -.025em;
+        line-height: 1.35;
+    }
+
+    .fm-muted {
+        line-height: 1.55;
+    }
+
+    .fm-grid {
+        gap: 1rem;
+    }
+
+    .fm-field {
+        align-content: start;
+    }
+
+    .fm-field label {
+        line-height: 1.4;
+        letter-spacing: .01em;
+    }
+
+    .fm-input {
+        min-height: 42px;
+        border-radius: .65rem;
+        transition: border-color .15s ease, box-shadow .15s ease;
+    }
+
+    .fm-input:focus {
+        outline: none;
+        border-color: #2563eb;
+        box-shadow: 0 0 0 3px rgb(37 99 235 / .13);
+    }
+
+    textarea.fm-input {
+        min-height: 90px;
+        resize: vertical;
+    }
+
+    .fm-button {
+        min-height: 38px;
+        border: 1px solid transparent;
+        border-radius: .65rem;
+        padding: .58rem .9rem;
+        transition: filter .15s ease, transform .15s ease,
+                    box-shadow .15s ease;
+    }
+
+    .fm-button:hover {
+        filter: brightness(1.06);
+        transform: translateY(-1px);
+        box-shadow: 0 3px 9px rgb(15 23 42 / .12);
+    }
+
+    .fm-button:focus-visible,
+    .fm-tab:focus-visible {
+        outline: 3px solid rgb(59 130 246 / .4);
+        outline-offset: 2px;
+    }
+
+    .fm-button:disabled {
+        opacity: .55;
+        cursor: not-allowed;
+        transform: none;
+    }
+
+    .fm-actions {
+        align-items: center;
+    }
+
+    .fm-form-actions {
+        padding-top: .9rem;
+        border-top: 1px solid rgb(148 163 184 / .18);
+    }
+
+    .fm-table-wrap {
+        width: 100%;
+        border: 1px solid rgb(148 163 184 / .2);
+        border-radius: .8rem;
+        background: var(--fi-section-bg, transparent);
+    }
+
+    .fm-table {
+        min-width: 720px;
+    }
+
+    .fm-table th {
+        padding: .85rem .75rem;
+        color: inherit;
+        font-size: .75rem;
+        letter-spacing: .045em;
+        text-transform: uppercase;
+    }
+
+    .fm-table td {
+        padding: .8rem .75rem;
+        line-height: 1.5;
+    }
+
+    .fm-table tbody tr {
+        transition: background .12s ease;
+    }
+
+    .fm-table tbody tr:hover {
+        background: rgb(148 163 184 / .07);
+    }
+
+    .fm-table td strong {
+        font-weight: 700;
+    }
+
+    .fm-stat {
+        min-width: 0;
+        padding: 1.1rem;
+        border-radius: .85rem;
+        background: linear-gradient(
+            145deg,
+            rgb(148 163 184 / .07),
+            transparent
+        );
+    }
+
+    .fm-stat strong {
+        font-size: clamp(1.15rem, 2vw, 1.65rem);
+        font-weight: 750;
+        letter-spacing: -.035em;
+        overflow-wrap: anywhere;
+        font-variant-numeric: tabular-nums;
+    }
+
+    .fm-status {
+        padding: .3rem .65rem;
+        border: 1px solid rgb(148 163 184 / .2);
+        letter-spacing: .025em;
+        white-space: nowrap;
+    }
+
+    /* Chart of Accounts */
+    .fm-coa-hero {
+        position: relative;
+        overflow: hidden;
+        border-color: rgb(37 99 235 / .2);
+        background:
+            radial-gradient(circle at 95% 5%, rgb(14 116 144 / .13), transparent 35%),
+            linear-gradient(120deg, rgb(30 64 175 / .09), rgb(14 116 144 / .045));
+    }
+
+    .fm-coa-brand img {
+        box-shadow: 0 4px 15px rgb(15 23 42 / .1);
+    }
+
+    .fm-coa-summary {
+        gap: .65rem;
+    }
+
+    .fm-coa-filters {
+        border: 1px solid rgb(148 163 184 / .16);
+        border-radius: .85rem;
+    }
+
+    .fm-coa-table td:first-child {
+        color: #2563eb;
+        font-variant-numeric: tabular-nums;
+    }
+
+    .fm-coa-detail {
+        background: linear-gradient(145deg, rgb(37 99 235 / .055), transparent);
+    }
+
+    /* Journal entry editor */
+    .fm-panel .fm-panel {
+        background: rgb(148 163 184 / .045);
+        border-style: dashed;
+        box-shadow: none;
+    }
+
+    /* Financial report result sections */
+    .fm-panel > .fm-grid + .fm-table-wrap,
+    .fm-panel > .fm-grid + .fm-grid {
+        margin-top: 1.15rem;
+    }
+
+    .fm-error {
+        display: block;
+        line-height: 1.45;
+    }
+
+    @media (max-width: 768px) {
+        .fm-tabs {
+            position: static;
+        }
+
+        .fm-panel {
+            padding: .9rem;
+        }
+
+        .fm-table {
+            min-width: 680px;
+        }
+
+        .fm-coa-summary {
+            align-items: flex-start;
+        }
+
+        .fm-form-actions .fm-button {
+            flex: 1 1 auto;
+        }
+    }
+
+    @media (max-width: 480px) {
+        .fm-coa-brand {
+            gap: .7rem;
+        }
+
+        .fm-coa-brand img {
+            width: 44px;
+            height: 44px;
+        }
+
+        .fm-button {
+            padding: .5rem .65rem;
+            font-size: .78rem;
+        }
+
+        .fm-stat {
+            padding: .85rem;
+        }
+    }
+
+</style>
+
+    <div class="fm-wrap">
+        <nav class="fm-tabs" aria-label="Finance Management sections">
+            @foreach ($tabs as $key => $label)
+                <button
+                    type="button"
+                    wire:click="setTab('{{ $key }}')"
+                    class="fm-tab {{ $activeTab === $key ? 'active' : '' }}"
+                >
+                    {{ $label }}
+                </button>
+            @endforeach
+        </nav>
+
+        {{-- OVERVIEW --}}
+        @if ($activeTab === 'overview')
+            @if ($can('ViewAny:FinanceManagement'))
+                @php
+                    $overview = $this->overviewData();
+                @endphp
+                <section class="fm-grid">
+                    @foreach ([
+                        'Fiscal Years' => $overview['fiscal_years'],
+                        'Open Fiscal Years' => $overview['open_fiscal_years'],
+                        'Active Postable Accounts' => $overview['accounts'],
+                        'Draft Journals' => $overview['draft_entries'],
+                        'Awaiting Approval' => $overview['pending_approval'],
+                        'Posted Journals' => $overview['posted_entries'],
+                    ] as $label => $value)
+                        <div class="fm-stat">
+                            <span class="fm-muted">{{ $label }}</span>
+                            <strong>{{ number_format($value) }}</strong>
+                        </div>
+                    @endforeach
+                </section>
+                <section class="fm-panel">
+                    <h2 class="fm-title">Finance Management</h2>
+                    <p class="fm-muted">
+                        Manage fiscal years, chart of accounts, journal entries and financial statements.
+                        Ledger balances and financial reports are calculated from posted journal entries only.
+                    </p>
+                </section>
+            @else
+                <div class="fm-panel">You do not have permission to view the finance overview.</div>
+            @endif
+        @endif
+
+        {{-- FISCAL YEARS --}}
+        @if ($activeTab === 'fiscal-years')
+            @if ($can('ViewAny:FiscalYear'))
+                <section class="fm-panel">
+                    <h2 class="fm-title">{{ $editingFiscalYearId ? 'Edit Fiscal Year' : 'Create Fiscal Year' }}</h2>
+                    <p class="fm-muted">Define the accounting period used for journal entries and financial reports. Fiscal-year date ranges must not overlap. The end date must be on or after the start date.</p>
+
+                    @if ($can('Create:FiscalYear') || ($editingFiscalYearId && $can('Update:FiscalYear')))
+                        <div class="fm-grid">
+                            <div class="fm-field">
+                                <label>Fiscal Year Name</label>
+                                <input class="fm-input" wire:model="fiscalYearData.name" placeholder="e.g. 2026/2027">
+                                <span class="fm-muted">Use a clear academic/accounting year label, such as 2026/2027.</span>
+                                @error('fiscalYearData.name') <span class="fm-error">{{ $message }}</span> @enderror
+                            </div>
+                            <div class="fm-field">
+                                <label>Start Date</label>
+                                <input type="date" class="fm-input" wire:model="fiscalYearData.starts_on">
+                                <span class="fm-muted">First date included in this accounting period.</span>
+                                @error('fiscalYearData.starts_on') <span class="fm-error">{{ $message }}</span> @enderror
+                            </div>
+                            <div class="fm-field">
+                                <label>End Date</label>
+                                <input type="date" class="fm-input" wire:model="fiscalYearData.ends_on">
+                                <span class="fm-muted">Last date included in this accounting period.</span>
+                                @error('fiscalYearData.ends_on') <span class="fm-error">{{ $message }}</span> @enderror
+                            </div>
+                            <div class="fm-field">
+                                <label>Notes</label>
+                                <input class="fm-input" wire:model="fiscalYearData.notes" placeholder="Optional notes">
+                                @error('fiscalYearData.notes') <span class="fm-error">{{ $message }}</span> @enderror
+                            </div>
+                        </div>
+                        <div class="fm-form-actions">
+                            <button type="button" class="fm-button" wire:click="saveFiscalYear">
+                                {{ $editingFiscalYearId ? 'Update Fiscal Year' : 'Create Fiscal Year' }}
+                            </button>
+                            @if ($editingFiscalYearId)
+                                <button type="button" class="fm-button secondary" wire:click="resetFiscalYearForm">Cancel Edit</button>
+                            @endif
+                        </div>
+                    @endif
+                </section>
+
+                <section class="fm-panel">
+                    <h2 class="fm-title">Fiscal Year Register</h2>
+                    <div class="fm-table-wrap">
+                        <table class="fm-table">
+                            <thead>
+                                <tr>
+                                    <th>Name</th><th>Start</th><th>End</th><th>Status</th>
+                                    <th>Journal Entries</th><th>Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                @forelse ($this->fiscalYears() as $year)
+                                    <tr>
+                                        <td>{{ $year->name }}</td>
+                                        <td>{{ $year->starts_on?->format('Y-m-d') }}</td>
+                                        <td>{{ $year->ends_on?->format('Y-m-d') }}</td>
+                                        <td><span class="fm-status">{{ ucfirst($year->status) }}</span></td>
+                                        <td>{{ $year->journal_entries_count }}</td>
+                                        <td>
+                                            <div class="fm-actions">
+                                                @if ($year->isOpen() && $can('Update:FiscalYear'))
+                                                    <button class="fm-button secondary" wire:click="editFiscalYear({{ $year->id }})">Edit</button>
+                                                @endif
+                                                @if ($year->isOpen() && $can('Close:FiscalYear'))
+                                                    <button class="fm-button warning" wire:click="closeFiscalYear({{ $year->id }})" wire:confirm="Close this fiscal year? New journal entries cannot be posted to it.">Close</button>
+                                                @endif
+                                            </div>
+                                        </td>
+                                    </tr>
+                                @empty
+                                    <tr><td colspan="6">No fiscal years have been created.</td></tr>
+                                @endforelse
+                            </tbody>
+                        </table>
+                    </div>
+                </section>
+            @else
+                <div class="fm-panel">You do not have permission to view fiscal years.</div>
+            @endif
+        @endif
+
+        {{-- CHART OF ACCOUNTS --}}
+        @if ($activeTab === 'accounts')
+            @if ($can('ViewAny:ChartOfAccount'))
+                <section class="fm-panel fm-coa-hero">
+                    <div class="fm-coa-brand">
+                        <img src="{{ asset('images/logo.jpg') }}" alt="Madrasa Ifaa Islaamaa" onerror="this.style.display='none'">
+                        <div>
+                            <span class="fm-muted">MADRASA IFAA ISLAAMAA</span>
+                            <h2 class="fm-title">Chart of Accounts</h2>
+                            <p class="fm-muted">Professional account register and financial classification.</p>
+                        </div>
+                    </div>
+                    <div class="fm-coa-summary">
+                        <span class="fm-status">Accounts: {{ $this->accounts()->count() }}</span>
+                        @if ($can('Create:ChartOfAccount'))
+                            <button type="button" class="fm-button" wire:click="openNewAccountForm">
+                                + New Account
+                            </button>
+                        @endif
+                    </div>
+                </section>
+
+                @if ($accountFormOpen && ($can('Create:ChartOfAccount') || ($editingAccountId && $can('Update:ChartOfAccount'))))
+                    <section class="fm-panel fm-coa-form">
+                        <div class="fm-coa-section-heading">
+                            <div>
+                                <h2 class="fm-title">{{ $editingAccountId ? 'Edit Account' : 'Create New Account' }}</h2>
+                                <p class="fm-muted">Account codes are assigned automatically and existing codes cannot be changed.</p>
+                            </div>
+                            <button type="button" class="fm-button secondary" wire:click="resetAccountForm">Hide Form ✕</button>
+                        </div>
+
+                        <div class="fm-grid">
+                            <div class="fm-field">
+                                <label>Account Code</label>
+                                <input class="fm-input" value="{{ $editingAccountId ? $accountData['code'] : 'Generated automatically when saved' }}" readonly>
+                                <small class="fm-muted">{{ $editingAccountId ? 'Permanent account code.' : 'Generated sequentially according to account type.' }}</small>
+                            </div>
+                            <div class="fm-field">
+                                <label>Account Name *</label>
+                                <input class="fm-input" wire:model="accountData.name" placeholder="Enter account name">
+                                @error('accountData.name') <span class="fm-error">{{ $message }}</span> @enderror
+                            </div>
+                            <div class="fm-field">
+                                <label>Account Type *</label>
+                                <select class="fm-input" wire:model.live="accountData.account_type">
+                                    <option value="asset">Asset</option>
+                                    <option value="liability">Liability</option>
+                                    <option value="equity">Equity</option>
+                                    <option value="revenue">Revenue</option>
+                                    <option value="expense">Expense</option>
+                                </select>
+                                @error('accountData.account_type') <span class="fm-error">{{ $message }}</span> @enderror
+                            </div>
+                            <div class="fm-field">
+                                <label>Account Subtype</label>
+                                <select class="fm-input" wire:model="accountData.account_subtype">
+                                    <option value="">Select subtype</option>
+                                    @foreach ($this->accountSubtypeOptions() as $subtype)
+                                        <option value="{{ $subtype }}">{{ $subtype }}</option>
+                                    @endforeach
+                                </select>
+                                @error('accountData.account_subtype') <span class="fm-error">{{ $message }}</span> @enderror
+                            </div>
+                            <div class="fm-field">
+                                <label>Parent Group Account</label>
+                                <select class="fm-input" wire:model="accountData.parent_id">
+                                    <option value="">No Parent</option>
+                                    @foreach ($this->parentAccounts() as $parent)
+                                        <option value="{{ $parent->id }}">{{ $parent->code }} — {{ $parent->name }}</option>
+                                    @endforeach
+                                </select>
+                                @error('accountData.parent_id') <span class="fm-error">{{ $message }}</span> @enderror
+                            </div>
+                            <div class="fm-field">
+                                <label>Cash Flow Classification</label>
+                                <select class="fm-input" wire:model="accountData.cash_flow_category">
+                                    <option value="">Not Classified</option>
+                                    <option value="operating">Operating</option>
+                                    <option value="investing">Investing</option>
+                                    <option value="financing">Financing</option>
+                                </select>
+                                @error('accountData.cash_flow_category') <span class="fm-error">{{ $message }}</span> @enderror
+                            </div>
+                            <div class="fm-field">
+                                <label>Description</label>
+                                <input class="fm-input" wire:model="accountData.description" placeholder="Optional account description">
+                                @error('accountData.description') <span class="fm-error">{{ $message }}</span> @enderror
+                            </div>
+                        </div>
+
+                        <div class="fm-grid" style="margin-top:1rem">
+                            <div class="fm-field">
+                                <label><input type="checkbox" wire:model="accountData.is_group"> Group / Header Account</label>
+                                <span class="fm-muted">Organizes child accounts; cannot receive journal lines.</span>
+                                @error('accountData.is_group') <span class="fm-error">{{ $message }}</span> @enderror
+                            </div>
+                            <div class="fm-field">
+                                <label><input type="checkbox" wire:model="accountData.is_active"> Active Account</label>
+                                <span class="fm-muted">Inactive accounts are unavailable for new postings.</span>
+                                @error('accountData.is_active') <span class="fm-error">{{ $message }}</span> @enderror
+                            </div>
+                            <div class="fm-field">
+                                <label><input type="checkbox" wire:model="accountData.is_cash_account"> Cash / Bank Account</label>
+                                <span class="fm-muted">For cash and bank asset accounts only.</span>
+                                @error('accountData.is_cash_account') <span class="fm-error">{{ $message }}</span> @enderror
+                            </div>
+                        </div>
+
+                        <div class="fm-form-actions">
+                            <button type="button" class="fm-button" wire:click="saveAccount" wire:loading.attr="disabled" wire:target="saveAccount">
+                                <span wire:loading.remove wire:target="saveAccount">{{ $editingAccountId ? 'Save Changes' : 'Create Account' }}</span>
+                                <span wire:loading wire:target="saveAccount">Saving…</span>
+                            </button>
+                            <button type="button" class="fm-button secondary" wire:click="resetAccountForm">Cancel</button>
+                        </div>
+                    </section>
+                @endif
+
+                <section class="fm-panel">
+                    <div class="fm-coa-section-heading">
+                        <div>
+                            <h2 class="fm-title">Account Register</h2>
+                            <p class="fm-muted">Search, filter, inspect and manage your chart of accounts.</p>
+                        </div>
+                    </div>
+
+                    <div class="fm-grid fm-coa-filters">
+                        <div class="fm-field">
+                            <label>Search by code, name or subtype</label>
+                            <input class="fm-input" wire:model.live.debounce.350ms="accountSearch" placeholder="Search accounts…">
+                        </div>
+                        <div class="fm-field">
+                            <label>Account Type</label>
+                            <select class="fm-input" wire:model.live="accountTypeFilter">
+                                <option value="">All Types</option>
+                                <option value="asset">Asset</option>
+                                <option value="liability">Liability</option>
+                                <option value="equity">Equity</option>
+                                <option value="revenue">Revenue</option>
+                                <option value="expense">Expense</option>
+                            </select>
+                        </div>
+                        <div class="fm-field">
+                            <label>Subtype</label>
+                            <select class="fm-input" wire:model.live="accountSubtypeFilter">
+                                <option value="">All Subtypes</option>
+                                @foreach ($this->allAccountSubtypeOptions() as $subtype)
+                                    <option value="{{ $subtype }}">{{ $subtype }}</option>
+                                @endforeach
+                            </select>
+                        </div>
+                        <div class="fm-field">
+                            <label>Status</label>
+                            <select class="fm-input" wire:model.live="accountStatusFilter">
+                                <option value="">All Statuses</option>
+                                <option value="active">Active</option>
+                                <option value="inactive">Inactive</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <div class="fm-coa-summary">
+                        <span class="fm-muted">Showing {{ $this->accounts()->count() }} matching accounts</span>
+                        <button type="button" class="fm-button secondary" wire:click="$set('accountSearch', '')">
+                            Clear Search
+                        </button>
+                        <button type="button" class="fm-button secondary" wire:click="$set('accountTypeFilter', '')">
+                            Clear Type
+                        </button>
+                        <button type="button" class="fm-button secondary" wire:click="$set('accountSubtypeFilter', '')">
+                            Clear Subtype
+                        </button>
+                        <button type="button" class="fm-button secondary" wire:click="$set('accountStatusFilter', '')">
+                            Clear Status
+                        </button>
+                    </div>
+
+                    <div class="fm-table-wrap">
+                        <table class="fm-table fm-coa-table">
+                            <thead>
+                                <tr>
+                                    <th>Code</th><th>Account Name</th><th>Type / Subtype</th>
+                                    <th>Parent</th><th>Kind</th><th>Status</th><th>Journal Lines</th><th>Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                @forelse ($this->accounts() as $account)
+                                    <tr wire:key="coa-account-{{ $account->id }}">
+                                        <td><strong>{{ $account->code }}</strong></td>
+                                        <td>
+                                            <strong>{{ $account->name }}</strong>
+                                            @if ($account->description)
+                                                <div class="fm-muted">{{ $account->description }}</div>
+                                            @endif
+                                        </td>
+                                        <td>
+                                            {{ ucfirst($account->account_type) }}
+                                            <div class="fm-muted">{{ $account->account_subtype ?: 'No subtype' }}</div>
+                                        </td>
+                                        <td>{{ $account->parent?->code ? $account->parent->code.' — '.$account->parent->name : '—' }}</td>
+                                        <td>{{ $account->is_group ? 'Group' : 'Postable' }}</td>
+                                        <td><span class="fm-status">{{ $account->is_active ? 'Active' : 'Inactive' }}</span></td>
+                                        <td>{{ $account->journal_entry_lines_count }}</td>
+                                        <td>
+                                            <div class="fm-actions">
+                                                <button type="button" class="fm-button secondary" wire:click="viewAccount({{ $account->id }})">View</button>
+                                                @if ($can('Update:ChartOfAccount'))
+                                                    <button type="button" class="fm-button secondary" wire:click="editAccount({{ $account->id }})">Edit</button>
+                                                    @if ($account->is_active)
+                                                        <button type="button" class="fm-button danger" wire:click="deactivateOrDeleteAccount({{ $account->id }})" wire:confirm="Delete this account if it has no journal history or child accounts? Otherwise it will be deactivated and its history preserved.">Delete</button>
+                                                    @endif
+                                                @endif
+                                            </div>
+                                        </td>
+                                    </tr>
+                                @empty
+                                    <tr><td colspan="8">No accounts match the selected search and filters.</td></tr>
+                                @endforelse
+                            </tbody>
+                        </table>
+                    </div>
+                </section>
+
+                @if ($viewingAccountId)
+                    @php $viewAccount = \App\Models\ChartOfAccount::with(['parent', 'children'])->withCount('journalEntryLines')->find($viewingAccountId); @endphp
+                    @if ($viewAccount)
+                        <section class="fm-panel fm-coa-detail">
+                            <div class="fm-coa-section-heading">
+                                <div>
+                                    <h2 class="fm-title">Account Details</h2>
+                                    <p class="fm-muted">Read-only account information.</p>
+                                </div>
+                                <button type="button" class="fm-button secondary" wire:click="closeAccountView">Close ✕</button>
+                            </div>
+                            <div class="fm-grid">
+                                <div class="fm-stat"><span class="fm-muted">Account Code</span><strong>{{ $viewAccount->code }}</strong></div>
+                                <div class="fm-stat"><span class="fm-muted">Account Name</span><strong>{{ $viewAccount->name }}</strong></div>
+                                <div class="fm-stat"><span class="fm-muted">Account Type</span><strong>{{ ucfirst($viewAccount->account_type) }}</strong></div>
+                                <div class="fm-stat"><span class="fm-muted">Subtype</span><strong>{{ $viewAccount->account_subtype ?: '—' }}</strong></div>
+                                <div class="fm-stat"><span class="fm-muted">Normal Balance</span><strong>{{ ucfirst($viewAccount->normal_balance) }}</strong></div>
+                                <div class="fm-stat"><span class="fm-muted">Statement Classification</span><strong>{{ ucfirst($viewAccount->statement_classification ?: $viewAccount->account_type) }}</strong></div>
+                                <div class="fm-stat"><span class="fm-muted">Parent Account</span><strong>{{ $viewAccount->parent ? $viewAccount->parent->code.' — '.$viewAccount->parent->name : 'None' }}</strong></div>
+                                <div class="fm-stat"><span class="fm-muted">Journal Lines</span><strong>{{ $viewAccount->journal_entry_lines_count }}</strong></div>
+                                <div class="fm-stat"><span class="fm-muted">Child Accounts</span><strong>{{ $viewAccount->children->count() }}</strong></div>
+                                <div class="fm-stat"><span class="fm-muted">Status</span><strong>{{ $viewAccount->is_active ? 'Active' : 'Inactive' }}</strong></div>
+                            </div>
+                        </section>
+                    @endif
+                @endif
+            @else
+                <div class="fm-panel">You do not have permission to view the chart of accounts.</div>
+            @endif
+        @endif
+
+        {{-- JOURNAL ENTRIES --}}
+        @if ($activeTab === 'journal-entries')
+            @if ($can('ViewAny:JournalEntry'))
+                <section class="fm-panel">
+                    <h2 class="fm-title">{{ $editingJournalEntryId ? 'Edit Draft Journal Entry' : 'Create Journal Entry Draft' }}</h2>
+                    <p class="fm-muted">Record each transaction using at least two journal lines. Enter an amount on either Debit or Credit for each line, not both. Total debits must equal total credits before the entry can be submitted or posted. Saving creates a draft; it does not update ledger balances.</p>
+
+                    @if ($can('Create:JournalEntry') || ($editingJournalEntryId && $can('Update:JournalEntry')))
+                        <div class="fm-grid">
+                            <div class="fm-field">
+                                <label>Fiscal Year</label>
+                                <select class="fm-input" wire:model="journalData.fiscal_year_id">
+                                    <option value="">Select Fiscal Year</option>
+                                    @foreach ($this->openFiscalYears() as $year)
+                                        <option value="{{ $year->id }}">{{ $year->name }} ({{ $year->starts_on->format('Y-m-d') }} — {{ $year->ends_on->format('Y-m-d') }})</option>
+                                    @endforeach
+                                </select>
+                                @error('journalData.fiscal_year_id') <span class="fm-error">{{ $message }}</span> @enderror
+                            </div>
+                            <div class="fm-field">
+                                <label>Entry Date</label>
+                                <input type="date" class="fm-input" wire:model="journalData.entry_date">
+                                @error('journalData.entry_date') <span class="fm-error">{{ $message }}</span> @enderror
+                            </div>
+                            <div class="fm-field">
+                                <label>Reference</label>
+                                <input class="fm-input" wire:model="journalData.reference" placeholder="Optional reference">
+                                @error('journalData.reference') <span class="fm-error">{{ $message }}</span> @enderror
+                            </div>
+                            <div class="fm-field">
+                                <label>Description</label>
+                                <input class="fm-input" wire:model="journalData.description">
+                                @error('journalData.description') <span class="fm-error">{{ $message }}</span> @enderror
+                            </div>
+                        </div>
+
+                        <h3 class="fm-title" style="margin-top:1.25rem">Journal Lines</h3>
+                        @foreach ($journalData['lines'] as $index => $line)
+                            <div class="fm-grid fm-panel" style="margin-bottom:.75rem">
+                                <div class="fm-field">
+                                    <label>Account</label>
+                                    <select class="fm-input" wire:model="journalData.lines.{{ $index }}.chart_of_account_id">
+                                        <option value="">Select Account</option>
+                                        @foreach ($this->postableAccounts() as $account)
+                                            <option value="{{ $account->id }}">{{ $account->code }} — {{ $account->name }}</option>
+                                        @endforeach
+                                    </select>
+                                    @error("journalData.lines.$index.chart_of_account_id") <span class="fm-error">{{ $message }}</span> @enderror
+                                </div>
+                                <div class="fm-field">
+                                    <label>Line Description</label>
+                                    <input class="fm-input" wire:model="journalData.lines.{{ $index }}.description">
+                                    @error("journalData.lines.$index.description") <span class="fm-error">{{ $message }}</span> @enderror
+                                </div>
+                                <div class="fm-field">
+                                    <label>Debit</label>
+                                    <input type="number" min="0" step="0.01" class="fm-input" wire:model="journalData.lines.{{ $index }}.debit">
+                                    @error("journalData.lines.$index.debit") <span class="fm-error">{{ $message }}</span> @enderror
+                                </div>
+                                <div class="fm-field">
+                                    <label>Credit</label>
+                                    <input type="number" min="0" step="0.01" class="fm-input" wire:model="journalData.lines.{{ $index }}.credit">
+                                    @error("journalData.lines.$index.credit") <span class="fm-error">{{ $message }}</span> @enderror
+                                </div>
+                                <div class="fm-actions" style="align-self:end">
+                                    <button type="button" class="fm-button danger" wire:click="removeJournalLine({{ $index }})">Remove Line</button>
+                                </div>
+                            </div>
+                        @endforeach
+                        @error('journalData.lines') <span class="fm-error">{{ $message }}</span> @enderror
+
+                        <div class="fm-form-actions">
+                            <button type="button" class="fm-button secondary" wire:click="addJournalLine">Add Line</button>
+                            <button type="button" class="fm-button" wire:click="saveJournalDraft">
+                                {{ $editingJournalEntryId ? 'Update Draft' : 'Save Draft' }}
+                            </button>
+                            @if ($editingJournalEntryId)
+                                <button type="button" class="fm-button secondary" wire:click="resetJournalForm">Cancel Edit</button>
+                            @endif
+                        </div>
+                    @endif
+                </section>
+
+                @if ($reversingJournalEntryId)
+                    <section class="fm-panel" style="border-color:#d97706">
+                        <h2 class="fm-title">Create Reversal Draft</h2>
+                        <p class="fm-muted">You are preparing a reversing journal for entry #{{ $reversingJournalEntryId }}. The original posted entry remains unchanged. Explain why it needs correction and choose the date for the reversal. The reversal will be created as a draft for review and approval.</p>
+                        <div class="fm-grid">
+                            <div class="fm-field">
+                                <label>Reversal Date</label>
+                                <input type="date" class="fm-input" wire:model="reversalData.entry_date">
+                                @error('reversalData.entry_date') <span class="fm-error">{{ $message }}</span> @enderror
+                            </div>
+                            <div class="fm-field">
+                                <label>Reason for Reversal</label>
+                                <textarea class="fm-input" rows="3" wire:model="reversalData.reason" placeholder="Explain the error or reason for reversing this posted entry."></textarea>
+                                <span class="fm-muted">Required. Maximum 5,000 characters. This explanation is stored with the reversal draft.</span>
+                                @error('reversalData.reason') <span class="fm-error">{{ $message }}</span> @enderror
+                            </div>
+                        </div>
+                        <div class="fm-form-actions">
+                            <button type="button" class="fm-button warning" wire:click="confirmReversal">Create Reversal Draft</button>
+                            <button type="button" class="fm-button secondary" wire:click="cancelReversal">Cancel</button>
+                        </div>
+                    </section>
+                @endif
+
+                <section class="fm-panel">
+                    <h2 class="fm-title">Journal Entry Register</h2>
+                    <div class="fm-table-wrap">
+                        <table class="fm-table">
+                            <thead>
+                                <tr><th>Entry No.</th><th>Date</th><th>Description</th><th>Fiscal Year</th><th>Debit</th><th>Credit</th><th>Status</th><th>Actions</th></tr>
+                            </thead>
+                            <tbody>
+                                <?php if ($this->journalEntries()->isEmpty()): ?>
+                                    <tr><td colspan="8">No journal entries found.</td></tr>
+                                <?php else: ?>
+                                    <?php foreach ($this->journalEntries() as $entry): ?>
+                                        @php
+                                            $debitTotal = $entry->lines->sum(fn ($line) => (float) $line->debit);
+                                            $creditTotal = $entry->lines->sum(fn ($line) => (float) $line->credit);
+                                            $isCreator = (int) $entry->created_by === (int) auth()->id();
+                                        @endphp
+                                    <tr>
+                                        <td>{{ $entry->entry_number }}</td>
+                                        <td>{{ $entry->entry_date->format('Y-m-d') }}</td>
+                                        <td>{{ $entry->description }}</td>
+                                        <td>{{ $entry->fiscalYear?->name }}</td>
+                                        <td>{{ $money($debitTotal) }}</td>
+                                        <td>{{ $money($creditTotal) }}</td>
+                                        <td><span class="fm-status">{{ ucfirst($entry->status) }}</span></td>
+                                        <td>
+                                            <div class="fm-actions">
+                                                @if ($entry->status === 'draft' && $isCreator && ! $entry->reversal_of_id && $can('Update:JournalEntry'))
+                                                    <button class="fm-button secondary" wire:click="editJournalEntry({{ $entry->id }})">Edit</button>
+                                                @endif
+                                                @if ($entry->status === 'draft' && $isCreator && $can('Submit:JournalEntry'))
+                                                    <button class="fm-button" wire:click="submitJournalEntry({{ $entry->id }})" wire:confirm="Submit this journal entry for approval?">Submit</button>
+                                                @endif
+                                                @if ($entry->status === 'submitted' && $can('Approve:JournalEntry'))
+                                                    <button class="fm-button success" wire:click="approveJournalEntry({{ $entry->id }})" wire:confirm="Approve this journal entry?">Approve</button>
+                                                @endif
+                                                @if ($entry->status === 'approved' && $can('Post:JournalEntry'))
+                                                    <button class="fm-button success" wire:click="postJournalEntry({{ $entry->id }})" wire:confirm="Post this journal entry to the ledger?">Post</button>
+                                                @endif
+                                                @if ($entry->status === 'posted' && ! $entry->reversal_of_id && $can('Reverse:JournalEntry'))
+                                                    <button class="fm-button warning" wire:click="openReversalForm({{ $entry->id }})">Reverse</button>
+                                                @endif
+                                            </div>
+                                        </td>
+                                    </tr>
+                                    <?php endforeach; ?>
+                                <?php endif; ?>
+                            </tbody>
+                        </table>
+                    </div>
+                    <p class="fm-muted" style="margin-top:.75rem">Posted entries are immutable. Corrections must be made through a reversal journal entry.</p>
+                </section>
+            @else
+                <div class="fm-panel">You do not have permission to view journal entries.</div>
+            @endif
+        @endif
+
+        {{-- GENERAL LEDGER --}}
+        @if ($activeTab === 'general-ledger')
+            @if ($can('ViewAny:FinanceReport'))
+                <section class="fm-panel">
+                    <h2 class="fm-title">General Ledger</h2>
+                    <p class="fm-muted">Choose a postable account and a date range. The report shows opening balance, posted transactions and closing balance. The end date must be on or after the start date.</p>
+                    <div class="fm-grid">
+                        <div class="fm-field">
+                            <label>Account</label>
+                            <select class="fm-input" wire:model="selectedAccountId">
+                                <option value="">Select Account</option>
+                                @foreach ($this->postableAccounts() as $account)
+                                    <option value="{{ $account->id }}">{{ $account->code }} — {{ $account->name }}</option>
+                                @endforeach
+                            </select>
+                            @error('selectedAccountId') <span class="fm-error">{{ $message }}</span> @enderror
+                        </div>
+                        <div class="fm-field">
+                            <label>From Date</label>
+                            <input type="date" class="fm-input" wire:model="reportFromDate">
+                            @error('reportFromDate') <span class="fm-error">{{ $message }}</span> @enderror
+                        </div>
+                        <div class="fm-field">
+                            <label>To Date</label>
+                            <input type="date" class="fm-input" wire:model="reportToDate">
+                            @error('reportToDate') <span class="fm-error">{{ $message }}</span> @enderror
+                        </div>
+                        <div class="fm-field">
+                            <label>Fiscal Year (Optional)</label>
+                            <select class="fm-input" wire:model="selectedFiscalYearId">
+                                <option value="">All Fiscal Years</option>
+                                @foreach ($this->allFiscalYearsForReports() as $year)
+                                    <option value="{{ $year->id }}">{{ $year->name }}</option>
+                                @endforeach
+                            </select>
+                            @error('selectedFiscalYearId') <span class="fm-error">{{ $message }}</span> @enderror
+                        </div>
+                    </div>
+                    <div class="fm-form-actions">
+                        <button type="button" class="fm-button" wire:click="generateGeneralLedger" wire:loading.attr="disabled" wire:target="generateGeneralLedger"><span wire:loading.remove wire:target="generateGeneralLedger">Generate Ledger</span><span wire:loading wire:target="generateGeneralLedger">Generating…</span></button>
+                    </div>
+                </section>
+
+                @if (($reportData['account'] ?? null) && ($reportType ?? '') === 'general_ledger')
+                    <section class="fm-panel">
+                        <h3 class="fm-title">{{ data_get($reportData['account'], 'code') }} — {{ data_get($reportData['account'], 'name') }}</h3>
+                        <p class="fm-muted">
+                            Period: {{ $reportData['from_date'] }} to {{ $reportData['to_date'] }}.
+                            Only posted journal entries are included.
+                        </p>
+                        <div class="fm-grid">
+                            <div class="fm-stat"><span class="fm-muted">Opening Balance</span><strong>{{ $money($reportData['opening_balance']) }}</strong><span class="fm-muted">{{ $reportData['opening_balance_side'] }}</span></div>
+                            <div class="fm-stat"><span class="fm-muted">Period Debit</span><strong>{{ $money($reportData['period_debit']) }}</strong></div>
+                            <div class="fm-stat"><span class="fm-muted">Period Credit</span><strong>{{ $money($reportData['period_credit']) }}</strong></div>
+                            <div class="fm-stat"><span class="fm-muted">Closing Balance</span><strong>{{ $money($reportData['closing_balance']) }}</strong><span class="fm-muted">{{ $reportData['closing_balance_side'] }}</span></div>
+                        </div>
+                        <div class="fm-table-wrap" style="margin-top:1rem">
+                            <table class="fm-table">
+                                <thead><tr><th>Date</th><th>Entry</th><th>Reference</th><th>Description</th><th>Debit</th><th>Credit</th><th>Running Balance</th><th>Side</th></tr></thead>
+                                <tbody>
+                                    @forelse ($reportData['transactions'] ?? [] as $row)
+                                        <tr>
+                                            <td>{{ $row['entry_date'] }}</td><td>{{ $row['entry_number'] }}</td>
+                                            <td>{{ $row['reference'] }}</td><td>{{ $row['description'] }}</td>
+                                            <td>{{ $money($row['debit']) }}</td><td>{{ $money($row['credit']) }}</td>
+                                            <td>{{ $money($row['running_balance']) }}</td><td>{{ $row['balance_side'] }}</td>
+                                        </tr>
+                                    @empty
+                                        <tr>
+                                            <td colspan="8">
+                                                No posted transactions were found for this account in the selected period.
+                                                Opening and closing balances above are still valid for the selected report scope.
+                                            </td>
+                                        </tr>
+                                    @endforelse
+                                </tbody>
+                            </table>
+                        </div>
+                    </section>
+                @endif
+            @else
+                <div class="fm-panel">You do not have permission to view financial reports.</div>
+            @endif
+        @endif
+
+        {{-- TRIAL BALANCE --}}
+        @if ($activeTab === 'trial-balance')
+            @if ($can('ViewAny:FinanceReport'))
+                <section class="fm-panel">
+                    <h2 class="fm-title">Trial Balance</h2>
+                    <p class="fm-muted">Choose the reporting date. This report lists ledger balances up to that date and helps verify that total debits equal total credits.</p>
+                    <div class="fm-grid">
+                        <div class="fm-field">
+                            <label>As of Date</label>
+                            <input type="date" class="fm-input" wire:model="reportAsOfDate">
+                            @error('reportAsOfDate') <span class="fm-error">{{ $message }}</span> @enderror
+                        </div>
+                        <div class="fm-field">
+                            <label>Fiscal Year (Optional)</label>
+                            <select class="fm-input" wire:model="selectedFiscalYearId">
+                                <option value="">All Fiscal Years</option>
+                                @foreach ($this->allFiscalYearsForReports() as $year)
+                                    <option value="{{ $year->id }}">{{ $year->name }}</option>
+                                @endforeach
+                            </select>
+                            @error('selectedFiscalYearId') <span class="fm-error">{{ $message }}</span> @enderror
+                        </div>
+                    </div>
+                    <div class="fm-form-actions"><button type="button" class="fm-button" wire:click="generateTrialBalance" wire:loading.attr="disabled" wire:target="generateTrialBalance"><span wire:loading.remove wire:target="generateTrialBalance">Generate Trial Balance</span><span wire:loading wire:target="generateTrialBalance">Generating…</span></button></div>
+                </section>
+
+                @if (($reportType ?? '') === 'trial_balance' && isset($reportData['accounts']))
+                    <section class="fm-panel">
+                        <p class="fm-muted">
+                            Balance as of {{ $reportData['as_of_date'] }}.
+                            @if (empty($reportData['fiscal_year_id']))
+                                All fiscal years are included.
+                            @else
+                                The selected fiscal year filter is applied.
+                            @endif
+                            Active postable accounts are listed, including accounts with zero balances.
+                        </p>
+                        <div class="fm-grid">
+                            <div class="fm-stat"><span class="fm-muted">Total Debit</span><strong>{{ $money($reportData['total_debit']) }}</strong></div>
+                            <div class="fm-stat"><span class="fm-muted">Total Credit</span><strong>{{ $money($reportData['total_credit']) }}</strong></div>
+                            <div class="fm-stat"><span class="fm-muted">Difference</span><strong>{{ $money($reportData['difference']) }}</strong></div>
+                            <div class="fm-stat"><span class="fm-muted">Status</span><strong>{{ $reportData['is_balanced'] ? 'Balanced' : 'Not Balanced' }}</strong></div>
+                        </div>
+                        <div class="fm-table-wrap" style="margin-top:1rem">
+                            <table class="fm-table">
+                                <thead><tr><th>Code</th><th>Account</th><th>Debit</th><th>Credit</th></tr></thead>
+                                <tbody>
+                                    @forelse ($reportData['accounts'] as $row)
+                                        <tr>
+                                            <td>{{ $row['code'] ?? '' }}</td><td>{{ $row['name'] ?? '' }}</td>
+                                            <td>{{ $money($row['debit'] ?? 0) }}</td><td>{{ $money($row['credit'] ?? 0) }}</td>
+                                        </tr>
+                                    @empty
+                                        <tr><td colspan="4">No active postable accounts are available for this report.</td></tr>
+                                    @endforelse
+                                </tbody>
+                            </table>
+                        </div>
+                    </section>
+                @endif
+            @else
+                <div class="fm-panel">You do not have permission to view financial reports.</div>
+            @endif
+        @endif
+
+        {{-- INCOME STATEMENT --}}
+        @if ($activeTab === 'income-statement')
+            @if ($can('ViewAny:FinanceReport'))
+                <section class="fm-panel">
+                    <h2 class="fm-title">Income Statement</h2>
+                    <p class="fm-muted">Choose the period you want to review. The report summarizes revenue, expenses and the resulting surplus or deficit using posted entries.</p>
+                    <div class="fm-grid">
+                        <div class="fm-field"><label>From Date</label><input type="date" class="fm-input" wire:model="reportFromDate">
+                            @error('reportFromDate') <span class="fm-error">{{ $message }}</span> @enderror</div>
+                        <div class="fm-field"><label>To Date</label><input type="date" class="fm-input" wire:model="reportToDate">
+                            @error('reportToDate') <span class="fm-error">{{ $message }}</span> @enderror</div>
+                        <div class="fm-field">
+                            <label>Fiscal Year (Optional)</label>
+                            <select class="fm-input" wire:model="selectedFiscalYearId">
+                                <option value="">All Fiscal Years</option>
+                                @foreach ($this->allFiscalYearsForReports() as $year)
+                                    <option value="{{ $year->id }}">{{ $year->name }}</option>
+                                @endforeach
+                            </select>
+                            @error('selectedFiscalYearId') <span class="fm-error">{{ $message }}</span> @enderror
+                        </div>
+                    </div>
+                    <div class="fm-form-actions"><button type="button" class="fm-button" wire:click="generateIncomeStatement" wire:loading.attr="disabled" wire:target="generateIncomeStatement"><span wire:loading.remove wire:target="generateIncomeStatement">Generate Income Statement</span><span wire:loading wire:target="generateIncomeStatement">Generating…</span></button></div>
+                </section>
+
+                @if (($reportType ?? '') === 'income_statement' && isset($reportData['total_revenue']))
+                    <section class="fm-panel">
+                        <p class="fm-muted">
+                            Reporting period: {{ $reportData['from_date'] }} to {{ $reportData['to_date'] }}.
+                            Only posted journal entries are included. Accounts without activity may appear with zero amounts.
+                        </p>
+                        <div class="fm-grid">
+                            <div class="fm-stat"><span class="fm-muted">Total Revenue</span><strong>{{ $money($reportData['total_revenue']) }}</strong></div>
+                            <div class="fm-stat"><span class="fm-muted">Total Expenses</span><strong>{{ $money($reportData['total_expenses']) }}</strong></div>
+                            <div class="fm-stat"><span class="fm-muted">Net Income</span><strong>{{ $money($reportData['net_income']) }}</strong></div>
+                            <div class="fm-stat"><span class="fm-muted">Result</span><strong>{{ ucfirst($reportData['result']) }}</strong></div>
+                        </div>
+                        <div class="fm-grid" style="margin-top:1rem">
+                            <div>
+                                <h3 class="fm-title">Revenue Accounts</h3>
+                                <table class="fm-table">
+                                    <thead><tr><th>Account</th><th>Amount</th></tr></thead>
+                                    <tbody>
+                                        @forelse ($reportData['revenue_accounts'] as $row)
+                                            <tr><td>{{ $row['code'] ?? '' }} — {{ $row['name'] ?? '' }}</td><td>{{ $money($row['amount'] ?? 0) }}</td></tr>
+                                        @empty
+                                            <tr><td colspan="2">No active revenue accounts are available.</td></tr>
+                                        @endforelse
+                                    </tbody>
+                                </table>
+                            </div>
+                            <div>
+                                <h3 class="fm-title">Expense Accounts</h3>
+                                <table class="fm-table">
+                                    <thead><tr><th>Account</th><th>Amount</th></tr></thead>
+                                    <tbody>
+                                        @forelse ($reportData['expense_accounts'] as $row)
+                                            <tr><td>{{ $row['code'] ?? '' }} — {{ $row['name'] ?? '' }}</td><td>{{ $money($row['amount'] ?? 0) }}</td></tr>
+                                        @empty
+                                            <tr><td colspan="2">No active expense accounts are available.</td></tr>
+                                        @endforelse
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </section>
+                @endif
+            @else
+                <div class="fm-panel">You do not have permission to view financial reports.</div>
+            @endif
+        @endif
+
+        {{-- BALANCE SHEET --}}
+        @if ($activeTab === 'balance-sheet')
+            @if ($can('ViewAny:FinanceReport'))
+                <section class="fm-panel">
+                    <h2 class="fm-title">Balance Sheet</h2>
+                    <p class="fm-muted">Choose an as-of date. This report shows the school’s assets, liabilities and equity balances accumulated up to that date.</p>
+                    <div class="fm-field" style="max-width:260px">
+                        <label>As of Date</label>
+                        <input type="date" class="fm-input" wire:model="reportAsOfDate">
+                            @error('reportAsOfDate') <span class="fm-error">{{ $message }}</span> @enderror
+                    </div>
+                    <div class="fm-form-actions"><button type="button" class="fm-button" wire:click="generateBalanceSheet" wire:loading.attr="disabled" wire:target="generateBalanceSheet"><span wire:loading.remove wire:target="generateBalanceSheet">Generate Balance Sheet</span><span wire:loading wire:target="generateBalanceSheet">Generating…</span></button></div>
+                </section>
+
+                @if (($reportType ?? '') === 'balance_sheet' && isset($reportData['total_assets']))
+                    <section class="fm-panel">
+                        <p class="fm-muted">
+                            Balance as of {{ $reportData['as_of_date'] }}.
+                            This statement is cumulative across all fiscal years up to this date;
+                            it is not restricted to one selected fiscal year.
+                        </p>
+                        <div class="fm-grid">
+                            <div class="fm-stat"><span class="fm-muted">Total Assets</span><strong>{{ $money($reportData['total_assets']) }}</strong></div>
+                            <div class="fm-stat"><span class="fm-muted">Total Liabilities</span><strong>{{ $money($reportData['total_liabilities']) }}</strong></div>
+                            <div class="fm-stat"><span class="fm-muted">Total Equity</span><strong>{{ $money($reportData['total_equity']) }}</strong></div>
+                            <div class="fm-stat"><span class="fm-muted">Balance Status</span><strong>{{ $reportData['is_balanced'] ? 'Balanced' : 'Not Balanced' }}</strong></div>
+                        </div>
+                        <div class="fm-grid" style="margin-top:1rem">
+                            @foreach ([
+                                'Assets' => $reportData['assets'],
+                                'Liabilities' => $reportData['liabilities'],
+                                'Equity' => $reportData['equity_accounts'],
+                            ] as $section => $rows)
+                                <div>
+                                    <h3 class="fm-title">{{ $section }}</h3>
+                                    <table class="fm-table">
+                                        <thead><tr><th>Account</th><th>Balance</th></tr></thead>
+                                        <tbody>
+                                            @forelse ($rows as $row)
+                                                <tr><td>{{ $row['code'] ?? '' }} — {{ $row['name'] ?? '' }}</td><td>{{ $money($row['balance'] ?? 0) }}</td></tr>
+                                            @empty
+                                                <tr><td colspan="2">No accounts are available in this section.</td></tr>
+                                            @endforelse
+                                        </tbody>
+                                    </table>
+                                </div>
+                            @endforeach
+                        </div>
+                        <p style="margin-top:1rem;font-weight:700">Accumulated Net Income: {{ $money($reportData['accumulated_net_income']) }}</p>
+                        <p style="font-weight:700">Liabilities + Equity: {{ $money($reportData['total_liabilities_and_equity']) }}</p>
+                    </section>
+                @endif
+            @else
+                <div class="fm-panel">You do not have permission to view financial reports.</div>
+            @endif
+        @endif
+
+        {{-- CASH FLOW --}}
+        @if ($activeTab === 'cash-flow')
+            @if ($can('ViewAny:FinanceReport'))
+                <section class="fm-panel">
+                    <h2 class="fm-title">Cash Flow Statement — Direct Method</h2>
+                    <p class="fm-muted">Choose a date range to review cash and bank inflows and outflows. Cash flow classification depends on the classification configured for the relevant accounts.</p>
+                    <div class="fm-grid">
+                        <div class="fm-field"><label>From Date</label><input type="date" class="fm-input" wire:model="reportFromDate">
+                            @error('reportFromDate') <span class="fm-error">{{ $message }}</span> @enderror</div>
+                        <div class="fm-field"><label>To Date</label><input type="date" class="fm-input" wire:model="reportToDate">
+                            @error('reportToDate') <span class="fm-error">{{ $message }}</span> @enderror</div>
+                        <div class="fm-field">
+                            <label>Fiscal Year (Optional)</label>
+                            <select class="fm-input" wire:model="selectedFiscalYearId">
+                                <option value="">All Fiscal Years</option>
+                                @foreach ($this->allFiscalYearsForReports() as $year)
+                                    <option value="{{ $year->id }}">{{ $year->name }}</option>
+                                @endforeach
+                            </select>
+                            @error('selectedFiscalYearId') <span class="fm-error">{{ $message }}</span> @enderror
+                        </div>
+                    </div>
+                    <div class="fm-form-actions"><button type="button" class="fm-button" wire:click="generateCashFlowStatement" wire:loading.attr="disabled" wire:target="generateCashFlowStatement"><span wire:loading.remove wire:target="generateCashFlowStatement">Generate Cash Flow</span><span wire:loading wire:target="generateCashFlowStatement">Generating…</span></button></div>
+                </section>
+
+                @if (($reportType ?? '') === 'cash_flow' && isset($reportData['opening_cash_balance']))
+                    <section class="fm-panel">
+                        <p class="fm-muted">
+                            Reporting period: {{ $reportData['from_date'] }} to {{ $reportData['to_date'] }}.
+                            Opening cash is calculated cumulatively before the period start date.
+                            The optional fiscal-year filter applies to period activity, not the opening balance.
+                        </p>
+                        <div class="fm-grid">
+                            <div class="fm-stat"><span class="fm-muted">Opening Cash Balance</span><strong>{{ $money($reportData['opening_cash_balance']) }}</strong></div>
+                            <div class="fm-stat"><span class="fm-muted">Total Inflows</span><strong>{{ $money($reportData['total_inflows']) }}</strong></div>
+                            <div class="fm-stat"><span class="fm-muted">Total Outflows</span><strong>{{ $money($reportData['total_outflows']) }}</strong></div>
+                            <div class="fm-stat"><span class="fm-muted">Net Change</span><strong>{{ $money($reportData['net_change_in_cash']) }}</strong></div>
+                            <div class="fm-stat"><span class="fm-muted">Closing Cash Balance</span><strong>{{ $money($reportData['closing_cash_balance']) }}</strong></div>
+                        </div>
+                        <div class="fm-grid" style="margin-top:1rem">
+                            @foreach (($reportData['categories'] ?? []) as $category => $values)
+                                <div class="fm-stat">
+                                    <span class="fm-muted">{{ ucfirst(str_replace('_', ' ', $category)) }}</span>
+                                    <strong>{{ $money($values['net'] ?? 0) }}</strong>
+                                    <p class="fm-muted">Inflows: {{ $money($values['inflows'] ?? 0) }}</p>
+                                    <p class="fm-muted">Outflows: {{ $money($values['outflows'] ?? 0) }}</p>
+                                </div>
+                            @endforeach
+                        </div>
+                        <div class="fm-table-wrap" style="margin-top:1rem">
+                            <table class="fm-table">
+                                <thead><tr><th>Date</th><th>Entry</th><th>Category</th><th>Description</th><th>Cash In</th><th>Cash Out</th></tr></thead>
+                                <tbody>
+                                    @forelse ($reportData['transactions'] ?? [] as $row)
+                                        <tr>
+                                            <td>{{ $row['entry_date'] ?? '' }}</td>
+                                            <td>{{ $row['entry_number'] ?? '' }}</td>
+                                            <td>{{ ucfirst($row['category'] ?? 'unclassified') }}</td>
+                                            <td>{{ $row['description'] ?? '' }}</td>
+                                            <td>{{ $money($row['inflow'] ?? 0) }}</td>
+                                            <td>{{ $money($row['outflow'] ?? 0) }}</td>
+                                        </tr>
+                                    @empty
+                                        <tr>
+                                            <td colspan="6">
+                                                No cash movements were found in the selected period.
+                                                Opening and closing cash balances above are still shown for the selected report scope.
+                                            </td>
+                                        </tr>
+                                    @endforelse
+                                </tbody>
+                            </table>
+                        </div>
+                    </section>
+                @endif
+            @else
+                <div class="fm-panel">You do not have permission to view financial reports.</div>
+            @endif
+        @endif
+
+        {{-- FINANCIAL REPORTS --}}
+        @if ($activeTab === 'financial-reports')
+            @if ($can('ViewAny:FinanceReport'))
+                <section class="fm-panel">
+                    <h2 class="fm-title">Financial Reports</h2>
+                    <p class="fm-muted" style="margin-bottom:1rem">
+                        Select a report. Only the fields required for that report will be displayed.
+                        After generation, the report opens in its dedicated tab.
+                    </p>
+
+                    <div class="fm-grid">
+                        <div class="fm-field">
+                            <label>Report Type</label>
+                            <select class="fm-input" wire:model.live="reportType">
+                                <option value="trial_balance">Trial Balance</option>
+                                <option value="general_ledger">General Ledger</option>
+                                <option value="income_statement">Income Statement</option>
+                                <option value="balance_sheet">Balance Sheet</option>
+                                <option value="cash_flow">Cash Flow Statement</option>
+                            </select>
+                            @error('reportType') <span class="fm-error" role="alert">{{ $message }}</span> @enderror
+                        </div>
+
+                        @if (in_array($reportType, ['general_ledger', 'income_statement', 'cash_flow'], true))
+                            <div class="fm-field">
+                                <label>From Date</label>
+                                <input type="date" class="fm-input" wire:model="reportFromDate">
+                                @error('reportFromDate') <span class="fm-error" role="alert">{{ $message }}</span> @enderror
+                            </div>
+                            <div class="fm-field">
+                                <label>To Date</label>
+                                <input type="date" class="fm-input" wire:model="reportToDate">
+                                @error('reportToDate') <span class="fm-error" role="alert">{{ $message }}</span> @enderror
+                            </div>
+                        @endif
+
+                        @if (in_array($reportType, ['trial_balance', 'balance_sheet'], true))
+                            <div class="fm-field">
+                                <label>As of Date</label>
+                                <input type="date" class="fm-input" wire:model="reportAsOfDate">
+                                @error('reportAsOfDate') <span class="fm-error" role="alert">{{ $message }}</span> @enderror
+                            </div>
+                        @endif
+
+                        @if ($reportType === 'general_ledger')
+                            <div class="fm-field">
+                                <label>Account</label>
+                                <select class="fm-input" wire:model="selectedAccountId">
+                                    <option value="">Select Account</option>
+                                    @foreach ($this->postableAccounts() as $account)
+                                        <option value="{{ $account->id }}">{{ $account->code }} — {{ $account->name }}</option>
+                                    @endforeach
+                                </select>
+                                @error('selectedAccountId') <span class="fm-error" role="alert">{{ $message }}</span> @enderror
+                            </div>
+                        @endif
+
+                        @if (in_array($reportType, ['general_ledger', 'trial_balance', 'income_statement', 'cash_flow'], true))
+                            <div class="fm-field">
+                                <label>Fiscal Year (Optional)</label>
+                                <select class="fm-input" wire:model="selectedFiscalYearId">
+                                    <option value="">All Fiscal Years</option>
+                                    @foreach ($this->allFiscalYearsForReports() as $year)
+                                        <option value="{{ $year->id }}">{{ $year->name }}</option>
+                                    @endforeach
+                                </select>
+                                @error('selectedFiscalYearId') <span class="fm-error" role="alert">{{ $message }}</span> @enderror
+                                <span class="fm-muted">Leave as All Fiscal Years to include all available fiscal years where supported.</span>
+                            </div>
+                        @endif
+                    </div>
+
+                    @if ($reportType === 'balance_sheet')
+                        <p class="fm-muted" style="margin-top:.8rem">
+                            Balance Sheet is cumulative across all fiscal years up to the selected date.
+                            A fiscal-year filter is not used for this report.
+                        </p>
+                    @elseif ($reportType === 'cash_flow')
+                        <p class="fm-muted" style="margin-top:.8rem">
+                            Opening cash includes balances before the selected From Date.
+                            The fiscal-year filter applies only to activity within the selected period.
+                        </p>
+                    @elseif (in_array($reportType, ['general_ledger', 'trial_balance', 'income_statement'], true))
+                        <p class="fm-muted" style="margin-top:.8rem">
+                            Reports are calculated from posted journal entries only.
+                        </p>
+                    @endif
+
+                    <div class="fm-form-actions">
+                        <button type="button" class="fm-button"
+                            wire:click="generateSelectedReport"
+                            wire:loading.attr="disabled"
+                            wire:target="generateSelectedReport,generateGeneralLedger,generateTrialBalance,generateIncomeStatement,generateBalanceSheet,generateCashFlowStatement">
+                            <span wire:loading.remove wire:target="generateSelectedReport,generateGeneralLedger,generateTrialBalance,generateIncomeStatement,generateBalanceSheet,generateCashFlowStatement">Generate Selected Report</span>
+                            <span wire:loading wire:target="generateSelectedReport,generateGeneralLedger,generateTrialBalance,generateIncomeStatement,generateBalanceSheet,generateCashFlowStatement">Generating report…</span>
+                        </button>
+                    </div>
+                </section>
+                <section class="fm-panel">
+                    <h3 class="fm-title">Report Notes</h3>
+                    <ul style="list-style:disc;padding-left:1.25rem;display:grid;gap:.4rem">
+                        <li>General Ledger and Trial Balance use posted journal entries only.</li>
+                        <li>Income Statement reports revenue and expenses for the selected period.</li>
+                        <li>Balance Sheet is cumulative through the selected date.</li>
+                        <li>Cash Flow Statement uses cash/bank accounts and their counterpart classifications.</li>
+                    </ul>
+                </section>
+            @else
+                <div class="fm-panel">You do not have permission to view financial reports.</div>
+            @endif
+        @endif
+    </div>
+</x-filament-panels::page>

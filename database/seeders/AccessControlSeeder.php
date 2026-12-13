@@ -51,7 +51,31 @@ class AccessControlSeeder extends Seeder
             'ViewAny:GradeRegistrationFee', 'View:GradeRegistrationFee', 'Create:GradeRegistrationFee', 'Update:GradeRegistrationFee',
             'ViewAny:StudentFeeInvoice', 'View:StudentFeeInvoice', 'Create:StudentFeeInvoice',
             'ViewAny:FeePayment', 'View:FeePayment', 'Create:FeePayment',
+            'ViewAny:FeeRefundRequest',
+            'View:FeeRefundRequest',
+            'Create:FeeRefundRequest',
+            'Approve:FeeRefundRequest',
+            'Reject:FeeRefundRequest',
+            'Complete:FeeRefundRequest',
             'View:FeeOverview',
+
+            // Finance Management permissions
+            'ViewAny:FinanceManagement',
+            'ViewAny:FiscalYear',
+            'Create:FiscalYear',
+            'Update:FiscalYear',
+            'Close:FiscalYear',
+            'ViewAny:ChartOfAccount',
+            'Create:ChartOfAccount',
+            'Update:ChartOfAccount',
+            'ViewAny:JournalEntry',
+            'Create:JournalEntry',
+            'Update:JournalEntry',
+            'Submit:JournalEntry',
+            'Approve:JournalEntry',
+            'Post:JournalEntry',
+            'Reverse:JournalEntry',
+            'ViewAny:FinanceReport',
 
             // Resource Management permissions
             'ViewAny:Store', 'View:Store', 'Create:Store', 'Update:Store',
@@ -74,6 +98,10 @@ class AccessControlSeeder extends Seeder
             'ViewAny:GoodsReceipt', 'View:GoodsReceipt',
             'Create:GoodsReceipt', 'Update:GoodsReceipt',
             'Confirm:GoodsReceipt',
+            'ViewAny:SupplierInvoice', 'View:SupplierInvoice',
+            'Create:SupplierInvoice', 'Confirm:SupplierInvoice',
+            'ViewAny:SupplierPayment', 'View:SupplierPayment',
+            'Create:SupplierPayment', 'Confirm:SupplierPayment',
 
             // School Assets Management permissions
             'ViewAny:Asset', 'View:Asset',
@@ -103,6 +131,9 @@ class AccessControlSeeder extends Seeder
             'ViewAny:FeePayment',
             'View:FeePayment',
             'Create:FeePayment',
+            'ViewAny:FeeRefundRequest',
+            'View:FeeRefundRequest',
+            'Create:FeeRefundRequest',
             'View:FeeOverview',
         ]);
 

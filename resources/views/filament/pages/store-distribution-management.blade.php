@@ -418,15 +418,29 @@
                         <thead><tr><th>Distribution</th><th>Recipient</th><th>Store</th><th>Issued date</th><th>Action</th></tr></thead>
                         <tbody>
                         @forelse($this->issuedDistributions() as $distribution)
+                            @php($returnProgress = $this->returnProgress($distribution))
                             <tr>
                                 <td class="font-semibold">{{ $distribution->distribution_number }}</td>
                                 <td>{{ $distribution->recipient_name }}</td>
                                 <td>{{ $distribution->store?->name }}</td>
                                 <td>{{ $distribution->issued_at?->format('d M Y H:i') }}</td>
                                 <td>
-                                    @can('Return:StoreDistribution')
-                                        <button class="sdm-btn secondary" wire:click="prepareReturn({{ $distribution->id }})">Record Return</button>
-                                    @endcan
+                                    <div class="flex flex-wrap items-center gap-2">
+                                        <span class="sdm-badge {{ $returnProgress['status'] === 'fully_returned' ? 'good' : ($returnProgress['status'] === 'partially_returned' ? 'warn' : 'bad') }}">
+                                            {{ $returnProgress['label'] }}
+                                        </span>
+                                        <span class="sdm-muted">
+                                            {{ number_format($returnProgress['returned'], 3) }}
+                                            / {{ number_format($returnProgress['total'], 3) }} returned
+                                        </span>
+                                        @can('Return:StoreDistribution')
+                                            @if($returnProgress['status'] === 'fully_returned')
+                                                <button type="button" class="sdm-btn secondary" disabled>Returned</button>
+                                            @else
+                                                <button type="button" class="sdm-btn secondary" wire:click="prepareReturn({{ $distribution->id }})">Record Return</button>
+                                            @endif
+                                        @endcan
+                                    </div>
                                 </td>
                             </tr>
                         @empty

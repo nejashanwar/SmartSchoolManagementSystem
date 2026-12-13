@@ -131,6 +131,17 @@ class GenerateStudentMonthlyInvoice
                 ->lockForUpdate()
                 ->get();
 
+            // Pending and approved credit refunds reserve part of the balance.
+            // Paid refunds are already deducted from remaining_amount.
+            $reservedCreditRefunds = \App\Models\FeeRefundRequest::query()
+                ->whereIn('student_fee_credit_id', $credits->pluck('id'))
+                ->whereIn('status', [
+                    \App\Models\FeeRefundRequest::STATUS_PENDING,
+                    \App\Models\FeeRefundRequest::STATUS_APPROVED,
+                ])
+                ->get()
+                ->groupBy('student_fee_credit_id');
+
             $creditUsages = [];
 
             foreach ($credits as $credit) {
@@ -140,7 +151,14 @@ class GenerateStudentMonthlyInvoice
                     break;
                 }
 
-                $creditBalance = $this->toCents($credit->remaining_amount);
+                $reservedRefundCents = ($reservedCreditRefunds->get($credit->id, collect()))
+                    ->sum(fn ($refund) => $this->toCents($refund->amount));
+
+                $creditBalance = max(
+                    0,
+                    $this->toCents($credit->remaining_amount) - $reservedRefundCents,
+                );
+
                 $usedCents = min($monthlyRemaining, $creditBalance);
 
                 if ($usedCents > 0) {
@@ -175,6 +193,19 @@ class GenerateStudentMonthlyInvoice
                 'due_date' => null,
             ]);
 
+            // Credit usage must be recorded by an authenticated Admin or Cashier.
+            $actor = null;
+
+            if ($creditUsages !== []) {
+                $actor = auth()->user();
+
+                if (! $actor instanceof \App\Models\User) {
+                    throw ValidationException::withMessages([
+                        'finance' => 'An authenticated Admin or Cashier is required to apply student credit.',
+                    ]);
+                }
+            }
+
             foreach ($creditUsages as $usage) {
                 /** @var StudentFeeCredit $credit */
                 $credit = $usage['credit'];
@@ -183,12 +214,17 @@ class GenerateStudentMonthlyInvoice
                     'remaining_amount' => $this->fromCents($usage['new_balance_cents']),
                 ]);
 
-                StudentFeeCreditUsage::query()->create([
+                $creditUsage = StudentFeeCreditUsage::query()->create([
                     'student_fee_credit_id' => $credit->id,
                     'student_fee_invoice_id' => $invoice->id,
                     'amount' => $this->fromCents($usage['amount_cents']),
                     'applied_at' => now(),
                 ]);
+
+                app(FeeFinanceIntegrationService::class)->recordCreditUsage(
+                    $creditUsage,
+                    $actor,
+                );
             }
 
             if ($creditAppliedCents > 0) {

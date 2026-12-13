@@ -14,6 +14,8 @@ class CodeGenerator
         string $column,
         string $prefix,
         int $padding = 4,
+        string $separator = '-',
+        ?int $maxNumber = null,
     ): string {
         if (! preg_match('/^[A-Z0-9]+(?:-[A-Z0-9]+)*$/', $prefix)) {
             throw new InvalidArgumentException('Invalid code prefix.');
@@ -28,6 +30,8 @@ class CodeGenerator
             $column,
             $prefix,
             $padding,
+            $separator,
+            $maxNumber,
         ): string {
             $now = now();
 
@@ -50,7 +54,13 @@ class CodeGenerator
             $number = (int) $sequence->next_number;
 
             do {
-                $candidate = $prefix . '-' . str_pad(
+                if ($maxNumber !== null && $number > $maxNumber) {
+                    throw new \RuntimeException(
+                        "The code range for prefix {$prefix} has been exhausted."
+                    );
+                }
+
+                $candidate = $prefix . $separator . str_pad(
                     (string) $number,
                     $padding,
                     '0',

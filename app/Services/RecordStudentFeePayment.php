@@ -187,6 +187,20 @@ class RecordStudentFeePayment
                 'invoice_status' => $newStatus,
             ]);
 
+            // Automatically create the Finance journal inside this transaction.
+            $actor = auth()->user();
+
+            if (! $actor instanceof \App\Models\User) {
+                throw ValidationException::withMessages([
+                    'finance' => 'An authenticated Admin or Cashier is required to record the fee payment in Finance.',
+                ]);
+            }
+
+            app(FeeFinanceIntegrationService::class)->recordPayment(
+                $payment,
+                $actor,
+            );
+
             app(CompleteStudentAcademicEnrollment::class)->handle(
                 $lockedInvoice->fresh()
             );

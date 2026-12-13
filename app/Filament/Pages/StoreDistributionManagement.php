@@ -252,10 +252,45 @@ class StoreDistributionManagement extends Page
             ->get();
     }
 
+    public function returnProgress(\App\Models\Distribution $distribution): array
+    {
+        $totalMilli = 0;
+        $returnedMilli = 0;
+
+        foreach ($distribution->items as $item) {
+            $totalMilli += (int) round((float) $item->quantity * 1000);
+
+            foreach ($item->stockReturnItems as $returnItem) {
+                $returnedMilli += (int) round((float) $returnItem->quantity * 1000);
+            }
+        }
+
+        $remainingMilli = max(0, $totalMilli - $returnedMilli);
+
+        if ($totalMilli > 0 && $remainingMilli === 0) {
+            $status = 'fully_returned';
+            $label = 'Fully Returned';
+        } elseif ($returnedMilli > 0) {
+            $status = 'partially_returned';
+            $label = 'Partially Returned';
+        } else {
+            $status = 'not_returned';
+            $label = 'Not Returned';
+        }
+
+        return [
+            'status' => $status,
+            'label' => $label,
+            'total' => $totalMilli / 1000,
+            'returned' => $returnedMilli / 1000,
+            'remaining' => $remainingMilli / 1000,
+        ];
+    }
+
     public function issuedDistributions(): Collection
     {
         return Distribution::query()
-            ->with(['store', 'items.inventoryItem', 'stockReturns.items'])
+            ->with(['store', 'items.inventoryItem', 'items.stockReturnItems', 'stockReturns.items'])
             ->where('status', 'issued')
             ->latest('issued_at')
             ->limit(150)

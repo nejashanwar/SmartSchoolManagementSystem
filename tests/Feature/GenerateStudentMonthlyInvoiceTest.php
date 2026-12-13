@@ -3,13 +3,17 @@
 namespace Tests\Feature;
 
 use App\Models\AcademicYear;
+use App\Models\ChartOfAccount;
+use App\Models\FiscalYear;
 use App\Models\AdmissionApplication;
 use App\Models\Grade;
 use App\Models\GradeMonthlyFee;
 use App\Models\GradeRegistrationFee;
+use App\Models\JournalEntry;
 use App\Models\Student;
 use App\Models\StudentAcademicEnrollment;
 use App\Models\User;
+use App\Services\AccountingPeriodService;
 use App\Services\GenerateStudentMonthlyInvoice;
 use App\Services\RecordStudentFeePayment;
 use Illuminate\Foundation\Testing\LazilyRefreshDatabase;
@@ -71,6 +75,80 @@ class GenerateStudentMonthlyInvoiceTest extends TestCase
         ]);
 
         return compact('year', 'grade', 'student', 'enrollment');
+    }
+
+    private function setupFinance(User $actor): void
+    {
+        $fiscalYear = FiscalYear::query()->create([
+            'name' => 'FY 2026/2027',
+            'starts_on' => '2026-09-01',
+            'ends_on' => '2027-08-31',
+            'status' => FiscalYear::STATUS_OPEN,
+            'created_by' => $actor->id,
+        ]);
+
+        app(AccountingPeriodService::class)
+            ->generateForFiscalYear($fiscalYear, $actor);
+
+        foreach ([
+            ['1010', 'Cash on Hand', ChartOfAccount::TYPE_ASSET],
+            ['1020', 'Bank Account', ChartOfAccount::TYPE_ASSET],
+            ['1030', 'Mobile Money', ChartOfAccount::TYPE_ASSET],
+            ['4000', 'Tuition Fee Revenue', ChartOfAccount::TYPE_REVENUE],
+            ['5000', 'Registration Fee Revenue', ChartOfAccount::TYPE_REVENUE],
+            ['2100', 'Student Fee Credit', ChartOfAccount::TYPE_LIABILITY],
+        ] as [$code, $name, $type]) {
+            ChartOfAccount::query()->firstOrCreate(
+                ['code' => $code],
+                [
+                    'name' => $name,
+                    'account_type' => $type,
+                    'is_group' => false,
+                    'is_active' => true,
+                ],
+            );
+        }
+    }
+
+    private function assertFinanceDraft(
+        string $sourceType,
+        int $sourceId,
+        array $expectedLines,
+    ): JournalEntry {
+        $journal = JournalEntry::query()
+            ->with('lines.account')
+            ->where('source_type', $sourceType)
+            ->where('source_id', $sourceId)
+            ->first();
+
+        $this->assertNotNull($journal, 'Expected Finance journal was not created.');
+        $this->assertSame(JournalEntry::STATUS_DRAFT, $journal->status);
+
+        $actualLines = [];
+
+        foreach ($journal->lines as $line) {
+            $actualLines[$line->account->code] = [
+                'debit' => number_format((float) $line->debit, 2, '.', ''),
+                'credit' => number_format((float) $line->credit, 2, '.', ''),
+            ];
+        }
+
+        ksort($actualLines);
+        ksort($expectedLines);
+
+        $this->assertSame($expectedLines, $actualLines);
+
+        $totalDebit = $journal->lines->sum(
+            fn ($line) => (float) $line->debit
+        );
+
+        $totalCredit = $journal->lines->sum(
+            fn ($line) => (float) $line->credit
+        );
+
+        $this->assertEqualsWithDelta($totalDebit, $totalCredit, 0.001);
+
+        return $journal;
     }
 
     private function configureFees(AcademicYear $year, Grade $grade): void
@@ -242,6 +320,7 @@ class GenerateStudentMonthlyInvoiceTest extends TestCase
 
         $cashier = User::factory()->create();
         $this->actingAs($cashier);
+        $this->setupFinance($cashier);
 
         // Pay 900 against an 800 invoice: 100 becomes student credit.
         app(RecordStudentFeePayment::class)->handle($firstInvoice, [
@@ -270,6 +349,25 @@ class GenerateStudentMonthlyInvoiceTest extends TestCase
             'event' => 'student_fee_credit.applied',
             'subject_id' => $nextInvoice->id,
         ]);
+
+        $payment = $firstInvoice->payments()->firstOrFail();
+        $usage = \App\Models\StudentFeeCreditUsage::query()
+            ->where('student_fee_invoice_id', $nextInvoice->id)
+            ->firstOrFail();
+
+        $this->assertFinanceDraft('fee_payment', $payment->id, [
+            '1010' => ['debit' => '900.00', 'credit' => '0.00'],
+            '2100' => ['debit' => '0.00', 'credit' => '100.00'],
+            '4000' => ['debit' => '0.00', 'credit' => '500.00'],
+            '5000' => ['debit' => '0.00', 'credit' => '300.00'],
+        ]);
+
+        $this->assertFinanceDraft('student_fee_credit_usage', $usage->id, [
+            '2100' => ['debit' => '100.00', 'credit' => '0.00'],
+            '4000' => ['debit' => '0.00', 'credit' => '100.00'],
+        ]);
+
+        $this->assertDatabaseCount('journal_entries', 2);
     }
 
     public function test_credit_cannot_reduce_registration_fee_and_fully_covers_monthly_fee(): void
@@ -282,6 +380,7 @@ class GenerateStudentMonthlyInvoiceTest extends TestCase
 
         $cashier = User::factory()->create();
         $this->actingAs($cashier);
+        $this->setupFinance($cashier);
 
         // 1300 paid against 800 leaves 500 credit.
         app(RecordStudentFeePayment::class)->handle($firstInvoice, [
@@ -301,8 +400,82 @@ class GenerateStudentMonthlyInvoiceTest extends TestCase
             'student_id' => $data['student']->id,
             'remaining_amount' => '0.00',
         ]);
+
+        $payment = $firstInvoice->payments()->firstOrFail();
+        $usage = \App\Models\StudentFeeCreditUsage::query()
+            ->where('student_fee_invoice_id', $nextInvoice->id)
+            ->firstOrFail();
+
+        $this->assertFinanceDraft('fee_payment', $payment->id, [
+            '1010' => ['debit' => '1300.00', 'credit' => '0.00'],
+            '2100' => ['debit' => '0.00', 'credit' => '500.00'],
+            '4000' => ['debit' => '0.00', 'credit' => '500.00'],
+            '5000' => ['debit' => '0.00', 'credit' => '300.00'],
+        ]);
+
+        $this->assertFinanceDraft('student_fee_credit_usage', $usage->id, [
+            '2100' => ['debit' => '500.00', 'credit' => '0.00'],
+            '4000' => ['debit' => '0.00', 'credit' => '500.00'],
+        ]);
+
+        $this->assertDatabaseCount('journal_entries', 2);
     }
 
+
+    public function test_invoice_and_credit_usage_are_rolled_back_when_finance_journal_cannot_be_created(): void
+    {
+        $data = $this->setupEnrollment();
+        $this->configureFees($data['year'], $data['grade']);
+
+        $invoiceService = app(GenerateStudentMonthlyInvoice::class);
+        $firstInvoice = $invoiceService->handle($data['enrollment'], '2026-09-01');
+
+        $cashier = User::factory()->create();
+        $this->actingAs($cashier);
+        $this->setupFinance($cashier);
+
+        // Pay 900 against an 800 invoice, leaving 100 in student credit.
+        app(RecordStudentFeePayment::class)->handle($firstInvoice, [
+            'amount' => '900.00',
+            'payment_method' => 'cash',
+        ]);
+
+        $this->assertDatabaseHas('student_fee_credits', [
+            'student_id' => $data['student']->id,
+            'remaining_amount' => '100.00',
+        ]);
+
+        $this->assertDatabaseCount('journal_entries', 1);
+
+        // No open fiscal year is available for the October credit-usage journal.
+        FiscalYear::query()->firstOrFail()->update([
+            'status' => FiscalYear::STATUS_CLOSED,
+        ]);
+
+        try {
+            $invoiceService->handle($data['enrollment'], '2026-10-01');
+            $this->fail('Invoice generation should fail when its Finance journal cannot be created.');
+        } catch (ValidationException $exception) {
+            $this->assertArrayHasKey('fiscal_year_id', $exception->errors());
+        }
+
+        // The October invoice and credit usage must be rolled back.
+        $this->assertDatabaseCount('student_fee_invoices', 1);
+        $this->assertDatabaseCount('student_fee_credit_usages', 0);
+
+        $this->assertDatabaseHas('student_fee_credits', [
+            'student_id' => $data['student']->id,
+            'remaining_amount' => '100.00',
+        ]);
+
+        // The original payment journal remains; no credit-usage journal was saved.
+        $this->assertDatabaseCount('journal_entries', 1);
+
+        $this->assertDatabaseMissing('student_fee_invoices', [
+            'student_id' => $data['student']->id,
+            'billing_month' => '2026-10-01',
+        ]);
+    }
 
     public function test_partial_initial_invoice_payment_keeps_enrollment_awaiting_payment(): void
     {
@@ -314,6 +487,7 @@ class GenerateStudentMonthlyInvoiceTest extends TestCase
 
         $cashier = User::factory()->create();
         $this->actingAs($cashier);
+        $this->setupFinance($cashier);
 
         app(RecordStudentFeePayment::class)->handle($invoice, [
             'amount' => '799.00',
@@ -339,6 +513,7 @@ class GenerateStudentMonthlyInvoiceTest extends TestCase
 
         $cashier = User::factory()->create();
         $this->actingAs($cashier);
+        $this->setupFinance($cashier);
 
         app(RecordStudentFeePayment::class)->handle($invoice, [
             'amount' => '800.00',
@@ -369,6 +544,7 @@ class GenerateStudentMonthlyInvoiceTest extends TestCase
 
         $cashier = User::factory()->create();
         $this->actingAs($cashier);
+        $this->setupFinance($cashier);
 
         app(RecordStudentFeePayment::class)->handle($firstInvoice, [
             'amount' => '800.00',
@@ -387,6 +563,51 @@ class GenerateStudentMonthlyInvoiceTest extends TestCase
             $data['enrollment']->status
         );
         $this->assertEquals($completedAt, $data['enrollment']->completed_at);
+    }
+
+
+    public function test_credit_from_card_other_payment_is_applied_without_finance_journal(): void
+    {
+        $data = $this->setupEnrollment();
+        $this->configureFees($data['year'], $data['grade']);
+
+        $invoiceService = app(GenerateStudentMonthlyInvoice::class);
+        $firstInvoice = $invoiceService->handle($data['enrollment'], '2026-09-01');
+
+        $cashier = User::factory()->create();
+        $this->actingAs($cashier);
+        $this->setupFinance($cashier);
+
+        // Card-other payments remain in Fee Management but are excluded from Finance.
+        $payment = app(RecordStudentFeePayment::class)->handle($firstInvoice, [
+            'amount' => '900.00',
+            'payment_method' => 'card_other',
+        ]);
+
+        $this->assertDatabaseCount('fee_payments', 1);
+        $this->assertDatabaseCount('journal_entries', 0);
+
+        $credit = $payment->generatedCredit;
+        $this->assertNotNull($credit);
+        $this->assertSame('100.00', $credit->remaining_amount);
+
+        // The credit is applied to the next monthly invoice, without a Finance journal.
+        $nextInvoice = $invoiceService->handle($data['enrollment'], '2026-10-01');
+
+        $this->assertSame('100.00', $nextInvoice->credit_applied);
+        $this->assertSame('400.00', $nextInvoice->payable_amount);
+
+        $this->assertDatabaseHas('student_fee_credit_usages', [
+            'student_fee_invoice_id' => $nextInvoice->id,
+            'amount' => '100.00',
+        ]);
+
+        $this->assertDatabaseHas('student_fee_credits', [
+            'id' => $credit->id,
+            'remaining_amount' => '0.00',
+        ]);
+
+        $this->assertDatabaseCount('journal_entries', 0);
     }
 
 }

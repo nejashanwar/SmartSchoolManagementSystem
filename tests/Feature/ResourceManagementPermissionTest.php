@@ -11,6 +11,7 @@ use App\Models\MeasurementUnit;
 use App\Models\InventoryItem;
 use App\Models\StockBalance;
 use App\Models\StockMovement;
+use App\Models\SupplierPayment;
 use Illuminate\Support\Facades\Gate;
 use Tests\TestCase;
 
@@ -198,6 +199,78 @@ class ResourceManagementPermissionTest extends TestCase
         $this->assertFalse($cashierGate->allows('create', StockMovement::class));
         $this->assertFalse($cashierGate->allows('update', $movement));
         $this->assertFalse($cashierGate->allows('delete', $movement));
+    }
+
+
+    public function test_supplier_payment_permissions_are_assigned_only_to_admin_roles(): void
+    {
+        $this->seed(AccessControlSeeder::class);
+
+        $permissions = [
+            'ViewAny:SupplierPayment',
+            'View:SupplierPayment',
+            'Create:SupplierPayment',
+            'Confirm:SupplierPayment',
+        ];
+
+        foreach (['ADMIN', 'super_admin'] as $roleName) {
+            $role = Role::findByName($roleName, 'web');
+
+            foreach ($permissions as $permission) {
+                $this->assertTrue($role->hasPermissionTo($permission, 'web'));
+            }
+        }
+
+        foreach (['CASHIER', 'TEACHER', 'STUDENT', 'PARENT'] as $roleName) {
+            $role = Role::findByName($roleName, 'web');
+
+            foreach ($permissions as $permission) {
+                $this->assertFalse($role->hasPermissionTo($permission, 'web'));
+            }
+        }
+
+        $cashier = Role::findByName('CASHIER', 'web');
+
+        $this->assertFalse($cashier->hasPermissionTo('ViewAny:FinanceManagement', 'web'));
+        $this->assertFalse($cashier->hasPermissionTo('ViewAny:JournalEntry', 'web'));
+    }
+
+    public function test_supplier_payment_policy_is_admin_only_and_confirm_is_draft_only(): void
+    {
+        $this->seed(AccessControlSeeder::class);
+
+        $admin = User::factory()->create();
+        $admin->assignRole('ADMIN');
+
+        $cashier = User::factory()->create();
+        $cashier->assignRole('CASHIER');
+
+        $draftPayment = new SupplierPayment([
+            'status' => SupplierPayment::STATUS_DRAFT,
+        ]);
+
+        $confirmedPayment = new SupplierPayment([
+            'status' => SupplierPayment::STATUS_CONFIRMED,
+        ]);
+
+        $adminGate = Gate::forUser($admin);
+
+        $this->assertTrue($adminGate->allows('viewAny', SupplierPayment::class));
+        $this->assertTrue($adminGate->allows('view', $draftPayment));
+        $this->assertTrue($adminGate->allows('create', SupplierPayment::class));
+        $this->assertTrue($adminGate->allows('confirm', $draftPayment));
+
+        $this->assertFalse($adminGate->allows('confirm', $confirmedPayment));
+        $this->assertFalse($adminGate->allows('update', $draftPayment));
+        $this->assertFalse($adminGate->allows('delete', $draftPayment));
+        $this->assertFalse($adminGate->allows('deleteAny', SupplierPayment::class));
+
+        $cashierGate = Gate::forUser($cashier);
+
+        $this->assertFalse($cashierGate->allows('viewAny', SupplierPayment::class));
+        $this->assertFalse($cashierGate->allows('view', $draftPayment));
+        $this->assertFalse($cashierGate->allows('create', SupplierPayment::class));
+        $this->assertFalse($cashierGate->allows('confirm', $draftPayment));
     }
 
 }
