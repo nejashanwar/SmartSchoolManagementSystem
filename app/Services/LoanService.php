@@ -59,7 +59,7 @@ class LoanService
         }
 
         return DB::transaction(function () use ($actor, $validated): Loan {
-            $liability = $this->loanLiabilityAccount();
+            $liability = $this->loanLiabilityAccount($actor);
 
             $loan = Loan::query()->create([
                 'loan_number' => app(CodeGenerator::class)->generate(
@@ -114,7 +114,7 @@ class LoanService
                 ]);
             }
 
-            $this->loanLiabilityAccount();
+            $this->loanLiabilityAccount($actor);
 
             $record->update(['status' => 'active']);
 
@@ -250,7 +250,7 @@ class LoanService
                 ->lockForUpdate()
                 ->findOrFail($record->cash_account_id);
 
-            $liability = $this->loanLiabilityAccount();
+            $liability = $this->loanLiabilityAccount($actor);
             $this->assertCashAccount($cash);
             $this->assertFiscalDate($record->disbursement_date->toDateString());
 
@@ -440,7 +440,7 @@ class LoanService
                 'total_amount' => $this->money($total),
                 'cash_account_id' => $cash->id,
                 'interest_account_id' => $interest > 0
-                    ? $this->interestExpenseAccount()->id
+                    ? $this->interestExpenseAccount($actor)->id
                     : null,
                 'reference_number' => $validated['reference_number'] ?? null,
                 'status' => 'draft',
@@ -496,7 +496,7 @@ class LoanService
                 ->lockForUpdate()
                 ->findOrFail($record->cash_account_id);
 
-            $liability = $this->loanLiabilityAccount();
+            $liability = $this->loanLiabilityAccount($actor);
             $this->assertCashAccount($cash);
             $this->assertFiscalDate($record->repayment_date->toDateString());
 
@@ -544,7 +544,7 @@ class LoanService
                     ]);
                 }
 
-                $interestAccount = $this->interestExpenseAccount();
+                $interestAccount = $this->interestExpenseAccount($actor);
 
                 $lines[] = [
                     'chart_of_account_id' => $interestAccount->id,
@@ -816,28 +816,64 @@ class LoanService
         }, attempts: 5);
     }
 
-    private function loanLiabilityAccount(): ChartOfAccount
+    private function loanLiabilityAccount(User $actor): ChartOfAccount
     {
-        return $this->requiredAccount('2003', ChartOfAccount::TYPE_LIABILITY);
+        return $this->resolveLoanAccount(
+            $actor,
+            ChartOfAccount::TYPE_LIABILITY,
+            'loan_payable',
+            'Loan Payable',
+        );
     }
 
-    private function interestExpenseAccount(): ChartOfAccount
+    private function interestExpenseAccount(User $actor): ChartOfAccount
     {
-        return $this->requiredAccount('5001', ChartOfAccount::TYPE_EXPENSE);
+        return $this->resolveLoanAccount(
+            $actor,
+            ChartOfAccount::TYPE_EXPENSE,
+            'interest_expense',
+            'Interest Expense',
+        );
     }
 
-    private function requiredAccount(string $code, string $type): ChartOfAccount
-    {
-        $account = ChartOfAccount::query()
-            ->where('code', $code)
-            ->firstOrFail();
+    private function resolveLoanAccount(
+        User $actor,
+        string $type,
+        string $subtype,
+        string $name,
+    ): ChartOfAccount {
+        $accounts = ChartOfAccount::query()
+            ->where('account_type', $type)
+            ->where('account_subtype', $subtype)
+            ->lockForUpdate()
+            ->get();
+
+        if ($accounts->count() > 1) {
+            throw ValidationException::withMessages([
+                'account' => "Multiple accounts use the {$subtype} classification. Please review Chart of Accounts.",
+            ]);
+        }
+
+        $account = $accounts->first();
+
+        if (! $account) {
+            $account = app(ChartOfAccountService::class)->create($actor, [
+                'name' => $name,
+                'account_type' => $type,
+                'account_subtype' => $subtype,
+                'parent_id' => null,
+                'is_group' => false,
+                'is_active' => true,
+            ]);
+        }
 
         if (
             ! $account->isPostable()
             || $account->account_type !== $type
+            || $account->account_subtype !== $subtype
         ) {
             throw ValidationException::withMessages([
-                'account' => "Required account {$code} is not active and postable.",
+                'account' => "The {$name} account exists but is not active and postable. Please review Chart of Accounts.",
             ]);
         }
 

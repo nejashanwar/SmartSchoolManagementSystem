@@ -24,15 +24,6 @@ class FinanceInvoiceService
         'other_student_fees',
     ];
 
-    private const REVENUE_CODES = [
-        'rental' => '4001',
-        'learning_materials' => '6000',
-        'transport' => '7000',
-        'other_student_fees' => '4003',
-    ];
-
-    private const RECEIVABLE_CODE = '1002';
-
     public function createDraft(User $actor, array $data): FinanceInvoice
     {
         $validated = $this->validateData($data);
@@ -49,6 +40,7 @@ class FinanceInvoiceService
             $revenueAccount = $this->revenueAccount(
                 $validated['invoice_type'],
                 $validated['items'],
+                $actor,
             );
 
             $items = [];
@@ -189,24 +181,15 @@ class FinanceInvoiceService
                 ]);
             }
 
-            $receivable = ChartOfAccount::query()
-                ->where('code', self::RECEIVABLE_CODE)
-                ->lockForUpdate()
-                ->firstOrFail();
-
-            if (! $receivable->isPostable()
-                || $receivable->account_type !== ChartOfAccount::TYPE_ASSET) {
-                throw ValidationException::withMessages([
-                    'receivable_account_id' =>
-                        'The Accounts Receivable account must be active and postable.',
-                ]);
-            }
+            $receivable = app(FinanceReceivableAccountService::class)
+                ->resolve($actor);
 
             $revenueAccount = $this->revenueAccount(
                 $record->invoice_type,
                 $items->map(fn ($item) => [
                     'revenue_account_id' => $item->revenue_account_id,
                 ])->all(),
+                $actor,
             );
 
             $subtotalCents = 0;
@@ -461,36 +444,79 @@ class FinanceInvoiceService
     private function revenueAccount(
         string $invoiceType,
         array $items,
+        User $actor,
     ): ChartOfAccount {
-        $requiredCode = self::REVENUE_CODES[$invoiceType] ?? null;
-
-        if ($requiredCode === null) {
-            throw ValidationException::withMessages([
+        $definition = match ($invoiceType) {
+            'rental' => [
+                'subtype' => 'rental_income',
+                'name' => 'Rental Income',
+            ],
+            'learning_materials' => [
+                'subtype' => 'learning_materials_revenue',
+                'name' => 'Learning Materials Revenue',
+            ],
+            'transport' => [
+                'subtype' => 'transport_revenue',
+                'name' => 'Transport Revenue',
+            ],
+            'other_student_fees' => [
+                'subtype' => 'other_student_fees_revenue',
+                'name' => 'Other Student Fees Revenue',
+            ],
+            default => throw ValidationException::withMessages([
                 'invoice_type' => 'Unsupported finance invoice category.',
+            ]),
+        };
+
+        $accounts = ChartOfAccount::query()
+            ->where('account_type', ChartOfAccount::TYPE_REVENUE)
+            ->where('account_subtype', $definition['subtype'])
+            ->where('is_active', true)
+            ->where('is_group', false)
+            ->lockForUpdate()
+            ->get();
+
+        if ($accounts->count() > 1) {
+            throw ValidationException::withMessages([
+                'invoice_type' =>
+                    'More than one active revenue account uses this category subtype. Please review Chart of Accounts.',
             ]);
         }
 
-        $account = ChartOfAccount::query()
-            ->where('code', $requiredCode)
-            ->lockForUpdate()
-            ->firstOrFail();
+        $account = $accounts->first();
 
-        if (! $account->isPostable()
-            || $account->account_type !== ChartOfAccount::TYPE_REVENUE) {
-            throw ValidationException::withMessages([
-                'invoice_type' =>
-                    'The designated revenue account is inactive or not postable.',
+        if (! $account) {
+            $account = app(ChartOfAccountService::class)->create($actor, [
+                'name' => $definition['name'],
+                'account_type' => ChartOfAccount::TYPE_REVENUE,
+                'account_subtype' => $definition['subtype'],
+                'parent_id' => null,
+                'is_group' => false,
+                'is_active' => true,
             ]);
         }
 
         foreach ($items as $index => $item) {
-            if (isset($item['revenue_account_id'])
-                && (int) $item['revenue_account_id'] !== (int) $account->id) {
+            if (
+                isset($item['revenue_account_id'])
+                && (int) $item['revenue_account_id'] !== (int) $account->id
+            ) {
                 throw ValidationException::withMessages([
                     "items.{$index}.revenue_account_id" =>
                         'This invoice category must use its designated revenue account.',
                 ]);
             }
+        }
+
+        if (
+            ! $account->isPostable()
+            || $account->account_type !== ChartOfAccount::TYPE_REVENUE
+            || $account->account_subtype !== $definition['subtype']
+        ) {
+            throw ValidationException::withMessages([
+                'invoice_type' =>
+                    'The designated revenue account is inactive or does not match the invoice category.',
+            ]);
         }
 
         return $account;

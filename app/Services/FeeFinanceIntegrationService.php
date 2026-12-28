@@ -30,15 +30,15 @@ class FeeFinanceIntegrationService
             'type' => ChartOfAccount::TYPE_ASSET,
         ],
         'tuition' => [
-            'code' => '4000',
+            'subtypes' => ['tuition_fee_revenue', 'Tuition Fee Revenue'],
             'type' => ChartOfAccount::TYPE_REVENUE,
         ],
         'registration' => [
-            'code' => '5000',
+            'subtypes' => ['registration_fee_revenue', 'Registration Fee Revenue'],
             'type' => ChartOfAccount::TYPE_REVENUE,
         ],
         'student_credit' => [
-            'code' => '2100',
+            'subtypes' => ['student_fee_credit', 'Student Fee Credit'],
             'type' => ChartOfAccount::TYPE_LIABILITY,
         ],
     ];
@@ -418,20 +418,29 @@ class FeeFinanceIntegrationService
                 ]);
             }
 
-            $account = ChartOfAccount::query()
-                ->where('code', $definition['code'])
-                ->lockForUpdate()
-                ->first();
+            $accountQuery = ChartOfAccount::query()
+                ->where('account_type', $definition['type'])
+                ->where('is_active', true)
+                ->where('is_group', false);
 
-            if (
-                ! $account
-                || ! $account->isPostable()
-                || $account->account_type !== $definition['type']
-            ) {
+            if (isset($definition['code'])) {
+                $accountQuery->where('code', $definition['code']);
+            } else {
+                $accountQuery->whereIn('account_subtype', $definition['subtypes']);
+            }
+
+            $accounts = $accountQuery->lockForUpdate()->get();
+
+            if ($accounts->count() !== 1 || ! $accounts->first()->isPostable()) {
+                $identifier = $definition['code']
+                    ?? implode(', ', $definition['subtypes'] ?? []);
+
                 throw ValidationException::withMessages([
-                    'chart_of_accounts' => "The required Finance account {$definition['code']} is missing, inactive, non-postable, or has an incorrect account type.",
+                    'chart_of_accounts' => "Finance requires exactly one active, postable account for '{$identifier}' with the correct account type.",
                 ]);
             }
+
+            $account = $accounts->first();
 
             $accountIds[$key] = $account->id;
         }

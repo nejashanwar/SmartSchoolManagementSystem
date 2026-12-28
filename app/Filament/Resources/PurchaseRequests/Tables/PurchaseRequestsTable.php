@@ -2,6 +2,8 @@
 
 namespace App\Filament\Resources\PurchaseRequests\Tables;
 
+use App\Filament\Resources\PurchaseOrders\PurchaseOrderResource;
+use App\Models\PurchaseOrder;
 use App\Models\PurchaseRequest;
 use App\Models\User;
 use App\Services\PurchaseRequestService;
@@ -77,6 +79,24 @@ class PurchaseRequestsTable
             ])
             ->recordActions([
                 ViewAction::make(),
+
+                Action::make('create_purchase_order')
+                    ->label('Create Purchase Order')
+                    ->icon('heroicon-o-shopping-cart')
+                    ->color('primary')
+                    ->visible(fn (PurchaseRequest $record): bool =>
+                        $record->status === PurchaseRequest::STATUS_APPROVED
+                        && (auth()->user()?->can('create', PurchaseOrder::class) ?? false)
+                    )
+                    ->authorize(fn (PurchaseRequest $record): bool =>
+                        $record->status === PurchaseRequest::STATUS_APPROVED
+                        && (auth()->user()?->can('create', PurchaseOrder::class) ?? false)
+                    )
+                    ->url(fn (PurchaseRequest $record): string =>
+                        PurchaseOrderResource::getUrl('create', [
+                            'purchase_request_id' => $record->getKey(),
+                        ])
+                    ),
 
                 Action::make('submit')
                     ->label('Submit')

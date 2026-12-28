@@ -17,8 +17,6 @@ use Illuminate\Validation\ValidationException;
 
 class FinancePaymentService
 {
-    private const RECEIVABLE_CODE = '1002';
-
     public function createDraft(User $actor, array $data): FinancePayment
     {
         $validated = $this->validateData($data);
@@ -194,18 +192,8 @@ class FinancePaymentService
 
             $this->assertCashAccount($cash, $record->payment_method);
 
-            $receivable = ChartOfAccount::query()
-                ->where('code', self::RECEIVABLE_CODE)
-                ->lockForUpdate()
-                ->firstOrFail();
-
-            if (! $receivable->isPostable()
-                || $receivable->account_type !== ChartOfAccount::TYPE_ASSET) {
-                throw ValidationException::withMessages([
-                    'receivable_account_id' =>
-                        'Accounts Receivable must be active and postable.',
-                ]);
-            }
+            $receivable = app(FinanceReceivableAccountService::class)
+                ->resolve($actor);
 
             $paymentDate = $record->payment_date->toDateString();
             $totalAllocatedCents = 0;

@@ -2,6 +2,7 @@
 
 namespace App\Services;
 
+use App\Models\Asset;
 use App\Models\AuditEvent;
 use App\Models\GoodsReceipt;
 use App\Models\GoodsReceiptItem;
@@ -129,7 +130,7 @@ class GoodsReceiptService
                 ]);
             }
 
-            $this->validateOrderItems($order, $validated['items']);
+            $this->validateOrderItems($order, $validated['items'], (int) $receipt->id);
 
             $receipt->update([
                 'store_id' => $store->id,
@@ -286,9 +287,18 @@ class GoodsReceiptService
                         ]);
                     }
 
-                    if ($inventoryItem->item_type !== 'consumable') {
+                    if (! in_array($inventoryItem->item_type, ['consumable', 'non_consumable'], true)) {
                         throw ValidationException::withMessages([
-                            'items' => "The item {$line->item_name} is not a consumable inventory item. Its fixed-asset accounting treatment must be configured before confirmation.",
+                            'items' => "The item {$line->item_name} has an unsupported inventory item type.",
+                        ]);
+                    }
+
+                    if (
+                        $inventoryItem->item_type === 'non_consumable'
+                        && ($goodQuantity % 1000) !== 0
+                    ) {
+                        throw ValidationException::withMessages([
+                            'items' => "The accepted quantity of fixed asset {$line->item_name} must be a whole number because each unit receives its own asset tag.",
                         ]);
                     }
                 }
@@ -342,17 +352,38 @@ class GoodsReceiptService
                     }
 
                     if ($goodQuantity > 0) {
-                        $this->stockMovementService->handle([
-                            'inventory_item_id' => $inventoryItem->id,
-                            'movement_type' => StockMovementService::RECEIVE,
-                            'quantity' => $this->formatMilliunits($goodQuantity),
-                            'unit_cost' => $line->unit_cost,
-                            'to_store_id' => $store->id,
-                            'occurred_at' => $receipt->receipt_date->toDateString(),
-                            'reference_type' => $receipt->getMorphClass(),
-                            'reference_id' => $receipt->id,
-                            'notes' => "Goods Receipt {$receipt->receipt_number}",
-                        ]);
+                        if ($inventoryItem->item_type === 'consumable') {
+                            $this->stockMovementService->handle([
+                                'inventory_item_id' => $inventoryItem->id,
+                                'movement_type' => StockMovementService::RECEIVE,
+                                'quantity' => $this->formatMilliunits($goodQuantity),
+                                'unit_cost' => $line->unit_cost,
+                                'to_store_id' => $store->id,
+                                'occurred_at' => $receipt->receipt_date->toDateString(),
+                                'reference_type' => $receipt->getMorphClass(),
+                                'reference_id' => $receipt->id,
+                                'notes' => "Goods Receipt {$receipt->receipt_number}",
+                            ]);
+                        } elseif ($inventoryItem->item_type === 'non_consumable') {
+                            $assetQuantity = intdiv($goodQuantity, 1000);
+
+                            for ($unit = 0; $unit < $assetQuantity; $unit++) {
+                                Asset::query()->create([
+                                    'inventory_item_id' => $inventoryItem->id,
+                                    'store_id' => $store->id,
+                                    'purchase_date' => $receipt->receipt_date->toDateString(),
+                                    'purchase_cost' => $line->unit_cost,
+                                    'status' => Asset::STATUS_AVAILABLE,
+                                    'condition' => Asset::CONDITION_NEW,
+                                    'notes' => "Received through Goods Receipt {$receipt->receipt_number}",
+                                    'created_by' => $actor->id,
+                                ]);
+                            }
+                        } else {
+                            throw ValidationException::withMessages([
+                                'items' => "The item {$line->item_name} has an unsupported inventory item type.",
+                            ]);
+                        }
                     }
                 }
 
@@ -573,8 +604,11 @@ class GoodsReceiptService
         }
     }
 
-    private function validateOrderItems(PurchaseOrder $order, array $items): void
-    {
+    private function validateOrderItems(
+        PurchaseOrder $order,
+        array $items,
+        ?int $excludeReceiptId = null,
+    ): void {
         $orderItems = $order->items()
             ->orderBy('id')
             ->lockForUpdate()
@@ -596,6 +630,21 @@ class GoodsReceiptService
             $ordered = $this->toMilliunits($orderItem->quantity);
             $previouslyReceived = $this->toMilliunits($orderItem->quantity_received);
 
+            // Reserve quantities already entered in other draft receipts.
+            $draftReserved = DB::table('goods_receipt_items as gri')
+                ->join('goods_receipts as gr', 'gr.id', '=', 'gri.goods_receipt_id')
+                ->where('gr.purchase_order_id', $order->id)
+                ->where('gr.status', GoodsReceipt::STATUS_DRAFT)
+                ->where('gri.purchase_order_item_id', $orderItem->id)
+                ->when(
+                    $excludeReceiptId !== null,
+                    fn ($query) => $query->where('gr.id', '!=', $excludeReceiptId),
+                )
+                ->sum('gri.received_quantity');
+
+            $reserved = $this->toMilliunits($draftReserved);
+            $remaining = max(0, $ordered - $previouslyReceived - $reserved);
+
             if ($damaged > $received) {
                 throw ValidationException::withMessages([
                     "items.{$index}.damaged_quantity" =>
@@ -603,12 +652,19 @@ class GoodsReceiptService
                 ]);
             }
 
-            if ($received > $ordered - $previouslyReceived) {
+            if ($received > $remaining) {
                 throw ValidationException::withMessages([
                     "items.{$index}.received_quantity" => sprintf(
-                        'Received quantity exceeds the remaining ordered quantity. Remaining: %s.',
-                        $this->formatMilliunits(max(0, $ordered - $previouslyReceived)),
+                        'Received quantity exceeds the available quantity after confirmed and other draft receipts. Remaining: %s.',
+                        $this->formatMilliunits($remaining),
                     ),
+                ]);
+            }
+
+            if ((float) $orderItem->unit_price <= 0) {
+                throw ValidationException::withMessages([
+                    "items.{$index}.purchase_order_item_id" =>
+                        'This Purchase Order item has no valid unit price. Correct the Purchase Order before receiving goods.',
                 ]);
             }
 

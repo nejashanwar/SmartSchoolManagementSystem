@@ -154,8 +154,8 @@ class PurchaseOrdersTable
                     ->action(function (PurchaseOrder $record, array $data): void {
                         try {
                             app(PurchaseOrderService::class)->cancel(
-                                auth()->user(),
                                 $record,
+                                auth()->user(),
                                 $data['cancellation_reason'],
                             );
 

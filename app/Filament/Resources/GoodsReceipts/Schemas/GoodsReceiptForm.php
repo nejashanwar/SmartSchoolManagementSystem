@@ -8,6 +8,7 @@ use App\Models\PurchaseOrder;
 use App\Models\PurchaseOrderItem;
 use App\Models\Store;
 use App\Models\User;
+use Illuminate\Support\Facades\DB;
 use Filament\Forms\Components\DatePicker;
 use Filament\Forms\Components\Repeater;
 use Filament\Forms\Components\Select;
@@ -35,6 +36,13 @@ class GoodsReceiptForm
                                 PurchaseOrder::STATUS_ORDERED,
                                 PurchaseOrder::STATUS_PARTIALLY_RECEIVED,
                             ])
+                            ->whereHas('items', fn ($query) => $query->where('unit_price', '>', 0))
+                            ->whereDoesntHave('items', function ($query) {
+                                $query->where(function ($invalid) {
+                                    $invalid->where('quantity', '<=', 0)
+                                        ->orWhere('unit_price', '<=', 0);
+                                });
+                            })
                             ->orderByDesc('order_date')
                             ->get()
                             ->mapWithKeys(fn (PurchaseOrder $order): array => [
@@ -131,19 +139,44 @@ class GoodsReceiptForm
                                         return [];
                                     }
 
+                                    $currentReceiptId = request()->route('record');
+                                    $currentReceiptId = is_numeric($currentReceiptId)
+                                        ? (int) $currentReceiptId
+                                        : null;
+
                                     return PurchaseOrderItem::query()
                                         ->where('purchase_order_id', $orderId)
+                                        ->where('unit_price', '>', 0)
                                         ->orderBy('id')
                                         ->get()
-                                        ->filter(function (PurchaseOrderItem $item): bool {
-                                            return (float) $item->quantity_received
-                                                < (float) $item->quantity;
-                                        })
-                                        ->mapWithKeys(function (PurchaseOrderItem $item): array {
+                                        ->map(function (PurchaseOrderItem $item) use ($currentReceiptId) {
+                                            $draftReserved = DB::table('goods_receipt_items as gri')
+                                                ->join('goods_receipts as gr', 'gr.id', '=', 'gri.goods_receipt_id')
+                                                ->where('gr.purchase_order_id', $item->purchase_order_id)
+                                                ->where('gr.status', GoodsReceipt::STATUS_DRAFT)
+                                                ->where('gri.purchase_order_item_id', $item->id)
+                                                ->when(
+                                                    $currentReceiptId !== null,
+                                                    fn ($query) => $query->where('gr.id', '!=', $currentReceiptId),
+                                                )
+                                                ->sum('gri.received_quantity');
+
                                             $remaining = max(
                                                 0,
-                                                (float) $item->quantity - (float) $item->quantity_received,
+                                                (float) $item->quantity
+                                                    - (float) $item->quantity_received
+                                                    - (float) $draftReserved,
                                             );
+
+                                            return [
+                                                'item' => $item,
+                                                'remaining' => $remaining,
+                                            ];
+                                        })
+                                        ->filter(fn (array $row): bool => $row['remaining'] > 0)
+                                        ->mapWithKeys(function (array $row): array {
+                                            $item = $row['item'];
+                                            $remaining = $row['remaining'];
 
                                             $inventoryLabel = $item->inventory_item_id
                                                 ? (
@@ -191,9 +224,27 @@ class GoodsReceiptForm
                                         return null;
                                     }
 
+                                    $currentReceiptId = request()->route('record');
+                                    $currentReceiptId = is_numeric($currentReceiptId)
+                                        ? (int) $currentReceiptId
+                                        : null;
+
+                                    $draftReserved = DB::table('goods_receipt_items as gri')
+                                        ->join('goods_receipts as gr', 'gr.id', '=', 'gri.goods_receipt_id')
+                                        ->where('gr.purchase_order_id', $item->purchase_order_id)
+                                        ->where('gr.status', GoodsReceipt::STATUS_DRAFT)
+                                        ->where('gri.purchase_order_item_id', $item->id)
+                                        ->when(
+                                            $currentReceiptId !== null,
+                                            fn ($query) => $query->where('gr.id', '!=', $currentReceiptId),
+                                        )
+                                        ->sum('gri.received_quantity');
+
                                     return max(
                                         0,
-                                        (float) $item->quantity - (float) $item->quantity_received,
+                                        (float) $item->quantity
+                                            - (float) $item->quantity_received
+                                            - (float) $draftReserved,
                                     );
                                 })
                                 ->required(),

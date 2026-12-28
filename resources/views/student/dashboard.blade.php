@@ -547,10 +547,14 @@
 <div class="portal-layout">
     <aside class="sidebar" aria-label="Student navigation">
         <div class="nav-label">Student menu</div>
+           <a class="nav-link" href="#student-overview" data-page-link="student-overview"><span class="nav-icon">⌂</span>Overview</a>
+        <a class="nav-link" href="{{ route('school-profile.show') }}">
+            <span class="nav-icon">🏫</span>School Profile
+        </a>
 <a class="nav-link" href="#student-profile" data-page-link="student-profile">
     <span class="nav-icon">⚙</span>My Profile & Settings
 </a>
-        <a class="nav-link" href="#student-overview" data-page-link="student-overview"><span class="nav-icon">⌂</span>Overview</a>
+     
         <a class="nav-link" href="#student-subjects" data-page-link="student-subjects"><span class="nav-icon">▦</span>My subjects</a>
         <a class="nav-link" href="#student-timetable" data-page-link="student-timetable"><span class="nav-icon">▤</span>My Timetable</a>
         <a class="nav-link" href="#student-attendance" data-page-link="student-attendance"><span class="nav-icon">✓</span>Attendance</a>

@@ -6,82 +6,71 @@ namespace App\Policies;
 
 use App\Models\User;
 use Spatie\Permission\Models\Role;
-use Illuminate\Auth\Access\HandlesAuthorization;
 
 class RolePolicy
 {
-    use HandlesAuthorization;
-    
-    public function viewAny(User $authUser): bool
+    private function isSuperAdmin(User $user): bool
     {
-        return $authUser->can('ViewAny:Role');
+        return $user->hasRole('super_admin');
     }
 
-    public function view(User $authUser, Role $role): bool
+    public function viewAny(User $user): bool
     {
-        if ($role->name === 'super_admin' && ! $authUser->hasRole('super_admin')) {
-            return false;
-        }
-
-        return $authUser->can('View:Role');
+        return $this->isSuperAdmin($user);
     }
 
-    public function create(User $authUser): bool
+    public function view(User $user, Role $role): bool
     {
-        return $authUser->can('Create:Role');
+        return $this->isSuperAdmin($user);
     }
 
-    public function update(User $authUser, Role $role): bool
+    public function create(User $user): bool
     {
-        if ($role->name === 'super_admin' && ! $authUser->hasRole('super_admin')) {
-            return false;
-        }
-
-        return $authUser->can('Update:Role');
+        return $this->isSuperAdmin($user);
     }
 
-    public function delete(User $authUser, Role $role): bool
+    public function update(User $user, Role $role): bool
     {
-        if ($role->name === 'super_admin' && ! $authUser->hasRole('super_admin')) {
-            return false;
-        }
-
-        return $authUser->can('Delete:Role');
+        return $this->isSuperAdmin($user);
     }
 
-    public function deleteAny(User $authUser): bool
+    public function delete(User $user, Role $role): bool
     {
-        return $authUser->hasRole('super_admin') && $authUser->can('DeleteAny:Role');
+        return $this->isSuperAdmin($user);
     }
 
-    public function restore(User $authUser, Role $role): bool
+    public function deleteAny(User $user): bool
     {
-        return $authUser->can('Restore:Role');
+        return $this->isSuperAdmin($user);
     }
 
-    public function forceDelete(User $authUser, Role $role): bool
+    public function restore(User $user, Role $role): bool
     {
-        return $authUser->can('ForceDelete:Role');
+        return $this->isSuperAdmin($user);
     }
 
-    public function forceDeleteAny(User $authUser): bool
+    public function forceDelete(User $user, Role $role): bool
     {
-        return $authUser->can('ForceDeleteAny:Role');
+        return $this->isSuperAdmin($user);
     }
 
-    public function restoreAny(User $authUser): bool
+    public function forceDeleteAny(User $user): bool
     {
-        return $authUser->can('RestoreAny:Role');
+        return $this->isSuperAdmin($user);
     }
 
-    public function replicate(User $authUser, Role $role): bool
+    public function restoreAny(User $user): bool
     {
-        return $authUser->can('Replicate:Role');
+        return $this->isSuperAdmin($user);
     }
 
-    public function reorder(User $authUser): bool
+    public function replicate(User $user, Role $role): bool
     {
-        return $authUser->can('Reorder:Role');
+        return $this->isSuperAdmin($user);
     }
 
+    public function reorder(User $user): bool
+    {
+        return $this->isSuperAdmin($user);
+    }
 }

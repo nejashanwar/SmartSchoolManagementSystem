@@ -103,6 +103,13 @@ class AccessControlSeeder extends Seeder
             'ViewAny:SupplierPayment', 'View:SupplierPayment',
             'Create:SupplierPayment', 'Confirm:SupplierPayment',
 
+            // Store Distribution Management permissions
+            'ViewAny:StoreDistribution',
+            'Create:StoreDistribution',
+            'Issue:StoreDistribution',
+            'Return:StoreDistribution',
+            'Transfer:StoreDistribution',
+
             // School Assets Management permissions
             'ViewAny:Asset', 'View:Asset',
             'Create:Asset', 'Update:Asset',
@@ -124,6 +131,11 @@ class AccessControlSeeder extends Seeder
             Role::findOrCreate($name, 'web');
         }
 
+        // Allow all school users to view the public School Profile page.
+        foreach (['TEACHER', 'STUDENT', 'PARENT'] as $name) {
+            Role::findByName($name, 'web')->givePermissionTo('View:SchoolProfile');
+        }
+
         Role::findByName('CASHIER', 'web')->syncPermissions([
             'ViewAny:StudentFeeInvoice',
             'View:StudentFeeInvoice',
@@ -135,6 +147,7 @@ class AccessControlSeeder extends Seeder
             'View:FeeRefundRequest',
             'Create:FeeRefundRequest',
             'View:FeeOverview',
+            'View:SchoolProfile',
         ]);
 
         app(PermissionRegistrar::class)->forgetCachedPermissions();

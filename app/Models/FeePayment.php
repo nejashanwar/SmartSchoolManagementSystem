@@ -44,6 +44,8 @@ class FeePayment extends Model
 
     public function generatedCredit(): \Illuminate\Database\Eloquent\Relations\HasOne
     {
+
         return $this->hasOne(StudentFeeCredit::class, 'source_payment_id');
+        
     }
 }

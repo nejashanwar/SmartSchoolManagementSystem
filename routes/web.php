@@ -3,6 +3,7 @@
 use App\Http\Controllers\AdmissionApplicationController;
 use App\Http\Controllers\AdmissionApplicationReportController;
 use App\Http\Controllers\AttendanceReportController;
+use App\Http\Controllers\SchoolProfilePortalController;
 use App\Http\Controllers\FeePaymentReceiptController;
 use App\Http\Controllers\FinanceReceiptPrintController;
 use App\Http\Controllers\PurchaseOrderPrintController;
@@ -43,6 +44,11 @@ Route::post('/admissions/apply', [AdmissionApplicationController::class, 'store'
     ->name('admissions.store');
 Route::get('/admissions/submitted/{reference}', [AdmissionApplicationController::class, 'submitted'])
     ->name('admissions.submitted');
+
+Route::middleware('auth:web')->get(
+    '/school-profile',
+    [SchoolProfilePortalController::class, 'show']
+)->name('school-profile.show');
 
 Route::get('/student/login', [StudentPortalController::class, 'login'])->name('student.login');
 Route::redirect('/login', '/student/login')->name('login');

@@ -179,20 +179,37 @@ class TimetableManagement extends Page
 
                 Repeater::make('periods')
                     ->label('Weekly Timetable')
+                    ->helperText('Each row represents one lesson period. Set its start and end time, then choose the subject and teacher for each day. Use the reorder buttons to arrange periods in the correct time order.')
                     ->schema([
                         TimePicker::make('starts_at')
                             ->label('Start Time')
                             ->format('H:i')
                             ->displayFormat('H:i')
                             ->seconds(false)
-                            ->required(),
+                            ->required()
+                            ->live(onBlur: true),
 
                         TimePicker::make('ends_at')
                             ->label('End Time')
                             ->format('H:i')
                             ->displayFormat('H:i')
                             ->seconds(false)
-                            ->required(),
+                            ->required()
+                            ->live(onBlur: true)
+                            ->rules(fn (Get $get): array => [
+                                function (string $attribute, mixed $value, \Closure $fail) use ($get): void {
+                                    $start = substr((string) $get('starts_at'), 0, 5);
+                                    $end = substr((string) $value, 0, 5);
+
+                                    if (
+                                        preg_match('/^(?:[01]\d|2[0-3]):[0-5]\d$/', $start)
+                                        && preg_match('/^(?:[01]\d|2[0-3]):[0-5]\d$/', $end)
+                                        && $end <= $start
+                                    ) {
+                                        $fail('End Time must be later than Start Time. Please correct this time.');
+                                    }
+                                },
+                            ]),
 
                         $this->assignmentSelect('monday_assignment_id', 'Monday'),
                         $this->assignmentSelect('tuesday_assignment_id', 'Tuesday'),
@@ -203,30 +220,30 @@ class TimetableManagement extends Page
                     ])
                     ->table([
                         TableColumn::make('Start Time')
-                            ->width('8rem')
+                            ->width('9rem')
                             ->markAsRequired(),
 
                         TableColumn::make('End Time')
-                            ->width('8rem')
+                            ->width('9rem')
                             ->markAsRequired(),
 
                         TableColumn::make('Monday')
-                            ->width('14rem'),
+                            ->width('18rem'),
 
                         TableColumn::make('Tuesday')
-                            ->width('14rem'),
+                            ->width('18rem'),
 
                         TableColumn::make('Wednesday')
-                            ->width('14rem'),
+                            ->width('18rem'),
 
                         TableColumn::make('Thursday')
-                            ->width('14rem'),
+                            ->width('18rem'),
 
                         TableColumn::make('Friday')
-                            ->width('14rem'),
+                            ->width('18rem'),
 
                         TableColumn::make('Saturday')
-                            ->width('14rem'),
+                            ->width('18rem'),
                     ])
                     ->addActionLabel('Add another time period')
                     ->reorderableWithButtons()

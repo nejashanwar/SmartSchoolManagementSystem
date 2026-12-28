@@ -796,7 +796,11 @@
 <div class="portal-layout">
     <aside class="sidebar" aria-label="Teacher navigation">
         <div class="sidebar-label">Main menu</div>
-        <a class="nav-link is-active" href="#" data-page-link="dashboard">Dashboard</a>
+                <a class="nav-link is-active" href="#" data-page-link="dashboard">Dashboard</a>
+        <a class="nav-link" href="{{ route('school-profile.show') }}">
+            School Profile
+        </a>
+
         <a class="nav-link" href="#" data-page-link="my-profile">My Profile & Settings</a>
         <a class="nav-link" href="#" data-page-link="published-timetable">My Timetable</a>
         <a class="nav-link" href="#" data-page-link="attendance-register">Attendance register</a>

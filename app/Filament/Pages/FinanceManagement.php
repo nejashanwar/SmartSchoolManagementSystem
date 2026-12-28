@@ -328,11 +328,27 @@ class FinanceManagement extends Page
 
         $integrationOptions = [
             'asset' => [
+                'accounts_receivable' => 'Accounts Receivable (Control Account)',
                 'inventory_asset' => 'Inventory Asset',
             ],
             'liability' => [
+                'student_fee_credit' => 'Student Fee Credit',
+                'deferred_grant' => 'Deferred Grant Liability',
+                'loan_payable' => 'Loan Payable',
                 'goods_received_not_invoiced' => 'Goods Received Not Invoiced (GRNI)',
                 'accounts_payable' => 'Accounts Payable (Supplier Liability)',
+            ],
+            'revenue' => [
+                'tuition_fee_revenue' => 'Tuition Fee Revenue',
+                'registration_fee_revenue' => 'Registration Fee Revenue',
+                'rental_income' => 'Rental Income',
+                'learning_materials_revenue' => 'Learning Materials Revenue',
+                'transport_revenue' => 'Transport Revenue',
+                'other_student_fees_revenue' => 'Other Student Fees Revenue',
+                'grant_income' => 'Grant Income',
+            ],
+            'expense' => [
+                'interest_expense' => 'Interest Expense',
             ],
         ];
 

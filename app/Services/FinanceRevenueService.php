@@ -34,6 +34,7 @@ class FinanceRevenueService
             $revenueAccount = $this->revenueAccount(
                 $validated['category'],
                 $validated['revenue_account_id'] ?? null,
+                $actor,
             );
 
             $costCenter = null;
@@ -342,19 +343,61 @@ class FinanceRevenueService
     private function revenueAccount(
         string $category,
         ?int $requestedAccountId,
+        User $actor,
     ): ChartOfAccount {
-        $requiredCode = match ($category) {
-            'learning_materials' => '6000',
-            'transport' => '7000',
-            'rental' => '4001',
-            'other_student_fees' => '4003',
+        $definition = match ($category) {
+            'rental' => [
+                'subtype' => 'rental_income',
+                'name' => 'Rental Income',
+            ],
+            'learning_materials' => [
+                'subtype' => 'learning_materials_revenue',
+                'name' => 'Learning Materials Revenue',
+            ],
+            'transport' => [
+                'subtype' => 'transport_revenue',
+                'name' => 'Transport Revenue',
+            ],
+            'other_student_fees' => [
+                'subtype' => 'other_student_fees_revenue',
+                'name' => 'Other Student Fees Revenue',
+            ],
+            default => throw ValidationException::withMessages([
+                'category' => 'Unsupported revenue category.',
+            ]),
         };
 
-        $account = ChartOfAccount::query()
-            ->where('code', $requiredCode)
-            ->firstOrFail();
+        $accounts = ChartOfAccount::query()
+            ->where('account_type', ChartOfAccount::TYPE_REVENUE)
+            ->where('account_subtype', $definition['subtype'])
+            ->where('is_active', true)
+            ->where('is_group', false)
+            ->lockForUpdate()
+            ->get();
 
-        if ($requestedAccountId !== null && $requestedAccountId !== (int) $account->id) {
+        if ($accounts->count() > 1) {
+            throw ValidationException::withMessages([
+                'revenue_account_id' => 'More than one active revenue account uses this category subtype. Please review Chart of Accounts.',
+            ]);
+        }
+
+        $account = $accounts->first();
+
+        if (! $account) {
+            $account = app(ChartOfAccountService::class)->create($actor, [
+                'name' => $definition['name'],
+                'account_type' => ChartOfAccount::TYPE_REVENUE,
+                'account_subtype' => $definition['subtype'],
+                'parent_id' => null,
+                'is_group' => false,
+                'is_active' => true,
+            ]);
+        }
+
+        if (
+            $requestedAccountId !== null
+            && $requestedAccountId !== (int) $account->id
+        ) {
             throw ValidationException::withMessages([
                 'revenue_account_id' => 'The revenue category must use its designated chart of account.',
             ]);
@@ -369,16 +412,19 @@ class FinanceRevenueService
         ChartOfAccount $account,
         string $category,
     ): void {
-        $expectedCode = match ($category) {
-            'learning_materials' => '6000',
-            'transport' => '7000',
-            'rental' => '4001',
-            'other_student_fees' => '4003',
+        $expectedSubtype = match ($category) {
+            'rental' => 'rental_income',
+            'learning_materials' => 'learning_materials_revenue',
+            'transport' => 'transport_revenue',
+            'other_student_fees' => 'other_student_fees_revenue',
+            default => null,
         };
 
-        if (! $account->isPostable()
+        if (
+            ! $account->isPostable()
             || $account->account_type !== ChartOfAccount::TYPE_REVENUE
-            || $account->code !== $expectedCode) {
+            || $account->account_subtype !== $expectedSubtype
+        ) {
             throw ValidationException::withMessages([
                 'revenue_account_id' => 'The selected account does not match the revenue category.',
             ]);

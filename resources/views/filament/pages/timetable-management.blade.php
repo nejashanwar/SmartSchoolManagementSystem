@@ -43,41 +43,41 @@
             </div>
 
             <div class="overflow-x-auto rounded-xl border border-gray-200 bg-white dark:border-gray-700 dark:bg-gray-900">
-                <table class="w-full text-sm">
+                <table class="w-full min-w-[1150px] text-sm">
                     <thead class="bg-gray-50 text-left dark:bg-gray-800">
                         <tr>
-                            <th class="p-3">Academic year</th>
-                            <th class="p-3">Semester</th>
-                            <th class="p-3">Grade / Section</th>
-                            <th class="p-3">Lessons</th>
-                            <th class="p-3">Status</th>
-                            <th class="p-3">Published at</th>
-                            <th class="p-3">Actions</th>
+                            <th class="whitespace-nowrap px-4 py-3">Academic year</th>
+                            <th class="whitespace-nowrap px-4 py-3">Semester</th>
+                            <th class="whitespace-nowrap px-4 py-3">Grade / Section</th>
+                            <th class="whitespace-nowrap px-4 py-3">Lessons</th>
+                            <th class="whitespace-nowrap px-4 py-3">Status</th>
+                            <th class="whitespace-nowrap px-4 py-3">Published at</th>
+                            <th class="whitespace-nowrap px-4 py-3">Actions</th>
                         </tr>
                     </thead>
 
                     <tbody class="divide-y divide-gray-100 dark:divide-gray-800">
                         @forelse ($this->getTimetables() as $timetable)
                             <tr wire:key="timetable-{{ $timetable->id }}">
-                                <td class="p-3">
+                                <td class="whitespace-nowrap px-4 py-3">
                                     {{ $timetable->academicYear?->name }}
                                 </td>
 
-                                <td class="p-3">
+                                <td class="whitespace-nowrap px-4 py-3">
                                     {{ $timetable->term?->name }}
                                 </td>
 
-                                <td class="p-3">
+                                <td class="whitespace-nowrap px-4 py-3">
                                     {{ $timetable->section?->grade?->name }}
                                     -
                                     {{ $timetable->section?->name }}
                                 </td>
 
-                                <td class="p-3">
+                                <td class="whitespace-nowrap px-4 py-3">
                                     {{ $timetable->entries_count }}
                                 </td>
 
-                                <td class="p-3">
+                                <td class="whitespace-nowrap px-4 py-3">
                                     @if ($timetable->isPublished())
                                         <x-filament::badge color="success">
                                             Published
@@ -89,11 +89,11 @@
                                     @endif
                                 </td>
 
-                                <td class="p-3">
+                                <td class="whitespace-nowrap px-4 py-3">
                                     {{ $timetable->published_at?->format('M d, Y H:i') ?? '—' }}
                                 </td>
 
-                                <td class="p-3">
+                                <td class="whitespace-nowrap px-4 py-3">
                                     <div class="flex flex-wrap gap-2">
                                         @if ($timetable->isPublished())
                                             @can('Publish:Timetable')

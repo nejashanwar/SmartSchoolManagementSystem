@@ -38,6 +38,50 @@ class PurchaseOrderForm
         return round(max(0, (float) $item->quantity - $alreadyOrdered), 3);
     }
 
+    private static function requestItemsForForm(?int $requestId): array
+    {
+        if (! $requestId) {
+            return [[
+                'purchase_request_item_id' => null,
+                'quantity' => null,
+                'unit_price' => null,
+                'tax_rate' => 0,
+                'notes' => null,
+            ]];
+        }
+
+        $request = PurchaseRequest::query()
+            ->whereKey($requestId)
+            ->where('status', PurchaseRequest::STATUS_APPROVED)
+            ->first();
+
+        if (! $request) {
+            return [];
+        }
+
+        return $request->items()
+            ->orderBy('id')
+            ->get()
+            ->map(function (PurchaseRequestItem $item): ?array {
+                $remaining = self::remainingQuantity($item);
+
+                if ($remaining <= 0) {
+                    return null;
+                }
+
+                return [
+                    'purchase_request_item_id' => $item->id,
+                    'quantity' => $remaining,
+                    'unit_price' => null,
+                    'tax_rate' => 0,
+                    'notes' => null,
+                ];
+            })
+            ->filter()
+            ->values()
+            ->all();
+    }
+
     public static function configure(Schema $schema): Schema
     {
         return $schema->components([
@@ -57,8 +101,15 @@ class PurchaseOrderForm
                             ->all())
                         ->searchable()
                         ->preload()
+                        ->default(fn (): ?int => request()->filled('purchase_request_id')
+                            ? request()->integer('purchase_request_id')
+                            : null)
                         ->live()
-                        ->afterStateUpdated(fn (Set $set) => $set('items', []))
+                        ->afterStateUpdated(fn (Set $set, $state) =>
+                            $set('items', self::requestItemsForForm(
+                                filled($state) ? (int) $state : null
+                            ))
+                        )
                         ->disabled(fn (?PurchaseOrder $record): bool => $record !== null)
                         ->required()
                         ->native(false),
@@ -206,11 +257,12 @@ class PurchaseOrderForm
                             TextInput::make('unit_price')
                                 ->label('Unit Price (ETB)')
                                 ->numeric()
-                                ->minValue(0)
+                                ->minValue(0.01)
                                 ->maxValue(999999999999.99)
                                 ->step(0.01)
-                                ->default(0)
-                                ->required(),
+                                ->placeholder('Enter actual supplier price per unit')
+                                ->required()
+                                ->helperText('Unit price must be greater than zero.'),
 
                             TextInput::make('tax_rate')
                                 ->label('Tax Rate (%)')
@@ -228,7 +280,11 @@ class PurchaseOrderForm
                                 ->columnSpanFull(),
                         ])
                         ->columns(2)
-                        ->defaultItems(1)
+                        ->default(fn (): array => self::requestItemsForForm(
+                            request()->filled('purchase_request_id')
+                                ? request()->integer('purchase_request_id')
+                                : null
+                        ))
                         ->minItems(1)
                         ->maxItems(200)
                         ->addActionLabel('Add Another Item')

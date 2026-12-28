@@ -84,9 +84,13 @@
 <div class="portal-layout">
     <aside class="sidebar" aria-label="Parent navigation">
         <div class="sidebar-label">Parent menu</div>
-        <a class="nav-link is-active" href="#overview" data-page-link="overview">
+         <a class="nav-link is-active" href="#overview" data-page-link="overview">
             <span class="nav-icon">⌂</span>Dashboard
         </a>
+        <a class="nav-link" href="{{ route('school-profile.show') }}">
+            <span class="nav-icon">🏫</span>School Profile
+        </a>
+       
         <a class="nav-link" href="#children" data-page-link="children">
             <span class="nav-icon">♧</span>My Children
         </a>

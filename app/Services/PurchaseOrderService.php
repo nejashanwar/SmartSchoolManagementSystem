@@ -203,9 +203,96 @@ class PurchaseOrderService
                 ]);
             }
 
-            if (! $order->items()->exists()) {
+            $supplier = Supplier::query()
+                ->whereKey($order->supplier_id)
+                ->where('status', 'active')
+                ->exists();
+
+            if (! $supplier) {
+                throw ValidationException::withMessages([
+                    'supplier_id' => 'The Purchase Order must have a valid active supplier before it can be ordered.',
+                ]);
+            }
+
+            $items = $order->items()
+                ->lockForUpdate()
+                ->orderBy('id')
+                ->get();
+
+            if ($items->isEmpty()) {
                 throw ValidationException::withMessages([
                     'items' => 'A purchase order must contain at least one item.',
+                ]);
+            }
+
+            $expectedSubtotal = 0;
+            $expectedTax = 0;
+
+            foreach ($items as $index => $item) {
+                $quantity = (float) $item->quantity;
+                $unitPrice = (float) $item->unit_price;
+                $taxRate = (float) $item->tax_rate;
+
+                if ($quantity <= 0) {
+                    throw ValidationException::withMessages([
+                        "items.{$index}.quantity" => 'Item quantity must be greater than zero.',
+                    ]);
+                }
+
+                if ($unitPrice <= 0) {
+                    throw ValidationException::withMessages([
+                        "items.{$index}.unit_price" => 'Unit price must be greater than zero.',
+                    ]);
+                }
+
+                if ($taxRate < 0 || $taxRate > 100) {
+                    throw ValidationException::withMessages([
+                        "items.{$index}.tax_rate" => 'Tax rate must be between 0 and 100.',
+                    ]);
+                }
+
+                $lineSubtotal = round($quantity * $unitPrice, 2);
+                $lineTax = round($lineSubtotal * $taxRate / 100, 2);
+                $lineTotal = round($lineSubtotal + $lineTax, 2);
+
+                if (
+                    round((float) $item->line_subtotal, 2) !== $lineSubtotal
+                    || round((float) $item->line_tax, 2) !== $lineTax
+                    || round((float) $item->line_total, 2) !== $lineTotal
+                ) {
+                    throw ValidationException::withMessages([
+                        "items.{$index}.unit_price" =>
+                            'This item has inconsistent line totals. Edit and save the Purchase Order before ordering it.',
+                    ]);
+                }
+
+                $expectedSubtotal += $lineSubtotal;
+                $expectedTax += $lineTax;
+            }
+
+            $expectedSubtotal = round($expectedSubtotal, 2);
+            $expectedTax = round($expectedTax, 2);
+            $discount = round((float) $order->discount_amount, 2);
+
+            if ($discount < 0 || $discount > $expectedSubtotal) {
+                throw ValidationException::withMessages([
+                    'discount_amount' => 'Discount must be zero or greater and cannot exceed the subtotal.',
+                ]);
+            }
+
+            $expectedGrandTotal = round(
+                $expectedSubtotal - $discount + $expectedTax,
+                2,
+            );
+
+            if (
+                round((float) $order->subtotal, 2) !== $expectedSubtotal
+                || round((float) $order->tax_amount, 2) !== $expectedTax
+                || round((float) $order->grand_total, 2) !== $expectedGrandTotal
+            ) {
+                throw ValidationException::withMessages([
+                    'grand_total' =>
+                        'Purchase Order totals are inconsistent with its items. Edit and save the Purchase Order before ordering it.',
                 ]);
             }
 
@@ -332,7 +419,7 @@ class PurchaseOrderService
             'items.*.unit_price' => [
                 'required',
                 'numeric',
-                'gte:0',
+                'gt:0',
                 'decimal:0,2',
                 'max:999999999999.99',
             ],

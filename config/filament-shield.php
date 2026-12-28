@@ -27,7 +27,7 @@ return [
             'pages' => true,
             'widgets' => true,
             'resources' => true,
-            'custom_permissions' => false,
+            'custom_permissions' => true,
         ],
     ],
 
@@ -252,7 +252,31 @@ return [
     |
     */
 
-    'custom_permissions' => [],
+    'custom_permissions' => [
+        'Publish:Timetable' => 'Publish timetable',
+        'Review:AdmissionApplication' => 'Review admission application',
+        'Publish:Result' => 'Publish results',
+        'Generate:Result' => 'Generate results',
+        'Process:AcademicYearResults' => 'Process academic year results',
+        'Approve:FeeRefundRequest' => 'Approve fee refund',
+        'Reject:FeeRefundRequest' => 'Reject fee refund',
+        'Close:FiscalYear' => 'Close fiscal year',
+        'Submit:JournalEntry' => 'Submit journal entry',
+        'Approve:JournalEntry' => 'Approve journal entry',
+        'Post:JournalEntry' => 'Post journal entry',
+        'Reverse:JournalEntry' => 'Reverse journal entry',
+        'Submit:PurchaseRequest' => 'Submit purchase request',
+        'Approve:PurchaseRequest' => 'Approve purchase request',
+        'Reject:PurchaseRequest' => 'Reject purchase request',
+        'Cancel:PurchaseRequest' => 'Cancel purchase request',
+        'Order:PurchaseOrder' => 'Order purchase order',
+        'Cancel:PurchaseOrder' => 'Cancel purchase order',
+        'Confirm:GoodsReceipt' => 'Confirm goods receipt',
+        'Confirm:SupplierInvoice' => 'Confirm supplier invoice',
+        'Confirm:SupplierPayment' => 'Confirm supplier payment',
+        'Assign:Asset' => 'Assign asset',
+        'Transfer:Asset' => 'Transfer asset',
+    ],
 
     /*
     |--------------------------------------------------------------------------

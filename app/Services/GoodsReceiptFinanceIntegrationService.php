@@ -60,9 +60,22 @@ class GoodsReceiptFinanceIntegrationService
 
                 $item = $line->inventoryItem;
 
-                if (! $item || ! $item->is_active || $item->item_type !== 'consumable') {
+                if (
+                    ! $item
+                    || ! $item->is_active
+                    || ! in_array($item->item_type, ['consumable', 'non_consumable'], true)
+                ) {
                     throw ValidationException::withMessages([
-                        'items' => "The accepted quantity of {$line->item_name} is not an active consumable inventory item. Configure its accounting treatment before confirming this receipt.",
+                        'items' => "The accepted quantity of {$line->item_name} is not mapped to an active supported inventory item.",
+                    ]);
+                }
+
+                if (
+                    $item->item_type === 'non_consumable'
+                    && ($goodMilli % 1000) !== 0
+                ) {
+                    throw ValidationException::withMessages([
+                        'items' => "The accepted quantity of fixed asset {$line->item_name} must be a whole number.",
                     ]);
                 }
 
