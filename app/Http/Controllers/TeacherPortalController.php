@@ -111,6 +111,18 @@ class TeacherPortalController extends Controller
         ));
     }
 
+    public function editPassword(): View|RedirectResponse
+    {
+        $user = Auth::user();
+        abort_unless($user instanceof User && $user->hasRole('TEACHER'), 403);
+
+        if (! $user->must_change_password) {
+            return redirect()->route('teacher.dashboard');
+        }
+
+        return view('teacher.change-password');
+    }
+
     public function storeAttendance(Request $request): RedirectResponse
     {
         $user = $request->user();
@@ -420,7 +432,7 @@ class TeacherPortalController extends Controller
 
         $data = $request->validate([
             'current_password' => ['required', 'string'],
-            'password' => ['required', 'string', 'min:8', 'confirmed', 'different:current_password'],
+            'password' => ['required', 'string', 'min:'.($user->must_change_password ? 12 : 8), 'confirmed', 'different:current_password'],
         ]);
 
         if (! Hash::check($data['current_password'], $user->password)) {
@@ -431,7 +443,9 @@ class TeacherPortalController extends Controller
 
         $user->password = $data['password'];
 
-        if ($user->must_change_password) {
+        $wasRequired = $user->must_change_password;
+
+        if ($wasRequired) {
             $user->must_change_password = false;
         }
 
@@ -441,6 +455,10 @@ class TeacherPortalController extends Controller
         AuditEvent::record('teacher.password_updated', $user, [
             'user_id' => $user->id,
         ]);
+
+        if ($wasRequired) {
+            return redirect()->route('teacher.dashboard')->with('status', 'Your password has been changed successfully.');
+        }
 
         return back()->with('status', 'Your password has been changed successfully.');
     }

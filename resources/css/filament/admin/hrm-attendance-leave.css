@@ -1,0 +1,1571 @@
+/* =========================================================
+   HRM Attendance & Leave — Unified Filter Workspace
+   ========================================================= */
+
+[x-cloak] { display: none !important; }
+
+.hrm-al-filter-panel,
+.hrm-attendance-leave .hrm-attendance-filter-panel {
+    --hrm-filter-primary: #172b4d;
+    --hrm-filter-border: #d8e1ed;
+    position: relative;
+    min-width: 0;
+    padding: 1.1rem 1.2rem;
+    border: 1px solid var(--hrm-filter-border);
+    border-radius: 1rem;
+    background: linear-gradient(135deg, #fff 0%, #f7f9fc 100%);
+    box-shadow: 0 5px 18px rgb(15 23 42 / 6%);
+    transition: border-color .2s ease, box-shadow .2s ease;
+}
+
+.hrm-al-filter-panel:hover,
+.hrm-attendance-leave .hrm-attendance-filter-panel:hover {
+    border-color: #b8c9df;
+    box-shadow: 0 8px 24px rgb(23 43 77 / 9%);
+}
+
+/* One horizontal row: fields left, actions right */
+.hrm-al-filter-row,
+.hrm-attendance-leave .hrm-attendance-filter-content {
+    display: flex;
+    width: 100%;
+    min-width: 0;
+    align-items: flex-end;
+    gap: .85rem;
+}
+
+.hrm-al-filter-fields {
+    display: grid;
+    flex: 1 1 auto;
+    min-width: 0;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 11rem), 1fr));
+    align-items: end;
+    gap: .8rem;
+    margin: 0;
+    padding: 0;
+    border: 0;
+}
+
+.hrm-al-filter-fields > label,
+.hrm-attendance-leave .hrm-attendance-filter-field {
+    display: grid;
+    min-width: 0;
+    width: 100%;
+    gap: .4rem;
+    color: #334155;
+    font-size: .78rem;
+    font-weight: 700;
+}
+
+.hrm-al-filter-fields input:not([type="checkbox"]):not([type="radio"]),
+.hrm-al-filter-fields select,
+.hrm-attendance-leave .hrm-attendance-filter-field input {
+    width: 100%;
+    min-width: 0;
+    min-height: 2.7rem;
+    padding: .6rem .75rem;
+    border: 1px solid #cbd5e1;
+    border-radius: .65rem;
+    background: #fff;
+    color: #172b4d;
+    font-size: .86rem;
+    outline: none;
+    transition: border-color .18s ease, box-shadow .18s ease, background .18s ease;
+}
+
+.hrm-al-filter-fields input:hover,
+.hrm-al-filter-fields select:hover,
+.hrm-attendance-leave .hrm-attendance-filter-field input:hover {
+    border-color: #8da7c7;
+    background: #fbfdff;
+}
+
+.hrm-al-filter-fields input:focus,
+.hrm-al-filter-fields select:focus,
+.hrm-attendance-leave .hrm-attendance-filter-field input:focus {
+    border-color: #315b91;
+    box-shadow: 0 0 0 3px rgb(49 91 145 / 14%);
+}
+
+.hrm-al-filter-actions,
+.hrm-attendance-leave .hrm-attendance-filter-actions {
+    display: flex;
+    flex: 0 0 auto;
+    align-items: flex-end;
+    justify-content: flex-end;
+    gap: .55rem;
+    margin-left: auto;
+}
+
+.hrm-al-clear-button,
+.hrm-al-toggle-button,
+.hrm-attendance-leave .hrm-attendance-filter-action button {
+    display: inline-flex;
+    min-height: 2.7rem;
+    flex: 0 0 auto;
+    align-items: center;
+    justify-content: center;
+    gap: .45rem;
+    padding: .6rem .9rem;
+    border: 1px solid #cbd7e6;
+    border-radius: .68rem;
+    background: #fff;
+    color: #172b4d;
+    font-size: .79rem;
+    font-weight: 750;
+    white-space: nowrap;
+    cursor: pointer;
+    box-shadow: 0 2px 5px rgb(15 23 42 / 5%);
+    transition: transform .18s ease, border-color .18s ease,
+                background .18s ease, color .18s ease, box-shadow .18s ease;
+}
+
+.hrm-al-clear-button:hover,
+.hrm-al-toggle-button:hover {
+    transform: translateY(-2px);
+    border-color: #8da7c7;
+    background: #edf4fc;
+    color: #173e70;
+    box-shadow: 0 5px 12px rgb(23 43 77 / 12%);
+}
+
+.hrm-al-clear-button {
+    border-color: #f0c7c7;
+    color: #a52b35;
+}
+
+.hrm-al-clear-button:hover {
+    border-color: #dc8d94;
+    background: #fff1f2;
+    color: #8f1d27;
+}
+
+.hrm-al-toggle-button {
+    border-color: #172b4d;
+    background: #172b4d;
+    color: #fff;
+}
+
+.hrm-al-toggle-button:hover {
+    border-color: #294b79;
+    background: #294b79;
+    color: #fff;
+}
+
+.hrm-al-toggle-button:focus-visible,
+.hrm-al-clear-button:focus-visible {
+    outline: 3px solid rgb(49 91 145 / 25%);
+    outline-offset: 2px;
+}
+
+.hrm-al-filter-chevron {
+    display: inline-block;
+    font-size: 1.1rem;
+    line-height: 1;
+    transition: transform .22s ease;
+}
+
+.hrm-al-filter-chevron.is-open { transform: rotate(180deg); }
+
+/* Staff attendance heading */
+.hrm-attendance-leave .hrm-attendance-filter-heading {
+    display: flex;
+    align-items: flex-start;
+    gap: .9rem;
+    margin-bottom: 1rem;
+}
+
+.hrm-attendance-leave .hrm-attendance-filter-icon {
+    display: flex;
+    width: 2.8rem;
+    height: 2.8rem;
+    flex: 0 0 2.8rem;
+    align-items: center;
+    justify-content: center;
+    border: 1px solid #dbeafe;
+    border-radius: .85rem;
+    background: #eff6ff;
+    color: #172b4d;
+}
+
+.hrm-attendance-leave .hrm-attendance-filter-heading h3 {
+    margin: 0;
+    color: #172b4d;
+    font-size: 1.05rem;
+    font-weight: 750;
+}
+
+.hrm-attendance-leave .hrm-attendance-filter-heading p {
+    margin: .3rem 0 0;
+    color: #64748b;
+    font-size: .84rem;
+    line-height: 1.5;
+}
+
+.hrm-attendance-leave .hrm-attendance-filter-field span {
+    color: #64748b;
+    font-size: .72rem;
+}
+
+.hrm-attendance-leave .hrm-attendance-filter-action button {
+    border-color: #cbd7e6;
+    background: #fff;
+    color: #172b4d;
+}
+
+.hrm-attendance-leave .hrm-attendance-filter-action button:hover {
+    transform: translateY(-2px);
+    background: #edf4fc;
+}
+
+.hrm-attendance-leave .hrm-attendance-filter-action button.hrm-al-create-button {
+    border-color: #172b4d;
+    background: #172b4d;
+    color: #fff;
+}
+
+.hrm-attendance-leave .hrm-attendance-filter-action button.hrm-al-create-button:hover {
+    background: #294b79;
+}
+
+/* Dark mode */
+.dark .hrm-al-filter-panel,
+.dark .hrm-attendance-leave .hrm-attendance-filter-panel {
+    --hrm-filter-border: #334155;
+    background: linear-gradient(135deg, #172033, #111827);
+}
+
+.dark .hrm-al-filter-fields > label,
+.dark .hrm-attendance-leave .hrm-attendance-filter-field label,
+.dark .hrm-attendance-leave .hrm-attendance-filter-heading h3 {
+    color: #e2e8f0;
+}
+
+.dark .hrm-al-filter-fields input:not([type="checkbox"]):not([type="radio"]),
+.dark .hrm-al-filter-fields select,
+.dark .hrm-attendance-leave .hrm-attendance-filter-field input {
+    border-color: #475569;
+    background: #0f172a;
+    color: #e2e8f0;
+}
+
+.dark .hrm-al-filter-fields input:hover,
+.dark .hrm-al-filter-fields select:hover {
+    border-color: #64748b;
+    background: #172033;
+}
+
+.dark .hrm-al-clear-button,
+.dark .hrm-al-toggle-button:not(:hover) {
+    border-color: #475569;
+    background: #1e293b;
+    color: #e2e8f0;
+}
+
+.dark .hrm-al-clear-button:hover {
+    border-color: #be7279;
+    background: #3b2028;
+    color: #fecdd3;
+}
+
+.dark .hrm-attendance-leave .hrm-attendance-filter-heading p,
+.dark .hrm-attendance-leave .hrm-attendance-filter-field span {
+    color: #94a3b8;
+}
+
+/* Responsive layout */
+@media (max-width: 900px) {
+    .hrm-al-filter-row,
+    .hrm-attendance-leave .hrm-attendance-filter-content {
+        flex-wrap: wrap;
+    }
+
+    .hrm-al-filter-fields {
+        flex-basis: 100%;
+    }
+
+    .hrm-al-filter-actions,
+    .hrm-attendance-leave .hrm-attendance-filter-actions {
+        width: 100%;
+        justify-content: flex-end;
+    }
+}
+
+@media (max-width: 600px) {
+    .hrm-al-filter-panel,
+    .hrm-attendance-leave .hrm-attendance-filter-panel {
+        padding: .85rem;
+        border-radius: .8rem;
+    }
+
+    .hrm-al-filter-row,
+    .hrm-attendance-leave .hrm-attendance-filter-content {
+        flex-direction: column;
+        align-items: stretch;
+    }
+
+    .hrm-al-filter-fields {
+        width: 100%;
+        grid-template-columns: minmax(0, 1fr);
+        gap: .75rem;
+    }
+
+    .hrm-al-filter-actions,
+    .hrm-attendance-leave .hrm-attendance-filter-actions {
+        width: 100%;
+        margin-left: 0;
+        justify-content: stretch;
+    }
+
+    .hrm-al-filter-actions > button,
+    .hrm-attendance-leave .hrm-attendance-filter-actions > div,
+    .hrm-attendance-leave .hrm-attendance-filter-actions button {
+        flex: 1 1 0;
+        width: 100%;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .hrm-al-filter-panel,
+    .hrm-al-filter-fields *,
+    .hrm-al-clear-button,
+    .hrm-al-toggle-button,
+    .hrm-al-filter-chevron {
+        transition: none !important;
+    }
+}
+
+/* =========================================================
+   HRM Attendance & Leave — Professional Form Styling
+   ========================================================= */
+
+.hrm-al-form-workspace .hrm-al-form,
+.hrm-attendance-leave .hrm-al-form {
+    position: relative;
+    gap: 1.15rem;
+    padding: 1.5rem;
+    border: 1px solid #d7e1ee;
+    border-radius: 1rem;
+    background: linear-gradient(145deg, #ffffff, #f8fafd);
+    box-shadow: 0 8px 24px rgb(23 43 77 / 7%);
+}
+
+.hrm-al-form-workspace .hrm-al-form > label,
+.hrm-attendance-leave .hrm-al-form > label {
+    display: flex;
+    min-width: 0;
+    flex-direction: column;
+    gap: .5rem;
+    color: #334155;
+    font-size: .82rem;
+    font-weight: 700;
+    line-height: 1.45;
+}
+
+.hrm-al-form-workspace .hrm-al-form input:not([type="checkbox"]):not([type="radio"]),
+.hrm-al-form-workspace .hrm-al-form select,
+.hrm-al-form-workspace .hrm-al-form textarea,
+.hrm-attendance-leave .hrm-al-form input:not([type="checkbox"]):not([type="radio"]),
+.hrm-attendance-leave .hrm-al-form select,
+.hrm-attendance-leave .hrm-al-form textarea {
+    width: 100%;
+    min-width: 0;
+    min-height: 2.8rem;
+    padding: .7rem .85rem;
+    border: 1px solid #cbd5e1;
+    border-radius: .7rem;
+    background-color: #fff;
+    color: #172b4d;
+    font-size: .88rem;
+    font-weight: 400;
+    outline: none;
+    box-shadow: 0 1px 2px rgb(15 23 42 / 4%);
+    transition: border-color .18s ease, box-shadow .18s ease,
+                background-color .18s ease;
+}
+
+.hrm-al-form-workspace .hrm-al-form textarea,
+.hrm-attendance-leave .hrm-al-form textarea {
+    min-height: 5.5rem;
+    resize: vertical;
+}
+
+.hrm-al-form-workspace .hrm-al-form input:focus,
+.hrm-al-form-workspace .hrm-al-form select:focus,
+.hrm-al-form-workspace .hrm-al-form textarea:focus,
+.hrm-attendance-leave .hrm-al-form input:focus,
+.hrm-attendance-leave .hrm-al-form select:focus,
+.hrm-attendance-leave .hrm-al-form textarea:focus {
+    border-color: #315b91;
+    background-color: #fff;
+    box-shadow: 0 0 0 3px rgb(49 91 145 / 13%);
+}
+
+.hrm-al-form-workspace .hrm-al-form input[type="file"],
+.hrm-attendance-leave .hrm-al-form input[type="file"] {
+    min-height: auto;
+    padding: .65rem;
+    border-style: dashed;
+    background: #f8fafc;
+}
+
+.hrm-al-form-workspace .hrm-al-form input[type="checkbox"],
+.hrm-attendance-leave .hrm-al-form input[type="checkbox"] {
+    width: 1rem;
+    height: 1rem;
+    flex: 0 0 1rem;
+    accent-color: #172b4d;
+}
+
+.hrm-al-form-workspace .hrm-al-form > div:has(> label input[type="checkbox"]),
+.hrm-al-form-workspace .hrm-al-form > div.grid:has(input[type="checkbox"]) {
+    padding: 1rem;
+    border: 1px solid #e2e8f0;
+    border-radius: .8rem;
+    background: #f8fafc;
+}
+
+.hrm-al-form-workspace .hrm-al-form > div:has(> label input[type="checkbox"]) label,
+.hrm-al-form-workspace .hrm-al-form > div.grid:has(input[type="checkbox"]) label {
+    color: #475569;
+    font-size: .82rem;
+    font-weight: 600;
+}
+
+.hrm-al-form-workspace .hrm-al-form h4,
+.hrm-attendance-leave .hrm-al-form h4 {
+    padding-bottom: .8rem;
+    border-bottom: 1px solid #e2e8f0;
+    color: #172b4d;
+    font-size: 1rem;
+    font-weight: 800;
+}
+
+.hrm-al-form-workspace .hrm-al-form > div.flex,
+.hrm-attendance-leave .hrm-al-form > div.flex {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: .7rem;
+    padding-top: .85rem;
+    border-top: 1px solid #e2e8f0;
+}
+
+.hrm-al-form-workspace .hrm-al-form > div.flex button,
+.hrm-attendance-leave .hrm-al-form > div.flex button {
+    min-height: 2.65rem;
+    padding: .65rem 1.15rem;
+    border: 1px solid #cbd5e1;
+    border-radius: .7rem;
+    font-size: .82rem;
+    font-weight: 750;
+    transition: transform .18s ease, box-shadow .18s ease,
+                background-color .18s ease;
+}
+
+.hrm-al-form-workspace .hrm-al-form > div.flex button:first-child,
+.hrm-attendance-leave .hrm-al-form > div.flex button:first-child {
+    border-color: #172b4d;
+    background: #172b4d;
+    color: #fff;
+    box-shadow: 0 3px 8px rgb(23 43 77 / 16%);
+}
+
+.hrm-al-form-workspace .hrm-al-form > div.flex button:first-child:hover,
+.hrm-attendance-leave .hrm-al-form > div.flex button:first-child:hover {
+    transform: translateY(-1px);
+    background: #294b79;
+    box-shadow: 0 5px 12px rgb(23 43 77 / 18%);
+}
+
+.hrm-al-form-workspace .hrm-al-form > div.flex button:last-child,
+.hrm-attendance-leave .hrm-al-form > div.flex button:last-child {
+    background: #fff;
+    color: #475569;
+}
+
+.hrm-al-form-workspace .hrm-al-form > div.flex button:last-child:hover,
+.hrm-attendance-leave .hrm-al-form > div.flex button:last-child:hover {
+    background: #f1f5f9;
+}
+
+.hrm-al-form-workspace .hrm-al-form .text-danger-600,
+.hrm-attendance-leave .hrm-al-form .text-danger-600 {
+    font-size: .75rem;
+    font-weight: 600;
+}
+
+/* Monthly accrual form */
+.hrm-al-form-workspace .hrm-al-accrual-form {
+    padding: 1rem 1.2rem;
+    border-color: #d8e1ed;
+    border-radius: .9rem;
+    box-shadow: 0 3px 12px rgb(15 23 42 / 4%);
+}
+
+.hrm-al-form-workspace .hrm-al-accrual-form label {
+    display: grid;
+    gap: .4rem;
+    color: #475569;
+    font-weight: 700;
+}
+
+/* Dark mode */
+.dark .hrm-al-form-workspace .hrm-al-form,
+.dark .hrm-attendance-leave .hrm-al-form {
+    border-color: #334155;
+    background: linear-gradient(145deg, #172033, #111827);
+    box-shadow: 0 8px 24px rgb(0 0 0 / 15%);
+}
+
+.dark .hrm-al-form-workspace .hrm-al-form > label,
+.dark .hrm-attendance-leave .hrm-al-form > label,
+.dark .hrm-al-form-workspace .hrm-al-form h4,
+.dark .hrm-attendance-leave .hrm-al-form h4 {
+    color: #e2e8f0;
+}
+
+.dark .hrm-al-form-workspace .hrm-al-form input:not([type="checkbox"]):not([type="radio"]),
+.dark .hrm-al-form-workspace .hrm-al-form select,
+.dark .hrm-al-form-workspace .hrm-al-form textarea,
+.dark .hrm-attendance-leave .hrm-al-form input:not([type="checkbox"]):not([type="radio"]),
+.dark .hrm-attendance-leave .hrm-al-form select,
+.dark .hrm-attendance-leave .hrm-al-form textarea {
+    border-color: #475569;
+    background-color: #0f172a;
+    color: #e2e8f0;
+}
+
+.dark .hrm-al-form-workspace .hrm-al-form > div.grid:has(input[type="checkbox"]) {
+    border-color: #334155;
+    background: #111827;
+}
+
+.dark .hrm-al-form-workspace .hrm-al-form > div.grid:has(input[type="checkbox"]) label {
+    color: #cbd5e1;
+}
+
+.dark .hrm-al-form-workspace .hrm-al-form > div.flex,
+.dark .hrm-attendance-leave .hrm-al-form > div.flex {
+    border-color: #334155;
+}
+
+.dark .hrm-al-form-workspace .hrm-al-form > div.flex button:last-child,
+.dark .hrm-attendance-leave .hrm-al-form > div.flex button:last-child {
+    border-color: #475569;
+    background: #1e293b;
+    color: #e2e8f0;
+}
+
+.dark .hrm-al-form-workspace .hrm-al-accrual-form {
+    border-color: #334155;
+    background: #172033;
+}
+
+.dark .hrm-al-form-workspace .hrm-al-accrual-form label {
+    color: #cbd5e1;
+}
+
+/* Mobile form layout */
+@media (max-width: 640px) {
+    .hrm-al-form-workspace .hrm-al-form,
+    .hrm-attendance-leave .hrm-al-form {
+        gap: .9rem;
+        padding: 1rem;
+        border-radius: .85rem;
+    }
+
+    .hrm-al-form-workspace .hrm-al-form > div.flex button,
+    .hrm-attendance-leave .hrm-al-form > div.flex button {
+        flex: 1 1 auto;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .hrm-al-form-workspace .hrm-al-form *,
+    .hrm-attendance-leave .hrm-al-form * {
+        transition: none !important;
+    }
+}
+
+
+/* HRM ATTENDANCE & LEAVE PROFESSIONAL FORMS */
+
+.hrm-al-form {
+    display: grid !important;
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+    align-items: start;
+    gap: 1.15rem 1.25rem !important;
+    width: 100%;
+    padding: 1.4rem !important;
+    border: 1px solid #dbe4f0 !important;
+    border-radius: 1rem !important;
+    background: linear-gradient(145deg, #ffffff 0%, #f8faff 100%) !important;
+    box-shadow: 0 5px 18px rgba(23, 43, 77, 0.055);
+    transition: border-color .25s ease, box-shadow .25s ease,
+                transform .25s ease, background .25s ease;
+    animation: hrm-al-form-enter .4s ease both;
+}
+
+.hrm-al-form:hover {
+    border-color: #9aafd0 !important;
+    box-shadow: 0 10px 26px rgba(23, 43, 77, 0.10);
+}
+
+.hrm-al-form > label,
+.hrm-al-form label {
+    display: grid;
+    align-content: start;
+    gap: .45rem;
+    min-width: 0;
+    color: #263b5b;
+    font-size: .84rem;
+    font-weight: 650;
+    line-height: 1.5;
+}
+
+.hrm-al-form input:not([type="checkbox"]):not([type="radio"]):not([type="file"]),
+.hrm-al-form select,
+.hrm-al-form textarea {
+    width: 100%;
+    min-width: 0;
+    min-height: 2.75rem;
+    padding: .65rem .85rem;
+    border: 1px solid #cbd6e5 !important;
+    border-radius: .7rem !important;
+    background: #fff !important;
+    color: #172b4d !important;
+    font-size: .875rem;
+    outline: none;
+    box-shadow: 0 1px 2px rgba(15, 23, 42, .035);
+    transition: border-color .2s ease, box-shadow .2s ease,
+                background .2s ease, transform .2s ease;
+}
+
+.hrm-al-form textarea {
+    min-height: 6rem;
+    resize: vertical;
+}
+
+.hrm-al-form input::placeholder,
+.hrm-al-form textarea::placeholder {
+    color: #94a3b8;
+}
+
+.hrm-al-form input:not([type="checkbox"]):not([type="radio"]):focus,
+.hrm-al-form select:focus,
+.hrm-al-form textarea:focus {
+    border-color: #315b91 !important;
+    background: #fff !important;
+    box-shadow: 0 0 0 3px rgba(49, 91, 145, .14) !important;
+}
+
+.hrm-al-form input[type="checkbox"],
+.hrm-al-form input[type="radio"] {
+    accent-color: #244875;
+}
+
+.hrm-al-form input[type="file"] {
+    width: 100%;
+    padding: .55rem;
+    border: 1px dashed #aebed2;
+    border-radius: .7rem;
+    background: #f8faff;
+    color: #334155;
+}
+
+.hrm-al-form button {
+    min-height: 2.65rem;
+    padding: .65rem 1.1rem;
+    border-radius: .7rem;
+    font-size: .85rem;
+    font-weight: 650;
+    transition: transform .2s ease, box-shadow .2s ease,
+                background .2s ease, border-color .2s ease;
+}
+
+.hrm-al-form button[type="submit"],
+.hrm-al-form button:not([type]) {
+    border: 1px solid #172b4d;
+    background: linear-gradient(135deg, #243f68, #172b4d);
+    color: #fff;
+    box-shadow: 0 3px 8px rgba(23, 43, 77, .16);
+}
+
+.hrm-al-form button[type="submit"]:hover,
+.hrm-al-form button:not([type]):hover {
+    transform: translateY(-2px);
+    background: linear-gradient(135deg, #315987, #203b63);
+    box-shadow: 0 6px 14px rgba(23, 43, 77, .22);
+}
+
+.hrm-al-form button[type="button"] {
+    border: 1px solid #cbd5e1;
+    background: #fff;
+    color: #475569;
+}
+
+.hrm-al-form button[type="button"]:hover {
+    transform: translateY(-1px);
+    border-color: #94a3b8;
+    background: #f1f5f9;
+}
+
+.hrm-al-form button:active {
+    transform: scale(.97);
+}
+
+.hrm-al-form button:focus-visible {
+    outline: 3px solid rgba(49, 91, 145, .25);
+    outline-offset: 2px;
+}
+
+/* Leave request and attendance form field spacing */
+.hrm-al-form > div {
+    min-width: 0;
+}
+
+@keyframes hrm-al-form-enter {
+    from {
+        opacity: 0;
+        transform: translateY(8px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+/* Dark mode */
+.dark .hrm-al-form {
+    border-color: #33445e !important;
+    background: linear-gradient(145deg, #172337 0%, #111c2d 100%) !important;
+    box-shadow: 0 6px 20px rgba(0, 0, 0, .18);
+}
+
+.dark .hrm-al-form:hover {
+    border-color: #526b8e !important;
+    box-shadow: 0 10px 26px rgba(0, 0, 0, .25);
+}
+
+.dark .hrm-al-form label,
+.dark .hrm-al-form > label {
+    color: #dbe7f7;
+}
+
+.dark .hrm-al-form input:not([type="checkbox"]):not([type="radio"]):not([type="file"]),
+.dark .hrm-al-form select,
+.dark .hrm-al-form textarea {
+    border-color: #465873 !important;
+    background: #101c2d !important;
+    color: #e2eaf5 !important;
+}
+
+.dark .hrm-al-form input::placeholder,
+.dark .hrm-al-form textarea::placeholder {
+    color: #8495ad;
+}
+
+.dark .hrm-al-form input[type="file"] {
+    border-color: #526782;
+    background: #101c2d;
+    color: #dbe7f7;
+}
+
+.dark .hrm-al-form button[type="button"] {
+    border-color: #526078;
+    background: #26364d;
+    color: #e2e8f0;
+}
+
+.dark .hrm-al-form button[type="button"]:hover {
+    background: #344761;
+}
+
+/* Responsive: two columns on desktop, one on small screens */
+@media (max-width: 767px) {
+    .hrm-al-form {
+        grid-template-columns: minmax(0, 1fr) !important;
+        gap: .9rem !important;
+        padding: 1rem !important;
+        border-radius: .85rem !important;
+    }
+
+    .hrm-al-form button {
+        width: 100%;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .hrm-al-form,
+    .hrm-al-form *,
+    .hrm-al-form button {
+        animation: none !important;
+        transition: none !important;
+    }
+}
+
+/* =========================================================
+   HRM ATTENDANCE & LEAVE — PROFESSIONAL TABLE DESIGN
+   ========================================================= */
+
+.hrm-al-table {
+    width: 100%;
+    border-collapse: separate;
+    border-spacing: 0;
+    color: #334155;
+    font-size: .875rem;
+    line-height: 1.55;
+}
+
+.hrm-al-table thead {
+    background: #edf2f8;
+}
+
+.hrm-al-table thead th {
+    padding: .95rem 1rem;
+    color: #334e70;
+    font-size: .72rem;
+    font-weight: 750;
+    letter-spacing: .055em;
+    text-transform: uppercase;
+    white-space: nowrap;
+    border-bottom: 1px solid #d8e1ed;
+}
+
+.hrm-al-table tbody tr {
+    background: #fff;
+    transition: background-color .18s ease;
+}
+
+.hrm-al-table tbody tr:nth-child(even) {
+    background: #f8fafc;
+}
+
+.hrm-al-table tbody tr:hover {
+    background: #edf4fc;
+}
+
+.hrm-al-table tbody td {
+    padding: .9rem 1rem;
+    vertical-align: middle;
+    border-bottom: 1px solid #e7edf4;
+}
+
+.hrm-al-table tbody tr:last-child td {
+    border-bottom: 0;
+}
+
+.hrm-al-table tbody td:first-child {
+    color: #172b4d;
+    font-weight: 600;
+}
+
+.hrm-al-table tbody td .text-xs {
+    display: block;
+    margin-top: .2rem;
+    color: #64748b;
+    font-size: .75rem;
+    font-weight: 400;
+}
+
+.hrm-al-table button,
+.hrm-al-table a {
+    font-weight: 650;
+    text-decoration: none;
+    transition: color .18s ease, opacity .18s ease;
+}
+
+.hrm-al-table button:hover,
+.hrm-al-table a:hover {
+    opacity: .75;
+    text-decoration: underline;
+}
+
+/* Table containers */
+.hrm-attendance-leave .overflow-x-auto:has(.hrm-al-table),
+.hrm-al-form-workspace .overflow-x-auto:has(.hrm-al-table) {
+    border: 1px solid #dce4ee;
+    border-radius: .9rem;
+    background: #fff;
+    box-shadow: 0 4px 14px rgba(23, 43, 77, .045);
+}
+
+/* Dark mode */
+.dark .hrm-al-table {
+    color: #cbd5e1;
+}
+
+.dark .hrm-al-table thead {
+    background: #1e293b;
+}
+
+.dark .hrm-al-table thead th {
+    color: #cbd5e1;
+    border-bottom-color: #334155;
+}
+
+.dark .hrm-al-table tbody tr {
+    background: #111827;
+}
+
+.dark .hrm-al-table tbody tr:nth-child(even) {
+    background: #172033;
+}
+
+.dark .hrm-al-table tbody tr:hover {
+    background: #26364d;
+}
+
+.dark .hrm-al-table tbody td {
+    border-bottom-color: #293548;
+}
+
+.dark .hrm-al-table tbody td:first-child {
+    color: #f1f5f9;
+}
+
+.dark .hrm-al-table tbody td .text-xs {
+    color: #94a3b8;
+}
+
+.dark .hrm-attendance-leave .overflow-x-auto:has(.hrm-al-table),
+.dark .hrm-al-form-workspace .overflow-x-auto:has(.hrm-al-table) {
+    border-color: #334155;
+    background: #111827;
+}
+
+/* Mobile table scrolling */
+@media (max-width: 767px) {
+    .hrm-al-table {
+        font-size: .8rem;
+    }
+
+    .hrm-al-table thead th,
+    .hrm-al-table tbody td {
+        padding: .75rem .8rem;
+    }
+}
+
+
+/* =========================================================
+   HRM TABLE PREMIUM BLUE THEME
+   ========================================================= */
+
+.hrm-al-table {
+    border-collapse: separate !important;
+    border-spacing: 0 !important;
+    color: #263b53;
+    font-size: .875rem;
+}
+
+/* Premium blue header */
+.hrm-al-table thead {
+    background: linear-gradient(110deg, #123b70 0%, #1765a8 55%, #2789c7 100%) !important;
+}
+
+.hrm-al-table thead th {
+    padding: 1rem 1.05rem !important;
+    color: #ffffff !important;
+    font-size: .72rem !important;
+    font-weight: 750 !important;
+    letter-spacing: .065em;
+    text-transform: uppercase;
+    border: 0 !important;
+    border-bottom: 2px solid #75b9e8 !important;
+    text-shadow: 0 1px 2px rgba(0, 0, 0, .18);
+}
+
+/* Table rows */
+.hrm-al-table tbody tr {
+    background: #ffffff;
+    transition:
+        background-color .25s ease,
+        box-shadow .25s ease,
+        transform .25s ease;
+}
+
+.hrm-al-table tbody tr:nth-child(even) {
+    background: #f2f7fc;
+}
+
+.hrm-al-table tbody tr:hover {
+    background: #e3f1ff !important;
+    box-shadow: inset 4px 0 0 #1683cf;
+}
+
+.hrm-al-table tbody td {
+    padding: .95rem 1.05rem !important;
+    border-bottom: 1px solid #e0eaf4 !important;
+    vertical-align: middle;
+    transition: color .2s ease;
+}
+
+.hrm-al-table tbody tr:last-child td {
+    border-bottom: 0 !important;
+}
+
+.hrm-al-table tbody td:first-child {
+    color: #173d68;
+    font-weight: 650;
+}
+
+.hrm-al-table tbody td .text-xs {
+    margin-top: .25rem;
+    color: #71849a;
+    font-size: .75rem;
+}
+
+/* Table action buttons and links */
+.hrm-al-table tbody button,
+.hrm-al-table tbody a {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: .35rem;
+    min-height: 30px;
+    margin: 2px;
+    padding: .38rem .72rem;
+    border: 1px solid transparent;
+    border-radius: .55rem;
+    font-size: .75rem;
+    font-weight: 700;
+    line-height: 1.2;
+    text-decoration: none !important;
+    cursor: pointer;
+    transition:
+        transform .2s ease,
+        box-shadow .2s ease,
+        background-color .2s ease,
+        color .2s ease,
+        border-color .2s ease;
+}
+
+/* Edit — Indigo */
+.hrm-al-table tbody button[wire\:click^="edit"],
+.hrm-al-table tbody button[wire\:click^="beginRecord"] {
+    color: #4338ca;
+    background: #eef2ff;
+    border-color: #c7d2fe;
+}
+
+.hrm-al-table tbody button[wire\:click^="edit"]:hover,
+.hrm-al-table tbody button[wire\:click^="beginRecord"]:hover {
+    color: #ffffff;
+    background: #4338ca;
+}
+
+/* Submit / Review — Blue */
+.hrm-al-table tbody button[wire\:click^="submit"],
+.hrm-al-table tbody button[wire\:click^="review"] {
+    color: #075985;
+    background: #e0f2fe;
+    border-color: #bae6fd;
+}
+
+.hrm-al-table tbody button[wire\:click^="submit"]:hover,
+.hrm-al-table tbody button[wire\:click^="review"]:hover {
+    color: #ffffff;
+    background: #0284c7;
+}
+
+/* Approve — Green */
+.hrm-al-table tbody button[wire\:click^="approve"],
+.hrm-al-table tbody button[wire\:click^="decideCorrection"] {
+    color: #166534;
+    background: #dcfce7;
+    border-color: #bbf7d0;
+}
+
+.hrm-al-table tbody button[wire\:click^="approve"]:hover,
+.hrm-al-table tbody button[wire\:click^="decideCorrection"]:hover {
+    color: #ffffff;
+    background: #16a34a;
+}
+
+/* Reject — Red */
+.hrm-al-table tbody button[wire\:click^="decide"] {
+    color: #b91c1c;
+    background: #fee2e2;
+    border-color: #fecaca;
+}
+
+.hrm-al-table tbody button[wire\:click^="decide"]:hover {
+    color: #ffffff;
+    background: #dc2626;
+}
+
+/* Document download — Teal */
+.hrm-al-table tbody a[href*="download"] {
+    color: #0f766e;
+    background: #ccfbf1;
+    border-color: #99f6e4;
+}
+
+.hrm-al-table tbody a[href*="download"]:hover {
+    color: #ffffff;
+    background: #0f766e;
+}
+
+/* General action hover animation */
+.hrm-al-table tbody button:hover,
+.hrm-al-table tbody a:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 5px 12px rgba(30, 64, 110, .17);
+}
+
+.hrm-al-table tbody button:active,
+.hrm-al-table tbody a:active {
+    transform: translateY(0) scale(.97);
+}
+
+/* Empty state */
+.hrm-al-table tbody td[colspan] {
+    padding: 2rem 1rem !important;
+    color: #71849a;
+    text-align: center;
+    font-weight: 500;
+}
+
+/* Dark mode */
+.dark .hrm-al-table {
+    color: #dbeafe;
+}
+
+.dark .hrm-al-table thead {
+    background: linear-gradient(110deg, #102b50 0%, #164e83 55%, #176b9f 100%) !important;
+}
+
+.dark .hrm-al-table tbody tr,
+.dark .hrm-al-table tbody tr:nth-child(even) {
+    background: #111c2e;
+}
+
+.dark .hrm-al-table tbody tr:hover {
+    background: #1d3552 !important;
+}
+
+.dark .hrm-al-table tbody td {
+    color: #dbeafe;
+    border-bottom-color: #2b405a !important;
+}
+
+.dark .hrm-al-table tbody td:first-child {
+    color: #f1f7ff;
+}
+
+.dark .hrm-al-table tbody td .text-xs {
+    color: #9fb4ca;
+}
+
+/* Respect reduced-motion accessibility */
+@media (prefers-reduced-motion: reduce) {
+    .hrm-al-table *,
+    .hrm-al-table *::before,
+    .hrm-al-table *::after {
+        transition: none !important;
+        animation: none !important;
+    }
+}
+
+/* Mobile spacing */
+@media (max-width: 767px) {
+    .hrm-al-table thead th {
+        padding: .8rem !important;
+        font-size: .66rem !important;
+    }
+
+    .hrm-al-table tbody td {
+        padding: .75rem !important;
+    }
+}
+
+
+/* =========================================================
+   HRM ATTENDANCE & LEAVE — ACTION COLOR CORRECTIONS
+   ========================================================= */
+
+/* Leave type Activate / Deactivate */
+.hrm-al-table tbody button[wire\:click^="toggleTypeStatus"] {
+    color: #92400e;
+    background: #fef3c7;
+    border-color: #fcd34d;
+}
+
+.hrm-al-table tbody button[wire\:click^="toggleTypeStatus"]:hover {
+    color: #fff;
+    background: #d97706;
+}
+
+/* Holiday Delete */
+.hrm-al-table tbody button[wire\:click^="deleteHoliday"] {
+    color: #b91c1c;
+    background: #fee2e2;
+    border-color: #fecaca;
+}
+
+.hrm-al-table tbody button[wire\:click^="deleteHoliday"]:hover {
+    color: #fff;
+    background: #dc2626;
+}
+
+/* Leave balance ledger */
+.hrm-al-table tbody button[wire\:click^="viewTransactions"] {
+    color: #075985;
+    background: #e0f2fe;
+    border-color: #bae6fd;
+}
+
+.hrm-al-table tbody button[wire\:click^="viewTransactions"]:hover {
+    color: #fff;
+    background: #0284c7;
+}
+
+/* Correct decision colors: Approve = green, Reject = red */
+button[wire\:click^="decide("][wire\:click*=", true"],
+button[wire\:click^="decideCorrection("][wire\:click*=", true"] {
+    color: #166534;
+    background: #dcfce7;
+    border: 1px solid #bbf7d0;
+}
+
+button[wire\:click^="decide("][wire\:click*=", true"]:hover,
+button[wire\:click^="decideCorrection("][wire\:click*=", true"]:hover {
+    color: #fff;
+    background: #16a34a;
+}
+
+button[wire\:click^="decide("][wire\:click*=", false"],
+button[wire\:click^="decideCorrection("][wire\:click*=", false"] {
+    color: #b91c1c;
+    background: #fee2e2;
+    border: 1px solid #fecaca;
+}
+
+button[wire\:click^="decide("][wire\:click*=", false"]:hover,
+button[wire\:click^="decideCorrection("][wire\:click*=", false"]:hover {
+    color: #fff;
+    background: #dc2626;
+}
+
+/* Attendance session actions */
+button[wire\:click^="createSession"],
+button[wire\:click^="beginRecord"],
+button[wire\:click^="submitSession"],
+button[wire\:click^="approveSession"] {
+    border-radius: .6rem;
+    font-weight: 700;
+    transition: transform .2s ease, box-shadow .2s ease,
+        background-color .2s ease, color .2s ease;
+}
+
+button[wire\:click^="createSession"],
+button[wire\:click^="beginRecord"] {
+    color: #4338ca;
+    background: #eef2ff;
+    border: 1px solid #c7d2fe;
+}
+
+button[wire\:click^="submitSession"] {
+    color: #075985;
+    background: #e0f2fe;
+    border: 1px solid #bae6fd;
+}
+
+button[wire\:click^="approveSession"] {
+    color: #fff;
+    background: #16a34a;
+    border: 1px solid #15803d;
+}
+
+/* Attendance session header */
+.hrm-attendance-leave article > header {
+    background: linear-gradient(110deg, #eaf2fc 0%, #dcecff 100%);
+    border-bottom: 1px solid #c5d9ef;
+}
+
+.hrm-attendance-leave article > header .font-semibold {
+    color: #173d68;
+}
+
+/* Smooth hover for standalone workflow actions */
+button[wire\:click^="createSession"]:hover,
+button[wire\:click^="beginRecord"]:hover,
+button[wire\:click^="submitSession"]:hover,
+button[wire\:click^="approveSession"]:hover,
+button[wire\:click^="decide("]:hover,
+button[wire\:click^="decideCorrection("]:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 5px 12px rgba(30, 64, 110, .17);
+}
+
+/* Dark mode session header */
+.dark .hrm-attendance-leave article > header {
+    background: linear-gradient(110deg, #172b45 0%, #1e3a5f 100%);
+    border-bottom-color: #334e70;
+}
+
+.dark .hrm-attendance-leave article > header .font-semibold {
+    color: #eaf3ff;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    button[wire\:click^="createSession"],
+    button[wire\:click^="beginRecord"],
+    button[wire\:click^="submitSession"],
+    button[wire\:click^="approveSession"],
+    button[wire\:click^="decide("],
+    button[wire\:click^="decideCorrection("] {
+        transition: none !important;
+        animation: none !important;
+    }
+}
+
+
+
+/* =========================================================
+   HRM — Attendance Report Professional Workspace
+   ========================================================= */
+
+.hrm-attendance-report {
+    --hrm-report-primary: #172b4d;
+    --hrm-report-border: #dbe3ed;
+    --hrm-report-muted: #64748b;
+    min-width: 0;
+}
+
+/* Report heading */
+.hrm-attendance-report > div:first-child h3 {
+    color: var(--hrm-report-primary);
+    font-size: 1.12rem;
+    font-weight: 800;
+    letter-spacing: -.02em;
+}
+
+.hrm-attendance-report > div:first-child p {
+    margin-top: .3rem;
+    color: var(--hrm-report-muted);
+    line-height: 1.6;
+}
+
+/* Summary cards */
+.hrm-attendance-report > .grid {
+    gap: .85rem;
+}
+
+.hrm-attendance-report > .grid > div {
+    position: relative;
+    overflow: hidden;
+    min-width: 0;
+    padding: 1.15rem 1.2rem;
+    border: 1px solid var(--hrm-report-border);
+    border-radius: .95rem;
+    background: linear-gradient(145deg, #fff, #f7f9fc);
+    box-shadow: 0 3px 12px rgb(15 23 42 / 5%);
+    transition: transform .2s ease, box-shadow .2s ease,
+                border-color .2s ease;
+}
+
+.hrm-attendance-report > .grid > div::before {
+    position: absolute;
+    inset: 0 auto 0 0;
+    width: 3px;
+    background: #315b91;
+    content: "";
+}
+
+.hrm-attendance-report > .grid > div:hover {
+    transform: translateY(-3px);
+    border-color: #b8c9df;
+    box-shadow: 0 9px 22px rgb(23 43 77 / 10%);
+}
+
+.hrm-attendance-report > .grid > div > div:first-child {
+    color: #64748b;
+    font-size: .75rem;
+    font-weight: 750;
+    letter-spacing: .035em;
+    text-transform: uppercase;
+}
+
+.hrm-attendance-report > .grid > div > div:last-child {
+    margin-top: .45rem;
+    color: #172b4d;
+    font-size: 1.8rem;
+    font-weight: 800;
+    line-height: 1.2;
+}
+
+/* Report sections */
+.hrm-attendance-report > section {
+    min-width: 0;
+    padding: 1.1rem;
+    border: 1px solid var(--hrm-report-border);
+    border-radius: 1rem;
+    background: #fff;
+    box-shadow: 0 4px 16px rgb(15 23 42 / 4%);
+}
+
+.hrm-attendance-report > section > h4 {
+    display: flex;
+    align-items: center;
+    gap: .55rem;
+    color: #172b4d;
+    font-size: .9rem;
+    font-weight: 800;
+}
+
+.hrm-attendance-report > section > h4::before {
+    width: 4px;
+    height: 1.15rem;
+    border-radius: 5px;
+    background: #315b91;
+    content: "";
+}
+
+/* Tables */
+.hrm-attendance-report section > div.overflow-x-auto {
+    overflow-x: auto;
+    border: 1px solid #e2e8f0;
+    border-radius: .8rem;
+    background: #fff;
+}
+
+.hrm-attendance-report table {
+    width: 100%;
+    border-collapse: separate;
+    border-spacing: 0;
+    color: #334155;
+    font-size: .83rem;
+}
+
+.hrm-attendance-report table thead {
+    background: #edf2f8;
+}
+
+.hrm-attendance-report table thead th {
+    padding: .9rem 1rem;
+    color: #334155;
+    font-size: .69rem;
+    font-weight: 800;
+    letter-spacing: .055em;
+    white-space: nowrap;
+}
+
+.hrm-attendance-report table tbody tr {
+    transition: background .16s ease;
+}
+
+.hrm-attendance-report table tbody tr:hover {
+    background: #f5f8fc;
+}
+
+.hrm-attendance-report table tbody td {
+    padding: .85rem 1rem;
+    border-top: 1px solid #edf1f6;
+    vertical-align: middle;
+    line-height: 1.5;
+}
+
+.hrm-attendance-report table tbody td .text-xs {
+    margin-top: .2rem;
+    color: #8290a3;
+    font-size: .72rem;
+}
+
+.hrm-attendance-report table tbody tr td[colspan] {
+    padding: 2rem 1rem;
+    color: #8491a3;
+    text-align: center;
+}
+
+/* Pagination spacing */
+.hrm-attendance-report nav[aria-label],
+.hrm-attendance-report .pagination {
+    margin-top: 1rem;
+}
+
+/* Dark mode */
+.dark .hrm-attendance-report > div:first-child h3,
+.dark .hrm-attendance-report > section > h4 {
+    color: #e2e8f0;
+}
+
+.dark .hrm-attendance-report > div:first-child p {
+    color: #94a3b8;
+}
+
+.dark .hrm-attendance-report > .grid > div {
+    border-color: #334155;
+    background: linear-gradient(145deg, #1e293b, #172033);
+}
+
+.dark .hrm-attendance-report > .grid > div > div:first-child {
+    color: #a8b6c9;
+}
+
+.dark .hrm-attendance-report > .grid > div > div:last-child {
+    color: #f1f5f9;
+}
+
+.dark .hrm-attendance-report > section {
+    border-color: #334155;
+    background: #172033;
+}
+
+.dark .hrm-attendance-report section > div.overflow-x-auto {
+    border-color: #334155;
+    background: #172033;
+}
+
+.dark .hrm-attendance-report table {
+    color: #dbe4ef;
+}
+
+.dark .hrm-attendance-report table thead {
+    background: #263449;
+}
+
+.dark .hrm-attendance-report table thead th {
+    color: #e2e8f0;
+}
+
+.dark .hrm-attendance-report table tbody td {
+    border-color: #334155;
+}
+
+.dark .hrm-attendance-report table tbody tr:hover {
+    background: #263449;
+}
+
+.dark .hrm-attendance-report table tbody td .text-xs {
+    color: #94a3b8;
+}
+
+/* Mobile */
+@media (max-width: 640px) {
+    .hrm-attendance-report > section {
+        padding: .8rem;
+        border-radius: .8rem;
+    }
+
+    .hrm-attendance-report > .grid > div {
+        padding: .9rem;
+    }
+
+    .hrm-attendance-report > .grid > div > div:last-child {
+        font-size: 1.5rem;
+    }
+
+    .hrm-attendance-report table thead th,
+    .hrm-attendance-report table tbody td {
+        padding: .7rem .8rem;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .hrm-attendance-report *,
+    .hrm-attendance-report *::before {
+        transition: none !important;
+    }
+}

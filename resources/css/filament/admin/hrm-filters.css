@@ -1,0 +1,314 @@
+/* =========================================================
+   MADRASA IFAA ISLAAMAA
+   HRM — Recruitment & Contracts Filter Panels
+   CSS ONLY — no Livewire or workflow changes
+   ========================================================= */
+
+:where(
+    section:has(#hrm-vacancy-filters),
+    section:has(#hrm-application-filters),
+    section:has(#hrm-interview-filters),
+    section:has(#hrm-contract-filters),
+    section:has(#hrm-renewal-filters)
+) {
+    --hrm-filter-primary: #172b4d;
+    --hrm-filter-border: #dbe3ee;
+    --hrm-filter-muted: #64748b;
+    width: 100%;
+}
+
+/* Filter panel */
+:where(
+    #hrm-vacancy-filters,
+    #hrm-application-filters,
+    #hrm-interview-filters,
+    #hrm-contract-filters,
+    #hrm-renewal-filters
+) {
+    box-sizing: border-box;
+    width: 100%;
+    padding: 1.25rem;
+    gap: 1rem;
+    border: 1px solid var(--hrm-filter-border);
+    border-radius: 1rem;
+    background: linear-gradient(145deg, #ffffff 0%, #f8fafc 100%);
+    box-shadow: 0 5px 18px rgb(15 23 42 / 5%);
+    transition: border-color 180ms ease, box-shadow 180ms ease;
+}
+
+:where(
+    #hrm-vacancy-filters,
+    #hrm-application-filters,
+    #hrm-interview-filters,
+    #hrm-contract-filters,
+    #hrm-renewal-filters
+):hover {
+    border-color: #c3d0e0;
+    box-shadow: 0 8px 24px rgb(15 23 42 / 8%);
+}
+
+/* Search, select and date fields */
+:where(
+    #hrm-vacancy-filters,
+    #hrm-application-filters,
+    #hrm-interview-filters,
+    #hrm-contract-filters,
+    #hrm-renewal-filters
+) :is(input:not([type="checkbox"]):not([type="radio"]), select) {
+    box-sizing: border-box;
+    width: 100%;
+    min-width: 0;
+    min-height: 3rem;
+    padding: .7rem .9rem;
+    border: 1px solid #cbd5e1;
+    border-radius: .75rem;
+    background-color: #fff;
+    color: #172b4d;
+    font-family: inherit;
+    font-size: .875rem;
+    line-height: 1.4;
+    outline: none;
+    transition:
+        border-color 160ms ease,
+        box-shadow 160ms ease,
+        background-color 160ms ease;
+}
+
+:where(
+    #hrm-vacancy-filters,
+    #hrm-application-filters,
+    #hrm-interview-filters,
+    #hrm-contract-filters,
+    #hrm-renewal-filters
+) input::placeholder {
+    color: #94a3b8;
+    opacity: 1;
+}
+
+:where(
+    #hrm-vacancy-filters,
+    #hrm-application-filters,
+    #hrm-interview-filters,
+    #hrm-contract-filters,
+    #hrm-renewal-filters
+) :is(input, select):focus {
+    border-color: #315b91;
+    box-shadow: 0 0 0 3px rgb(49 91 145 / 14%);
+}
+
+:where(
+    #hrm-vacancy-filters,
+    #hrm-application-filters,
+    #hrm-interview-filters,
+    #hrm-contract-filters,
+    #hrm-renewal-filters
+) input[type="date"] {
+    cursor: pointer;
+    color-scheme: light;
+}
+
+/* Clear filters buttons */
+:where(
+    #hrm-vacancy-filters,
+    #hrm-application-filters,
+    #hrm-interview-filters,
+    #hrm-contract-filters,
+    #hrm-renewal-filters
+) button {
+    min-height: 3rem;
+    border-radius: .75rem;
+    font-weight: 650;
+    transition:
+        color 160ms ease,
+        background-color 160ms ease,
+        border-color 160ms ease,
+        transform 160ms ease,
+        box-shadow 160ms ease;
+}
+
+:where(
+    #hrm-vacancy-filters,
+    #hrm-application-filters,
+    #hrm-interview-filters,
+    #hrm-contract-filters,
+    #hrm-renewal-filters
+) button:hover {
+    transform: translateY(-1px);
+}
+
+/* Hide / Show filter controls */
+:where(
+    section:has(#hrm-vacancy-filters),
+    section:has(#hrm-application-filters),
+    section:has(#hrm-interview-filters),
+    section:has(#hrm-contract-filters),
+    section:has(#hrm-renewal-filters)
+) > div:first-child button[aria-controls] {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: .6rem;
+    min-height: 2.75rem;
+    padding: .65rem 1rem;
+    border: 1px solid #cbd5e1;
+    border-radius: .75rem;
+    background: #fff;
+    color: #172b4d;
+    font-size: .8125rem;
+    font-weight: 750;
+    letter-spacing: .01em;
+    box-shadow: 0 2px 5px rgb(15 23 42 / 5%);
+    cursor: pointer;
+}
+
+:where(
+    section:has(#hrm-vacancy-filters),
+    section:has(#hrm-application-filters),
+    section:has(#hrm-interview-filters),
+    section:has(#hrm-contract-filters),
+    section:has(#hrm-renewal-filters)
+) > div:first-child button[aria-controls]:hover {
+    border-color: #8da6c5;
+    background: #f1f5f9;
+    box-shadow: 0 4px 10px rgb(15 23 42 / 8%);
+}
+
+:where(
+    section:has(#hrm-vacancy-filters),
+    section:has(#hrm-application-filters),
+    section:has(#hrm-interview-filters),
+    section:has(#hrm-contract-filters),
+    section:has(#hrm-renewal-filters)
+) > div:first-child button[aria-controls]:focus-visible {
+    outline: 3px solid rgb(49 91 145 / 25%);
+    outline-offset: 2px;
+}
+
+:where(
+    section:has(#hrm-vacancy-filters),
+    section:has(#hrm-application-filters),
+    section:has(#hrm-interview-filters),
+    section:has(#hrm-contract-filters),
+    section:has(#hrm-renewal-filters)
+) button[aria-controls] svg {
+    flex: 0 0 auto;
+    transition: transform 200ms ease;
+}
+
+/* Dark mode */
+.dark :where(
+    #hrm-vacancy-filters,
+    #hrm-application-filters,
+    #hrm-interview-filters,
+    #hrm-contract-filters,
+    #hrm-renewal-filters
+) {
+    border-color: #334155;
+    background: linear-gradient(145deg, #111827 0%, #0f172a 100%);
+    box-shadow: 0 5px 18px rgb(0 0 0 / 16%);
+}
+
+.dark :where(
+    #hrm-vacancy-filters,
+    #hrm-application-filters,
+    #hrm-interview-filters,
+    #hrm-contract-filters,
+    #hrm-renewal-filters
+) :is(input:not([type="checkbox"]):not([type="radio"]), select) {
+    border-color: #475569;
+    background-color: #020617;
+    color: #f1f5f9;
+    color-scheme: dark;
+}
+
+.dark :where(
+    #hrm-vacancy-filters,
+    #hrm-application-filters,
+    #hrm-interview-filters,
+    #hrm-contract-filters,
+    #hrm-renewal-filters
+) input::placeholder {
+    color: #94a3b8;
+}
+
+.dark :where(
+    #hrm-vacancy-filters,
+    #hrm-application-filters,
+    #hrm-interview-filters,
+    #hrm-contract-filters,
+    #hrm-renewal-filters
+) :is(input, select):focus {
+    border-color: #7398c5;
+    box-shadow: 0 0 0 3px rgb(115 152 197 / 18%);
+}
+
+.dark :where(
+    section:has(#hrm-vacancy-filters),
+    section:has(#hrm-application-filters),
+    section:has(#hrm-interview-filters),
+    section:has(#hrm-contract-filters),
+    section:has(#hrm-renewal-filters)
+) > div:first-child button[aria-controls] {
+    border-color: #475569;
+    background: #1e293b;
+    color: #e2e8f0;
+}
+
+.dark :where(
+    section:has(#hrm-vacancy-filters),
+    section:has(#hrm-application-filters),
+    section:has(#hrm-interview-filters),
+    section:has(#hrm-contract-filters),
+    section:has(#hrm-renewal-filters)
+) > div:first-child button[aria-controls]:hover {
+    border-color: #64748b;
+    background: #334155;
+}
+
+/* Responsive layout */
+@media (max-width: 640px) {
+    :where(
+        #hrm-vacancy-filters,
+        #hrm-application-filters,
+        #hrm-interview-filters,
+        #hrm-contract-filters,
+        #hrm-renewal-filters
+    ) {
+        padding: .9rem;
+        gap: .75rem;
+        border-radius: .85rem;
+    }
+
+    :where(
+        #hrm-vacancy-filters,
+        #hrm-application-filters,
+        #hrm-interview-filters,
+        #hrm-contract-filters,
+        #hrm-renewal-filters
+    ) :is(input, select, button) {
+        min-height: 2.875rem;
+        font-size: .8125rem;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    :where(
+        #hrm-vacancy-filters,
+        #hrm-application-filters,
+        #hrm-interview-filters,
+        #hrm-contract-filters,
+        #hrm-renewal-filters
+    ),
+    :where(
+        #hrm-vacancy-filters,
+        #hrm-application-filters,
+        #hrm-interview-filters,
+        #hrm-contract-filters,
+        #hrm-renewal-filters
+    ) * {
+        scroll-behavior: auto !important;
+        transition-duration: .01ms !important;
+        animation-duration: .01ms !important;
+    }
+}
+

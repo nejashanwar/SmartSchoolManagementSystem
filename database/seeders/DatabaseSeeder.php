@@ -15,9 +15,11 @@ class DatabaseSeeder extends Seeder
     public function run(): void
     {
         $this->call(AccessControlSeeder::class);
+        $this->call(HrmAccessControlSeeder::class);
         $this->call(GradeSeeder::class);
         $this->call(GradeScaleSeeder::class);
         $this->call(TeacherProfileSeeder::class);
         $this->call(ParentProfileSeeder::class);
+        $this->call(HrmEmployeeSeeder::class);
     }
 }

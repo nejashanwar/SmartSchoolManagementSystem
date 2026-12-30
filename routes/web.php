@@ -3,14 +3,24 @@
 use App\Http\Controllers\AdmissionApplicationController;
 use App\Http\Controllers\AdmissionApplicationReportController;
 use App\Http\Controllers\AttendanceReportController;
-use App\Http\Controllers\SchoolProfilePortalController;
 use App\Http\Controllers\FeePaymentReceiptController;
-use App\Http\Controllers\FinanceReceiptPrintController;
-use App\Http\Controllers\PurchaseOrderPrintController;
 use App\Http\Controllers\FeeReportController;
+use App\Http\Controllers\FinanceReceiptPrintController;
+use App\Http\Controllers\HrmAccountPasswordController;
+use App\Http\Controllers\HrmApplicationDocumentController;
+use App\Http\Controllers\HrmContractController;
+use App\Http\Controllers\HrmEmployeeDocumentController;
+use App\Http\Controllers\HrmLeaveDocumentController;
+use App\Http\Controllers\HrmPayrollPayslipController;
+use App\Http\Controllers\HrmPerformanceSelfServiceController;
+use App\Http\Controllers\HrmTrainingCertificateController;
 use App\Http\Controllers\ParentPortalController;
+use App\Http\Controllers\PurchaseOrderPrintController;
+use App\Http\Controllers\SchoolProfilePortalController;
 use App\Http\Controllers\StudentPortalController;
 use App\Http\Controllers\TeacherPortalController;
+use App\Http\Controllers\TimetableReportController;
+use App\Http\Middleware\EnsureTeacherPasswordChanged;
 use App\Models\SchoolSetting;
 use Illuminate\Support\Facades\Route;
 
@@ -28,6 +38,31 @@ Route::get('lang/{locale}', function (string $locale) {
 })->name('lang.switch');
 Route::get('/admin/attendance-report.csv', [AttendanceReportController::class, 'downloadCsv'])->middleware('auth:web')->name('admin.attendance-report');
 Route::middleware('auth:web')->group(function (): void {
+    Route::get('/hrm/account/password/change', [HrmAccountPasswordController::class, 'edit'])
+        ->name('hrm.account.password.edit');
+    Route::put('/hrm/account/password/change', [HrmAccountPasswordController::class, 'update'])
+        ->middleware('throttle:5,1')
+        ->name('hrm.account.password.update');
+    Route::get('/admin/hrm/employees/{employee}/documents/{document}/download', [HrmEmployeeDocumentController::class, 'download'])
+        ->name('admin.hrm.employee-documents.download');
+    Route::get('/admin/hrm/applications/documents/{document}/download', [HrmApplicationDocumentController::class, 'download'])
+        ->name('admin.hrm.application-documents.download');
+    Route::get('/admin/hrm/contracts/{contract}/download', [HrmContractController::class, 'download'])
+        ->name('admin.hrm.contracts.download');
+    Route::get('/admin/hrm/leave-requests/{request}/download', [HrmLeaveDocumentController::class, 'download'])
+        ->name('admin.hrm.leave-requests.download');
+    Route::get('/admin/hrm/employee-training/{training}/certificate', [HrmTrainingCertificateController::class, 'download'])
+        ->name('admin.hrm.employee-training.certificate.download');
+    Route::get('/hrm/my-payslips/{item}', [HrmPayrollPayslipController::class, 'show'])
+        ->name('hrm.payslips.show');
+    Route::get('/hrm/my-payslips/{item}/download', [HrmPayrollPayslipController::class, 'download'])
+        ->name('hrm.payslips.download');
+    Route::get('/hrm/my-payslips', [HrmPayrollPayslipController::class, 'index'])
+        ->name('hrm.payslips.index');
+    Route::get('/hrm/my-performance-reviews', [HrmPerformanceSelfServiceController::class, 'index'])
+        ->name('hrm.performance.my-reviews');
+    Route::post('/hrm/my-performance-reviews/{review}/acknowledge', [HrmPerformanceSelfServiceController::class, 'acknowledge'])
+        ->name('hrm.performance.acknowledge');
     Route::get('/admin/admission-applications/{application}/files/{field}', [AdmissionApplicationController::class, 'downloadDocument'])
         ->name('admin.admission-applications.download');
     Route::get('/admin/admission-applications/reports/print', [AdmissionApplicationReportController::class, 'show'])
@@ -61,15 +96,15 @@ Route::middleware('auth:web')->prefix('student')->name('student.')->group(functi
     Route::get('/results/{result}', [StudentPortalController::class, 'reportCard'])->name('results.show');
     Route::get('/password', [StudentPortalController::class, 'editPassword'])->name('password.edit');
     Route::post('/password', [StudentPortalController::class, 'updatePassword'])->name('password.update');
-Route::put('/profile', [StudentPortalController::class, 'updateProfile'])
-    ->name('profile.update');
+    Route::put('/profile', [StudentPortalController::class, 'updateProfile'])
+        ->name('profile.update');
 
-Route::post('/profile/photo', [StudentPortalController::class, 'updatePhoto'])
-    ->name('profile.photo.update');
+    Route::post('/profile/photo', [StudentPortalController::class, 'updatePhoto'])
+        ->name('profile.photo.update');
 
-Route::delete('/profile/photo', [StudentPortalController::class, 'deletePhoto'])
-    ->name('profile.photo.delete'); 
-   Route::post('/logout', [StudentPortalController::class, 'logout'])->name('logout');
+    Route::delete('/profile/photo', [StudentPortalController::class, 'deletePhoto'])
+        ->name('profile.photo.delete');
+    Route::post('/logout', [StudentPortalController::class, 'logout'])->name('logout');
 });
 
 Route::get('/parent/login', [ParentPortalController::class, 'login'])->name('parent.login');
@@ -87,20 +122,21 @@ Route::get('/teacher/login', [TeacherPortalController::class, 'login'])->name('t
 Route::post('/teacher/login', [TeacherPortalController::class, 'authenticate'])
     ->middleware('throttle:5,1')
     ->name('teacher.authenticate');
-Route::middleware('auth:web')->prefix('teacher')->name('teacher.')->group(function (): void {
-     Route::get('/dashboard', [TeacherPortalController::class, 'dashboard'])->name('dashboard');
-Route::put('/profile', [TeacherPortalController::class, 'updateProfile'])
-    ->name('profile.update');
+Route::middleware(['auth:web', EnsureTeacherPasswordChanged::class])->prefix('teacher')->name('teacher.')->group(function (): void {
+    Route::get('/dashboard', [TeacherPortalController::class, 'dashboard'])->name('dashboard');
+    Route::get('/password/change', [TeacherPortalController::class, 'editPassword'])->name('password.edit');
+    Route::put('/profile', [TeacherPortalController::class, 'updateProfile'])
+        ->name('profile.update');
 
-Route::post('/profile/photo', [TeacherPortalController::class, 'updatePhoto'])
-    ->name('profile.photo.update');
+    Route::post('/profile/photo', [TeacherPortalController::class, 'updatePhoto'])
+        ->name('profile.photo.update');
 
-Route::delete('/profile/photo', [TeacherPortalController::class, 'deletePhoto'])
-    ->name('profile.photo.delete');
+    Route::delete('/profile/photo', [TeacherPortalController::class, 'deletePhoto'])
+        ->name('profile.photo.delete');
 
-Route::put('/profile/password', [TeacherPortalController::class, 'updatePassword'])
-    ->middleware('throttle:5,1')
-    ->name('profile.password.update');
+    Route::put('/profile/password', [TeacherPortalController::class, 'updatePassword'])
+        ->middleware('throttle:5,1')
+        ->name('profile.password.update');
     Route::post('/attendance', [TeacherPortalController::class, 'storeAttendance'])->middleware('throttle:60,1')->name('attendance.store');
     Route::post('/marks', [TeacherPortalController::class, 'storeMark'])->middleware('throttle:60,1')->name('marks.store');
     Route::post('/exam-subjects/{examSubject}/assessment-components', [TeacherPortalController::class, 'saveAssessmentComponents'])->middleware('throttle:30,1')->name('assessment-components.save');
@@ -131,8 +167,7 @@ Route::get('/admin/purchase-orders/{purchaseOrder}/print', [
     'show',
 ])->middleware('auth:web')->name('admin.purchase-orders.print');
 
-
 Route::get('/admin/timetable-report/export.xlsx', [
-    \App\Http\Controllers\TimetableReportController::class,
+    TimetableReportController::class,
     'downloadXlsx',
 ])->middleware('auth:web')->name('admin.timetable-report.xlsx');

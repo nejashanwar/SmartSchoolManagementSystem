@@ -4,39 +4,53 @@ namespace App\Models;
 
 // use Illuminate\Contracts\Auth\MustVerifyEmail;
 use Database\Factories\UserFactory;
+use Filament\Models\Contracts\FilamentUser;
+use Filament\Panel;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Attributes\Hidden;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
-use Filament\Models\Contracts\FilamentUser;
-use Filament\Panel;
+use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Database\Eloquent\Relations\HasOne;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
 use Spatie\Permission\Traits\HasRoles;
+
 #[Fillable(['name', 'email', 'username', 'password', 'is_active', 'must_change_password'])]
 #[Hidden(['password', 'remember_token'])]
 class User extends Authenticatable implements FilamentUser
 {
     /** @use HasFactory<UserFactory> */
-    use HasFactory, Notifiable, HasRoles;
+    use HasFactory, HasRoles, Notifiable;
 
-    public function createdDistributions(): \Illuminate\Database\Eloquent\Relations\HasMany
+    public function createdDistributions(): HasMany
     {
         return $this->hasMany(Distribution::class, 'created_by');
     }
 
-    public function issuedDistributions(): \Illuminate\Database\Eloquent\Relations\HasMany
+    public function issuedDistributions(): HasMany
     {
         return $this->hasMany(Distribution::class, 'issued_by');
     }
 
-    public function receivedStockReturns(): \Illuminate\Database\Eloquent\Relations\HasMany
+    public function receivedStockReturns(): HasMany
     {
         return $this->hasMany(StockReturn::class, 'received_by');
     }
 
     public function canAccessPanel(Panel $panel): bool
     {
-        return $this->is_active && $this->hasAnyRole(['super_admin', 'ADMIN', 'CASHIER', 'TEACHER', 'STUDENT', 'PARENT']);
+        return $this->is_active && $this->hasAnyRole([
+            'super_admin',
+            'ADMIN',
+            'CASHIER',
+            'TEACHER',
+            'STUDENT',
+            'PARENT',
+            'HR_OFFICER',
+            'PAYROLL_OFFICER',
+            'ATTENDANCE_OFFICER',
+            'DEPARTMENT_HEAD',
+        ]);
     }
 
     /**
@@ -67,6 +81,11 @@ class User extends Authenticatable implements FilamentUser
     public function teacherProfile()
     {
         return $this->hasOne(TeacherProfile::class);
+    }
+
+    public function hrEmployee(): HasOne
+    {
+        return $this->hasOne(HrmEmployee::class, 'user_id');
     }
 
     public function attendanceRecords()

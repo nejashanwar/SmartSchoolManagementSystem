@@ -802,6 +802,8 @@
         </a>
 
         <a class="nav-link" href="#" data-page-link="my-profile">My Profile & Settings</a>
+        <a class="nav-link" href="{{ route('hrm.payslips.index') }}">My Payslips</a>
+        <a class="nav-link" href="{{ route('hrm.performance.my-reviews') }}">My Performance Reviews</a>
         <a class="nav-link" href="#" data-page-link="published-timetable">My Timetable</a>
         <a class="nav-link" href="#" data-page-link="attendance-register">Attendance register</a>
         <a class="nav-link" href="{{ route('attendance.reports.show', ['from' => now()->startOfMonth()->toDateString(), 'until' => today()->toDateString()]) }}">Attendance reports</a>

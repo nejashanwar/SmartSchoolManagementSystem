@@ -1,7 +1,12 @@
 @import '../../../../vendor/filament/filament/resources/css/theme.css';
+@import './hrm-filters.css';
+@import './hrm-recruitment-workspace.css';
+@import './hrm-attendance-leave.css';
+@import './hrm-workspace.css';
 
 @source '../../../../app/Filament/**/*';
 @source '../../../../resources/views/filament/**/*';
+@source '../../../../resources/views/livewire/hrm/**/*.blade.php';
 /* ...existing code... */
 
 .fi-body {
