@@ -3,177 +3,399 @@
 namespace App\Services;
 
 use App\Models\HrmEmployee;
+use App\Models\HrmEmployeeSalaryStructure;
 use App\Models\HrmLeaveRequest;
-use App\Models\HrmSalaryStructure;
 use App\Models\HrmStaffAttendanceRecord;
 use Carbon\CarbonImmutable;
 use Illuminate\Validation\ValidationException;
 
 class HrmSalaryCalculationService
 {
-    /** @return array{basic_salary:float, earnings:float, deductions:float, employer_cost:float, gross_salary:float, net_salary:float, components:array<int,array<string,mixed>>} */
-    public function calculate(HrmSalaryStructure $structure, string $periodStart, string $periodEnd, string $prorationPolicy = 'none', ?float $fixedDivisor = null, ?HrmEmployee $employee = null): array
-    {
+    public function calculate(
+        HrmEmployeeSalaryStructure $assignment,
+        string $periodStart,
+        string $periodEnd,
+        string $prorationPolicy = 'none',
+        ?float $fixedDivisor = null,
+        ?HrmEmployee $employee = null,
+        array $periodConfig = [],
+    ): array {
         $start = CarbonImmutable::parse($periodStart)->startOfDay();
         $end = CarbonImmutable::parse($periodEnd)->startOfDay();
-        if ($structure->status !== 'approved') {
-            throw ValidationException::withMessages(['salary_structure' => __('An approved salary structure effective for the payroll period is required.')]);
-        }
-        $eligibleStart = $structure->effective_from->gt($start) ? $structure->effective_from : $start;
-        $eligibleEnd = $structure->effective_to && $structure->effective_to->lt($end) ? $structure->effective_to : $end;
-        if ($employee?->joined_on && $employee->joined_on->gt($eligibleStart)) {
-            $eligibleStart = $employee->joined_on;
-        }
-        if ($employee?->separated_on && $employee->separated_on->lt($eligibleEnd)) {
-            $eligibleEnd = $employee->separated_on;
-        }
-        if ($eligibleEnd->lt($eligibleStart)) {
-            throw ValidationException::withMessages(['salary_structure' => __('Employee and salary structure are not active during this payroll period.')]);
-        }
-        $factor = $this->prorationFactor($start, $end, $eligibleStart, $eligibleEnd, $prorationPolicy, $fixedDivisor);
 
-        $basic = round((float) $structure->basic_salary * $factor, 2);
+        if ($end->lt($start)) {
+            $this->fail('payroll_period', 'Payroll period dates are invalid.');
+        }
+
+        $assignment->loadMissing([
+            'employee',
+            'salaryStructure',
+            'salaryStructureVersion.components.salaryComponent',
+        ]);
+
+        $employee ??= $assignment->employee;
+        $version = $assignment->salaryStructureVersion;
+        $structure = $assignment->salaryStructure;
+
+        if (! $employee || ! $version || ! $structure) {
+            $this->fail('salary_structure', 'Employee salary assignment is incomplete.');
+        }
+
+        if (! in_array($assignment->status, ['approved', 'active'], true)) {
+            $this->fail('salary_structure', 'Employee salary assignment is not approved or active.');
+        }
+
+        if (! in_array($version->status, ['approved', 'active'], true)) {
+            $this->fail('salary_structure_version', 'Salary structure version is not approved or active.');
+        }
+
+        if ($structure->status !== 'active') {
+            $this->fail('salary_structure', 'Salary structure template is not active.');
+        }
+
+        if ((int) $assignment->employee_id !== (int) $employee->id) {
+            $this->fail('employee_id', 'Salary assignment does not belong to this employee.');
+        }
+
+        $eligibleStart = $start;
+        $eligibleEnd = $end;
+
+        foreach ([
+            [$assignment->effective_from, $assignment->effective_until],
+            [$version->effective_from, $version->effective_until],
+            [$employee->joined_on, $employee->separated_on],
+        ] as [$from, $until]) {
+            if ($from && CarbonImmutable::parse($from)->gt($eligibleStart)) {
+                $eligibleStart = CarbonImmutable::parse($from);
+            }
+
+            if ($until && CarbonImmutable::parse($until)->lt($eligibleEnd)) {
+                $eligibleEnd = CarbonImmutable::parse($until);
+            }
+        }
+
+        if ($eligibleEnd->lt($eligibleStart)) {
+            $this->fail('salary_structure', 'Salary assignment is not effective during this payroll period.');
+        }
+
+        $factor = $this->prorationFactor(
+            $start,
+            $end,
+            $eligibleStart,
+            $eligibleEnd,
+            $prorationPolicy,
+            $fixedDivisor,
+            $periodConfig,
+        );
+
+        $basic = round((float) $version->basic_salary * $factor, 2);
         $earnings = 0.0;
         $deductions = 0.0;
-        $employerCost = 0.0;
+        $employerContributions = 0.0;
         $lines = [];
-        $unpaidLeaveDays = $employee ? $this->unpaidLeaveDays($employee, $start, $end) : 0.0;
-        $absenceDays = $employee ? (float) HrmStaffAttendanceRecord::query()->where('employee_id', $employee->getKey())
-            ->whereBetween('attendance_date', [$start->toDateString(), $end->toDateString()])->where('status', 'absent')
-            ->whereHas('session', fn ($query) => $query->where('status', 'approved'))->distinct()->count('attendance_date') : 0.0;
 
-        foreach ($structure->components()->with('salaryComponent')->where('is_active', true)->get() as $assignment) {
-            $component = $assignment->salaryComponent;
-            if (! $component || ! $component->is_active) {
+        $unpaidLeaveDays = $this->unpaidLeaveDays($employee, $start, $end);
+
+        $absenceDays = (float) HrmStaffAttendanceRecord::query()
+            ->where('employee_id', $employee->id)
+            ->whereBetween('attendance_date', [$start->toDateString(), $end->toDateString()])
+            ->where('status', 'absent')
+            ->whereHas('session', fn ($q) => $q->where('status', 'approved'))
+            ->distinct()
+            ->count('attendance_date');
+
+        foreach ($version->components->sortBy(
+            fn ($row) => $row->salaryComponent?->code ?? ''
+        ) as $row) {
+            $component = $row->salaryComponent;
+
+            if (! $component || $component->status !== 'active') {
+                if ($row->is_mandatory) {
+                    $this->fail('salary_component', 'A mandatory salary component is missing or inactive.');
+                }
                 continue;
             }
-            if ($assignment->effective_from && $assignment->effective_from->gt($end)) {
-                continue;
-            }
-            if ($assignment->effective_to && $assignment->effective_to->lt($start)) {
-                continue;
-            }
+
             if ($component->effective_from && $component->effective_from->gt($end)) {
                 continue;
             }
-            if ($component->effective_to && $component->effective_to->lt($start)) {
-                continue;
-            }
-            if ($component->frequency === 'one_time' && (! $assignment->effective_from || $assignment->effective_from->lt($start) || $assignment->effective_from->gt($end))) {
+
+            if ($component->effective_until && $component->effective_until->lt($start)) {
                 continue;
             }
 
-            $calculationType = $component->calculation_type;
-            $rate = $assignment->percentage_rate ?? $component->percentage_rate;
-            $basis = $component->calculation_basis === 'gross_salary' ? $basic + $earnings : $basic;
-            if ($calculationType === 'formula') {
-                $config = $component->formula_config ?? [];
-                $rate = $assignment->percentage_rate ?? $config['rate'] ?? $rate;
-                $operation = $config['operation'] ?? null;
-                $basis = match ($operation) {
-                    'percent_of_basic' => $basic,
-                    'percent_of_gross' => $basic + $earnings,
-                    'unpaid_leave_daily' => $basic,
-                    'absence_daily' => $basic,
-                    default => throw ValidationException::withMessages(['salary_component' => __('This approved salary formula uses an unsupported operation.')]),
-                };
-                if (in_array($operation, ['unpaid_leave_daily', 'absence_daily'], true) && (float) ($config['daily_divisor'] ?? 0) <= 0) {
-                    throw ValidationException::withMessages(['salary_component' => __('A daily divisor is required for an attendance or unpaid leave formula.')]);
-                }
-                $amount = in_array($operation, ['unpaid_leave_daily', 'absence_daily'], true)
-                    ? round(($basis / (float) ($config['daily_divisor'] ?? 0)) * ($operation === 'unpaid_leave_daily' ? $unpaidLeaveDays : $absenceDays), 2)
-                    : round(($basis * (float) $rate) / 100, 2);
-            } else {
-                $amount = match ($calculationType) {
-                    'fixed' => round((float) ($assignment->amount ?: $component->default_amount) * ($component->frequency === 'one_time' ? 1 : $factor), 2),
-                    'percentage' => round(($basis * (float) $rate) / 100, 2),
-                    default => throw ValidationException::withMessages([
-                        'salary_component' => __('This salary component calculation method is not supported.'),
-                    ]),
-                };
-            }
-            if ($amount < 0) {
-                throw ValidationException::withMessages(['salary_component' => __('Salary component amounts cannot be negative.')]);
-            }
+            $config = array_merge(
+                $component->formula_config ?? [],
+                $row->calculation_config ?? [],
+            );
 
             $type = $component->component_type;
-            if (in_array($type, ['earning', 'allowance', 'overtime', 'bonus'], true)) {
+            $calculationType = $component->calculation_type;
+            $frequency = $component->frequency;
+
+            $componentStart = $component->effective_from;
+            if ($frequency === 'one_time' && (
+                ! $componentStart ||
+                $componentStart->lt($start) ||
+                $componentStart->gt($end)
+            )) {
+                continue;
+            }
+
+            $rate = $row->percentage_rate ?? $component->percentage_rate;
+            $amountValue = (float) ($row->amount ?: $component->default_amount);
+
+            $basisName = $row->calculation_basis
+                ?: $component->calculation_basis
+                ?: 'basic_salary';
+
+            $basis = $this->resolveBasis($basisName, $basic, $earnings);
+
+            $details = [
+                'frequency' => $frequency,
+                'calculation_basis' => $basisName,
+                'proration_factor' => $factor,
+                'component_configuration' => $config,
+            ];
+
+            if ($calculationType === 'formula') {
+                $operation = $config['operation'] ?? null;
+                $rate = $config['rate'] ?? $rate;
+
+                if ($operation === 'percent_of_basic') {
+                    $basis = $basic;
+                    $amount = round($basis * (float) $rate / 100, 2);
+                } elseif ($operation === 'percent_of_gross') {
+                    $basis = $basic + $earnings;
+                    $amount = round($basis * (float) $rate / 100, 2);
+                } elseif (in_array($operation, ['unpaid_leave_daily', 'absence_daily'], true)) {
+                    $divisor = (float) ($config['daily_divisor'] ?? 0);
+
+                    if ($divisor <= 0) {
+                        $this->fail('salary_component', 'A positive daily divisor is required.');
+                    }
+
+                    $days = $operation === 'unpaid_leave_daily'
+                        ? $unpaidLeaveDays
+                        : $absenceDays;
+
+                    $basis = $basic;
+                    $amount = round(($basis / $divisor) * $days, 2);
+                    $details['days'] = $days;
+                    $details['daily_divisor'] = $divisor;
+                } else {
+                    $this->fail('salary_component', 'Unsupported salary formula operation.');
+                }
+            } else {
+                $amount = match ($calculationType) {
+                    'fixed' => round(
+                        $amountValue * ($frequency === 'one_time' ? 1 : $factor),
+                        2
+                    ),
+                    'one_time' => round($amountValue, 2),
+                    'percentage' => round($basis * (float) $rate / 100, 2),
+                    default => $this->unsupportedCalculation(),
+                };
+            }
+
+            if ($amount < 0) {
+                $this->fail('salary_component', 'Salary component amount cannot be negative.');
+            }
+
+            if ($type === 'earning') {
                 $earnings += $amount;
-            } elseif (in_array($type, ['deduction', 'tax', 'pension', 'loan', 'unpaid_leave', 'absence'], true)) {
+            } elseif ($type === 'deduction') {
                 $deductions += $amount;
             } elseif ($type === 'employer_contribution') {
-                $employerCost += $amount;
+                $employerContributions += $amount;
             } else {
-                throw ValidationException::withMessages(['salary_component' => __('The salary component type is not supported.')]);
+                $this->fail('salary_component', 'Invalid salary component type.');
             }
 
             $lines[] = [
-                'salary_component_id' => $component->getKey(), 'component_code' => $component->code,
-                'component_name' => $component->name, 'component_type' => $type,
-                'calculation_type' => $calculationType, 'basis_amount' => round($basis, 2),
-                'rate' => $rate, 'amount' => round($amount, 2),
+                'salary_component_id' => $component->id,
+                'component_code' => $component->code,
+                'component_name' => $component->name,
+                'component_type' => $type,
+                'calculation_type' => $calculationType,
+                'quantity' => 1,
+                'basis_amount' => round($basis, 2),
+                'rate' => $rate,
+                'amount' => round($amount, 2),
                 'formula_version' => $component->formula_version,
-                'calculation_details' => ['frequency' => $component->frequency, 'basis' => $component->calculation_basis],
+                'calculation_details' => $details,
             ];
         }
 
         $gross = round($basic + $earnings, 2);
         $deductions = round($deductions, 2);
         $net = round($gross - $deductions, 2);
+
         if ($net < 0) {
-            throw ValidationException::withMessages(['net_salary' => __('Total deductions cannot exceed gross salary.')]);
+            $this->fail('net_salary', 'Total deductions cannot exceed gross salary.');
         }
 
-        return ['basic_salary' => $basic, 'earnings' => round($earnings, 2), 'deductions' => $deductions,
-            'employer_cost' => round($employerCost, 2), 'gross_salary' => $gross, 'net_salary' => $net, 'proration_factor' => $factor,
-            'inputs' => ['unpaid_leave_days' => $unpaidLeaveDays, 'absence_days' => $absenceDays], 'components' => $lines];
+        $employerContributions = round($employerContributions, 2);
+
+        return [
+            'employee_id' => $employee->id,
+            'employee_salary_structure_id' => $assignment->id,
+            'basic_salary' => $basic,
+            'earnings' => round($earnings, 2),
+            'deductions' => $deductions,
+            'employer_contributions' => $employerContributions,
+            'gross_salary' => $gross,
+            'net_salary' => $net,
+            'total_employer_cost' => round($gross + $employerContributions, 2),
+            'proration_factor' => $factor,
+            'unpaid_leave_days' => $unpaidLeaveDays,
+            'absence_days' => $absenceDays,
+            'components' => $lines,
+            'inputs' => [
+                'period_start' => $start->toDateString(),
+                'period_end' => $end->toDateString(),
+                'eligible_start' => $eligibleStart->toDateString(),
+                'eligible_end' => $eligibleEnd->toDateString(),
+                'proration_policy' => $prorationPolicy,
+            ],
+        ];
     }
 
-    private function unpaidLeaveDays(HrmEmployee $employee, CarbonImmutable $periodStart, CarbonImmutable $periodEnd): float
-    {
-        $total = 0.0;
-        $requests = HrmLeaveRequest::query()->with('leaveType')->where('employee_id', $employee->getKey())
-            ->whereHas('leaveType', fn ($query) => $query->where('is_paid', false))
-            ->whereIn('status', ['approved', 'completed'])
-            ->whereDate('starts_on', '<=', $periodEnd->toDateString())->whereDate('ends_on', '>=', $periodStart->toDateString())->get();
-        foreach ($requests as $request) {
-            $from = $request->starts_on->gt($periodStart) ? $request->starts_on : $periodStart;
-            $to = $request->ends_on->lt($periodEnd) ? $request->ends_on : $periodEnd;
-            $total += app(HrmLeaveService::class)->calculate($from->toDateString(), $to->toDateString(), $request->leaveType);
-        }
-
-        return $total;
-    }
-
-    private function prorationFactor(CarbonImmutable $periodStart, CarbonImmutable $periodEnd, CarbonImmutable $eligibleStart, CarbonImmutable $eligibleEnd, string $policy, ?float $fixedDivisor): float
-    {
-        $full = $eligibleStart->lte($periodStart) && $eligibleEnd->gte($periodEnd);
-        if ($full) {
+    private function prorationFactor(
+        CarbonImmutable $periodStart,
+        CarbonImmutable $periodEnd,
+        CarbonImmutable $eligibleStart,
+        CarbonImmutable $eligibleEnd,
+        string $policy,
+        ?float $fixedDivisor,
+        array $config,
+    ): float {
+        if ($policy === 'none') {
             return 1.0;
         }
-        if ($policy === 'none') {
-            throw ValidationException::withMessages(['proration_policy' => __('This payroll period requires an approved salary proration policy for a partial employment or salary term.')]);
-        }
-        if ($policy === 'fixed_divisor' && (! $fixedDivisor || $fixedDivisor <= 0)) {
-            throw ValidationException::withMessages(['fixed_proration_divisor' => __('A positive fixed proration divisor is required.')]);
+
+        $periodDays = $periodStart->diffInDays($periodEnd) + 1;
+        $eligibleDays = $eligibleStart->diffInDays($eligibleEnd) + 1;
+
+        if ($policy === 'calendar_days') {
+            return min(1, $eligibleDays / max(1, $periodDays));
         }
 
-        $daysInPeriod = 0;
-        $eligibleDays = 0;
-        for ($day = $periodStart; $day->lte($periodEnd); $day = $day->addDay()) {
-            if ($policy === 'working_days' && $day->isWeekend()) {
+        if ($policy === 'working_days') {
+            $total = $this->workingDays($periodStart, $periodEnd);
+            $eligible = $this->workingDays($eligibleStart, $eligibleEnd);
+            return min(1, $eligible / max(1, $total));
+        }
+
+        if ($policy === 'fixed_divisor') {
+            $divisor = $fixedDivisor ?: (float) ($config['fixed_divisor'] ?? 0);
+
+            if ($divisor <= 0) {
+                $this->fail('proration_policy', 'Fixed proration divisor must be greater than zero.');
+            }
+
+            return min(1, $eligibleDays / $divisor);
+        }
+
+        if ($policy === 'school_policy') {
+            $method = $config['method'] ?? 'calendar_days';
+
+            if ($method === 'working_days') {
+                $total = $this->workingDays($periodStart, $periodEnd);
+                $eligible = $this->workingDays($eligibleStart, $eligibleEnd);
+                return min(1, $eligible / max(1, $total));
+            }
+
+            if ($method === 'fixed_divisor') {
+                $divisor = (float) ($config['fixed_divisor'] ?? 0);
+                if ($divisor <= 0) {
+                    $this->fail('proration_policy', 'School fixed divisor must be greater than zero.');
+                }
+                return min(1, $eligibleDays / $divisor);
+            }
+
+            return min(1, $eligibleDays / max(1, $periodDays));
+        }
+
+        $this->fail('proration_policy', 'Unsupported payroll proration policy.');
+    }
+
+    private function workingDays(CarbonImmutable $start, CarbonImmutable $end): int
+    {
+        $days = 0;
+
+        for ($date = $start; $date->lte($end); $date = $date->addDay()) {
+            if (! $date->isWeekend()) {
+                $days++;
+            }
+        }
+
+        return $days;
+    }
+
+    private function unpaidLeaveDays(
+        HrmEmployee $employee,
+        CarbonImmutable $start,
+        CarbonImmutable $end,
+    ): float {
+        $requests = HrmLeaveRequest::query()
+            ->with('leaveType')
+            ->where('employee_id', $employee->id)
+            ->whereIn('status', ['approved', 'completed'])
+            ->whereDate('starts_on', '<=', $end->toDateString())
+            ->whereDate('ends_on', '>=', $start->toDateString())
+            ->get();
+
+        $days = 0.0;
+
+        foreach ($requests as $request) {
+            $leaveType = $request->leaveType;
+
+            if (! $leaveType || $leaveType->is_paid) {
                 continue;
             }
-            $daysInPeriod++;
-            if ($day->gte($eligibleStart) && $day->lte($eligibleEnd)) {
-                $eligibleDays++;
-            }
-        }
-        if ($daysInPeriod === 0 || $eligibleDays === 0) {
-            throw ValidationException::withMessages(['proration_policy' => __('The selected payroll proration policy produces no payable days.')]);
-        }
-        $factor = $policy === 'fixed_divisor' ? $eligibleDays / $fixedDivisor : $eligibleDays / $daysInPeriod;
 
-        return round(min(1.0, max(0.0, $factor)), 8);
+            $leaveStart = CarbonImmutable::parse($request->starts_on)->max($start);
+            $leaveEnd = CarbonImmutable::parse($request->ends_on)->min($end);
+
+            if ($leaveEnd->lt($leaveStart)) {
+                continue;
+            }
+
+            $days += app(HrmLeaveService::class)->calculateDays(
+                $leaveStart->toDateString(),
+                $leaveEnd->toDateString(),
+                $leaveType,
+            );
+        }
+
+        return $days;
+    }
+
+    private function resolveBasis(string $basis, float $basic, float $earnings): float
+    {
+        return match ($basis) {
+            'basic_salary' => $basic,
+            'gross_salary', 'gross_to_date' => $basic + $earnings,
+            'earnings_to_date' => $earnings,
+            default => $this->invalidBasis($basis),
+        };
+    }
+
+    private function unsupportedCalculation(): never
+    {
+        $this->fail('salary_component', 'Unsupported salary component calculation type.');
+    }
+
+    private function invalidBasis(string $basis): never
+    {
+        $this->fail('salary_component', "Unsupported salary calculation basis: {$basis}");
+    }
+
+    private function fail(string $field, string $message): never
+    {
+        throw ValidationException::withMessages([
+            $field => __($message),
+        ]);
     }
 }

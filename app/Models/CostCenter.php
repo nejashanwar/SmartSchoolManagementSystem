@@ -2,12 +2,16 @@
 
 namespace App\Models;
 
+use App\Models\Concerns\HasGeneratedCode;
+
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 
 class CostCenter extends Model
 {
+    use HasGeneratedCode;
+
     protected $fillable = [
         'code', 'name', 'description', 'parent_id', 'is_active', 'created_by',
     ];

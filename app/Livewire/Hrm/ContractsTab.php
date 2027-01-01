@@ -107,14 +107,26 @@ class ContractsTab extends Component
         $this->authorizeTab();
         $contract = $this->editingId ? HrmContract::query()->findOrFail($this->editingId) : null;
         Gate::authorize($contract ? 'update' : 'create', $contract ?? HrmContract::class);
+        // Normalize optional numeric inputs before validation.
+        // Empty HTML number inputs must become NULL, not an empty string.
+        foreach (['working_hours_per_week', 'probation_period_days'] as $field) {
+            if (! array_key_exists($field, $this->data) || $this->data[$field] === '') {
+                $this->data[$field] = null;
+            }
+        }
+
+        if (($this->data['ends_on'] ?? null) === '') {
+            $this->data['ends_on'] = null;
+        }
+
         $rules = [
             'data.employee_id' => ['required', 'integer', 'exists:hr_employees,id'],
             'data.contract_type' => ['required', Rule::in(['permanent', 'fixed_term', 'temporary', 'probation', 'part_time', 'other'])],
             'data.starts_on' => ['required', 'date'],
             'data.ends_on' => ['nullable', 'date', 'after_or_equal:data.starts_on'],
-            'data.working_hours_per_week' => ['nullable', 'integer', 'between:1,168'],
+            'data.working_hours_per_week' => ['nullable', 'integer', 'min:1', 'max:168'],
             'data.benefits' => ['nullable', 'string', 'max:5000'],
-            'data.probation_period_days' => ['nullable', 'integer', 'between:0,730'],
+            'data.probation_period_days' => ['nullable', 'integer', 'min:0', 'max:730'],
             'data.notes' => ['nullable', 'string', 'max:5000'],
             'attachment' => ['nullable', 'file', 'mimes:pdf,jpg,jpeg,png,doc,docx', 'max:10240'],
         ];

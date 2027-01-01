@@ -2,33 +2,38 @@
 
 namespace App\Models;
 
+use App\Models\Concerns\HasGeneratedCode;
+
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 
 class HrmSalaryStructure extends Model
 {
+    use HasGeneratedCode;
+
     protected $table = 'hr_salary_structures';
 
     protected $guarded = ['id'];
-
-    protected function casts(): array
-    {
-        return ['basic_salary' => 'decimal:2', 'effective_from' => 'date', 'effective_to' => 'date', 'approved_at' => 'datetime'];
-    }
-
-    public function employee(): BelongsTo
-    {
-        return $this->belongsTo(HrmEmployee::class);
-    }
 
     public function salaryGrade(): BelongsTo
     {
         return $this->belongsTo(HrmSalaryGrade::class, 'salary_grade_id');
     }
 
-    public function components(): HasMany
+    public function versions(): HasMany
     {
-        return $this->hasMany(HrmEmployeeSalaryComponent::class, 'salary_structure_id');
+        return $this->hasMany(HrmSalaryStructureVersion::class, 'salary_structure_id')
+            ->orderByDesc('version_number');
+    }
+
+    public function employeeAssignments(): HasMany
+    {
+        return $this->hasMany(HrmEmployeeSalaryStructure::class, 'salary_structure_id');
+    }
+
+    public function creator(): BelongsTo
+    {
+        return $this->belongsTo(User::class, 'created_by');
     }
 }

@@ -2,10 +2,14 @@
 
 namespace App\Models;
 
+use App\Models\Concerns\HasGeneratedCode;
+
 use Illuminate\Database\Eloquent\Model;
 
 class SchoolSetting extends Model
 {
+    use HasGeneratedCode;
+
     public $incrementing = false;
 
     protected $keyType = 'int';

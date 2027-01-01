@@ -13,7 +13,17 @@ class HrmEmployeeSalaryAllocation extends Model
 
     protected function casts(): array
     {
-        return ['basic_salary' => 'decimal:2', 'estimated_earnings' => 'decimal:2', 'estimated_deductions' => 'decimal:2', 'estimated_employer_cost' => 'decimal:2', 'estimated_net_salary' => 'decimal:2', 'budget_cost_amount' => 'decimal:2', 'reviewed_at' => 'datetime', 'approved_at' => 'datetime'];
+        return [
+            'basic_salary' => 'decimal:2',
+            'estimated_earnings' => 'decimal:2',
+            'estimated_deductions' => 'decimal:2',
+            'estimated_employer_contributions' => 'decimal:2',
+            'estimated_net_salary' => 'decimal:2',
+            'budget_cost_amount' => 'decimal:2',
+            'hr_reviewed_at' => 'datetime',
+            'finance_verified_at' => 'datetime',
+            'approved_at' => 'datetime',
+        ];
     }
 
     public function period(): BelongsTo
@@ -26,8 +36,38 @@ class HrmEmployeeSalaryAllocation extends Model
         return $this->belongsTo(HrmEmployee::class, 'employee_id');
     }
 
-    public function salaryStructure(): BelongsTo
+    public function department(): BelongsTo
     {
-        return $this->belongsTo(HrmSalaryStructure::class, 'salary_structure_id');
+        return $this->belongsTo(HrmDepartment::class, 'department_id');
+    }
+
+    public function position(): BelongsTo
+    {
+        return $this->belongsTo(HrmPosition::class, 'position_id');
+    }
+
+    public function employeeSalaryStructure(): BelongsTo
+    {
+        return $this->belongsTo(HrmEmployeeSalaryStructure::class, 'employee_salary_structure_id');
+    }
+
+    public function preparer(): BelongsTo
+    {
+        return $this->belongsTo(User::class, 'prepared_by');
+    }
+
+    public function hrReviewer(): BelongsTo
+    {
+        return $this->belongsTo(User::class, 'hr_reviewed_by');
+    }
+
+    public function financeVerifier(): BelongsTo
+    {
+        return $this->belongsTo(User::class, 'finance_verified_by');
+    }
+
+    public function approver(): BelongsTo
+    {
+        return $this->belongsTo(User::class, 'approved_by');
     }
 }

@@ -90,12 +90,10 @@ class SchoolProfile extends Page
 
                                 TextInput::make('school_code')
                                     ->label('School Code')
-                                    ->maxLength(50)
-                                    ->unique(
-                                        table: 'school_settings',
-                                        column: 'school_code',
-                                        ignoreRecord: true,
-                                    ),
+                                    ->disabled()
+                                    ->dehydrated(false)
+                                    ->placeholder('Generated automatically on creation')
+                                    ->helperText('The system generates this code automatically.'),
 
                                 TextInput::make('motto')
                                     ->label('School Motto')

@@ -211,7 +211,7 @@ class HrmEmployeeService
             'user_id' => $user?->getKey(),
             'department_id' => $position->department_id,
             'position_id' => $position->getKey(),
-            'supervisor_id' => $data['supervisor_id'] ?? null,
+            'supervisor_id' => filled($data['supervisor_id'] ?? null) ? (int) $data['supervisor_id'] : null,
             'first_name' => trim($data['first_name']),
             'middle_name' => filled($data['middle_name'] ?? null) ? trim($data['middle_name']) : null,
             'last_name' => filled($data['last_name'] ?? null) ? trim($data['last_name']) : null,

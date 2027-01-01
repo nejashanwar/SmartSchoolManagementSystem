@@ -1263,7 +1263,7 @@
                 ['label'=>__('Create vacancy'),'url'=>\App\Filament\Pages\Hrm\RecruitmentAndContracts::getUrl().'?tab=vacancies'],
                 ['label'=>__('Record staff attendance'),'url'=>\App\Filament\Pages\Hrm\AttendanceAndLeave::getUrl()],
                 ['label'=>__('Review leave request'),'url'=>\App\Filament\Pages\Hrm\AttendanceAndLeave::getUrl().'?tab=leave-requests'],
-                ['label'=>__('Prepare payroll'),'url'=>\App\Filament\Pages\Hrm\PayrollManagement::getUrl()],
+                ['label'=>__('Prepare payroll'),'url'=>\App\Filament\Clusters\PayrollManagement\Resources\HrmPayrollBudgets\HrmPayrollBudgetResource::getUrl()],
                 ['label'=>__('Generate HR report'),'url'=>\App\Filament\Pages\Hrm\HrmReports::getUrl()]
             ] as $action)
                 <a href="{{ $action['url'] }}" class="hrm-quick-action rounded-xl border p-4 font-medium text-primary-700 hover:bg-primary-50 dark:text-primary-300 dark:hover:bg-primary-950">

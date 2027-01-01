@@ -7,7 +7,6 @@ use App\Filament\Pages\Hrm\EmployeeManagement;
 use App\Filament\Pages\Hrm\EmployeeRelationsAndLifecycle;
 use App\Filament\Pages\Hrm\HrmDashboard;
 use App\Filament\Pages\Hrm\HrmReports;
-use App\Filament\Pages\Hrm\PayrollManagement;
 use App\Filament\Pages\Hrm\PerformanceAndDevelopment;
 use App\Filament\Pages\Hrm\RecruitmentAndContracts;
 use App\Models\HrmPerformanceCriterion;
@@ -27,7 +26,6 @@ class HrmAccessControlSeeder extends Seeder
             ...EmployeeManagement::permissionNames(),
             ...RecruitmentAndContracts::permissionNames(),
             ...AttendanceAndLeave::permissionNames(),
-            ...PayrollManagement::permissionNames(),
             ...PerformanceAndDevelopment::permissionNames(),
             ...EmployeeRelationsAndLifecycle::permissionNames(),
             ...HrmReports::permissionNames(),
@@ -163,7 +161,6 @@ class HrmAccessControlSeeder extends Seeder
             'Upload:HrmLeaveSupportingDocument', 'Download:HrmLeaveSupportingDocument',
             'ViewAny:HrmLeaveBalance', 'View:HrmLeaveBalance', 'Manage:HrmLeaveBalance', 'Accrue:HrmLeaveBalance',
             'ViewAny:HrmHoliday', 'Create:HrmHoliday', 'Update:HrmHoliday',
-            PayrollManagement::permissionNames()[0],
             ...HrmReports::permissionNames(), 'Export:HrmReports', 'View:PayrollReports', 'Export:PayrollReports',
             'View:PayrollSalaryStructures', 'View:PayrollProcessing', 'View:PayrollApprovals',
             ...PerformanceAndDevelopment::permissionNames(),
@@ -197,7 +194,6 @@ class HrmAccessControlSeeder extends Seeder
         ];
 
         $payrollOfficerPermissions = [
-            ...PayrollManagement::permissionNames(),
             HrmDashboard::permissionNames()[0], 'View:HrmDashboardTab.Overview', 'View:HrmDashboardTab.Hr-alerts', 'View:HrmDashboardTab.Quick-actions',
             HrmReports::permissionNames()[0],
             'View:HrmReportsTab.Payroll-reports',
@@ -246,7 +242,6 @@ class HrmAccessControlSeeder extends Seeder
             HrmReports::permissionNames()[4],
             'View:SeparationManagement', 'View:EmployeeClearance', 'Approve:HrmTransferBudget', 'ViewAny:HrmTransfer', 'View:HrmTransfer',
             'ViewAny:HrmSeparation', 'View:HrmSeparation', 'Settle:HrmSeparation', 'Confirm:HrmSeparationPayment',
-            PayrollManagement::permissionNames()[0], 'View:PayrollBudgetPlanning', 'View:PayrollApprovals', 'View:PayrollPayments',
             'ViewAny:HrmPayrollBudget', 'View:HrmPayrollBudget', 'Create:HrmPayrollBudget', 'Update:HrmPayrollBudget', 'Approve:HrmPayrollBudget',
             'ViewAny:HrmDepartmentPayrollBudget', 'Create:HrmDepartmentPayrollBudget', 'Update:HrmDepartmentPayrollBudget', 'Approve:HrmDepartmentPayrollBudget',
             'ViewAny:HrmPayrollRun', 'View:HrmPayrollRun', 'Verify:HrmPayrollRun', 'Manage:HrmPayrollAccountMapping',

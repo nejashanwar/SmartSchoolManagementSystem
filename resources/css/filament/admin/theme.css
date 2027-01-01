@@ -3,6 +3,7 @@
 @import './hrm-recruitment-workspace.css';
 @import './hrm-attendance-leave.css';
 @import './hrm-workspace.css';
+@import './hrm-payroll-management.css';
 
 @source '../../../../app/Filament/**/*';
 @source '../../../../resources/views/filament/**/*';

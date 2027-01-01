@@ -2,12 +2,16 @@
 
 namespace App\Models;
 
+use App\Models\Concerns\HasGeneratedCode;
+
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 
 class HrmPosition extends Model
 {
+    use HasGeneratedCode;
+
     protected $table = 'hr_positions';
 
     protected $fillable = [

@@ -77,6 +77,54 @@ class AccessControlSeeder extends Seeder
             'Reverse:JournalEntry',
             'ViewAny:FinanceReport',
 
+            // Payroll Management permissions
+            'ViewAny:HrmPayrollBudget', 'View:HrmPayrollBudget',
+            'Create:HrmPayrollBudget', 'Update:HrmPayrollBudget', 'Approve:HrmPayrollBudget',
+
+            'ViewAny:HrmSalaryStructure', 'View:HrmSalaryStructure',
+            'Create:HrmSalaryStructure', 'Update:HrmSalaryStructure', 'Approve:HrmSalaryStructure',
+            'Submit:HrmSalaryStructureVersion', 'Approve:HrmSalaryStructureVersion',
+            'Reject:HrmSalaryStructureVersion',
+
+            'ViewAny:HrmSalaryGrade', 'View:HrmSalaryGrade',
+            'Create:HrmSalaryGrade', 'Update:HrmSalaryGrade',
+
+            'ViewAny:HrmSalaryComponent', 'View:HrmSalaryComponent',
+            'Create:HrmSalaryComponent', 'Update:HrmSalaryComponent', 'Approve:HrmSalaryComponent',
+
+            'ViewAny:HrmEmployeeSalaryStructure', 'View:HrmEmployeeSalaryStructure',
+            'Create:HrmEmployeeSalaryStructure', 'Update:HrmEmployeeSalaryStructure',
+            'Approve:HrmEmployeeSalaryStructure',
+
+            'ViewAny:HrmEmployeeSalaryAllocation', 'View:HrmEmployeeSalaryAllocation',
+            'Create:HrmEmployeeSalaryAllocation', 'Update:HrmEmployeeSalaryAllocation',
+            'Submit:HrmEmployeeSalaryAllocation', 'Review:HrmEmployeeSalaryAllocation',
+            'Verify:HrmEmployeeSalaryAllocation', 'Approve:HrmEmployeeSalaryAllocation',
+
+            'ViewAny:HrmPayrollPeriod', 'View:HrmPayrollPeriod',
+            'Create:HrmPayrollPeriod', 'Update:HrmPayrollPeriod',
+            'Open:HrmPayrollPeriod', 'Close:HrmPayrollPeriod',
+
+            'ViewAny:HrmPayrollRun', 'View:HrmPayrollRun',
+            'Create:HrmPayrollRun', 'Update:HrmPayrollRun',
+            'Calculate:HrmPayrollRun', 'Submit:HrmPayrollRun',
+            'Review:HrmPayrollRun', 'Verify:HrmPayrollRun',
+            'Approve:HrmPayrollRun', 'Post:HrmPayrollRun',
+
+            'ViewAny:HrmPayrollPayment', 'View:HrmPayrollPayment',
+            'Create:HrmPayrollPayment', 'Confirm:HrmPayrollPayment',
+            'Fail:HrmPayrollPayment', 'Reverse:HrmPayrollPayment',
+
+            'ViewAny:HrmPayrollReconciliation', 'View:HrmPayrollReconciliation',
+            'Create:HrmPayrollReconciliation', 'Resolve:HrmPayrollReconciliation',
+
+            'ViewAny:HrmPayrollAdjustment', 'View:HrmPayrollAdjustment',
+            'Create:HrmPayrollAdjustment', 'Update:HrmPayrollAdjustment',
+            'Submit:HrmPayrollAdjustment', 'Approve:HrmPayrollAdjustment',
+
+            'ViewAny:HrmPayrollReport', 'View:HrmPayrollReport',
+            'Export:HrmPayrollReport',
+
             // Resource Management permissions
             'ViewAny:Store', 'View:Store', 'Create:Store', 'Update:Store',
             'ViewAny:InventoryCategory', 'View:InventoryCategory',

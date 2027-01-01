@@ -90,6 +90,21 @@ class ContractRenewalsTab extends Component
         $this->authorizeTab();
         $contract = HrmContract::query()->findOrFail($this->contractId);
         Gate::authorize('renew', $contract);
+
+        foreach (['working_hours_per_week', 'probation_period_days'] as $field) {
+            if (! isset($this->data[$field]) || $this->data[$field] === '') {
+                $this->data[$field] = null;
+            }
+        }
+
+        if (! isset($this->data['proposed_ends_on']) || $this->data['proposed_ends_on'] === '') {
+            $this->data['proposed_ends_on'] = null;
+        }
+
+        if (isset($this->data['salary_terms']['base_amount']) && $this->data['salary_terms']['base_amount'] === '') {
+            $this->data['salary_terms']['base_amount'] = null;
+        }
+
         $rules = [
             'data.proposed_starts_on' => ['required', 'date'],
             'data.proposed_ends_on' => ['nullable', 'date', 'after_or_equal:data.proposed_starts_on'],

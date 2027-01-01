@@ -13,7 +13,15 @@ class HrmPayrollApproval extends Model
 
     protected function casts(): array
     {
-        return ['snapshot_totals' => 'array', 'decided_at' => 'datetime'];
+        return [
+            'snapshot_totals' => 'array',
+            'decided_at' => 'datetime',
+        ];
+    }
+
+    public function payrollRun(): BelongsTo
+    {
+        return $this->belongsTo(HrmPayrollRun::class, 'payroll_run_id');
     }
 
     public function actor(): BelongsTo

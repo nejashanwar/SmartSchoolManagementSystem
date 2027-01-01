@@ -109,6 +109,12 @@ class ApplicationsTab extends Component
         $this->authorizeTab();
         $application = $this->editingId ? HrmApplication::query()->findOrFail($this->editingId) : null;
         Gate::authorize($application ? 'update' : 'create', $application ?? HrmApplication::class);
+        // Optional numeric input must be NULL when left empty.
+        if (! array_key_exists('experience_years', $this->data)
+            || $this->data['experience_years'] === '') {
+            $this->data['experience_years'] = null;
+        }
+
         $teachingPosition = filled($this->data['vacancy_id'] ?? null)
             && HrmVacancy::query()->whereKey($this->data['vacancy_id'])->whereHas('position', fn ($query) => $query->where('is_teaching_position', true))->exists();
         $validated = $this->validate([
@@ -117,7 +123,7 @@ class ApplicationsTab extends Component
             'data.phone' => ['nullable', 'string', 'max:40'],
             'data.email' => [$teachingPosition ? 'required' : 'nullable', 'email', 'max:255'],
             'data.qualification' => ['nullable', 'string', 'max:5000'],
-            'data.experience_years' => ['nullable', 'integer', 'between:0,80'],
+            'data.experience_years' => ['nullable', 'integer', 'min:0', 'max:80'],
             'data.experience_details' => ['nullable', 'string', 'max:5000'],
             'data.application_date' => ['required', 'date', 'before_or_equal:today'],
             'data.notes' => ['nullable', 'string', 'max:5000'],

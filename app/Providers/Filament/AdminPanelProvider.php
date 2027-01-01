@@ -44,12 +44,48 @@ class AdminPanelProvider extends PanelProvider
                 'primary' => Color::hex('#172b4d'),
             ])
             ->discoverResources(in: app_path('Filament/Resources'), for: 'App\Filament\Resources')
+            ->discoverClusters(in: app_path('Filament/Clusters'), for: 'App\\Filament\\Clusters')
 
             ->navigationItems([
                 NavigationItem::make('Inventory & Stock Management')->icon('heroicon-o-rectangle-stack')->group('Resource Management')->sort(2),
                 NavigationItem::make('Procurement Management')->icon('heroicon-o-shopping-cart')->group('Resource Management')->sort(3),
                 NavigationItem::make('Maintenance Management')->icon('heroicon-o-wrench-screwdriver')->group('Resource Management')->sort(4),
                 NavigationItem::make('Store & Distribution Management')->icon('heroicon-o-building-storefront')->group('Resource Management')->sort(5),
+
+                // Payroll Management sidebar parent
+                NavigationItem::make('Payroll Management')
+                    ->key('Payroll Management')
+                    ->group('Human Resource Management')
+                    ->icon('heroicon-o-banknotes')
+                    ->sort(0)
+                    ->visible(fn () => collect([
+                        'ViewAny:HrmPayrollBudget',
+                        'ViewAny:HrmSalaryStructure',
+                        'ViewAny:HrmSalaryGrade',
+                        'ViewAny:HrmSalaryComponent',
+                        'ViewAny:HrmEmployeeSalaryStructure',
+                        'ViewAny:HrmEmployeeSalaryAllocation',
+                    ])->contains(fn ($permission) => auth()->user()?->can($permission))),
+
+                NavigationItem::make('Payroll Operations Workspace')
+                    ->key(\App\Filament\Pages\Hrm\PayrollManagement::class)
+                    ->group('Human Resource Management')
+                    ->parentItem('Payroll Management')
+                    ->icon('heroicon-o-chart-bar')
+                    ->sort(1)
+                    ->url(fn () => \App\Filament\Pages\Hrm\PayrollManagement::getUrl())
+                    ->visible(fn () => \App\Filament\Pages\Hrm\PayrollManagement::canAccess()),
+
+                // Consolidated Salary & Compensation Management page
+                NavigationItem::make('Salary & Compensation Management')
+                    ->key(\App\Filament\Pages\Hrm\SalaryCompensationManagement::class)
+                    ->group('Human Resource Management')
+                    ->parentItem('Payroll Management')
+                    ->icon('heroicon-o-banknotes')
+                    ->sort(2)
+                    ->url(fn () => \App\Filament\Pages\Hrm\SalaryCompensationManagement::getUrl())
+                    ->visible(fn () => \App\Filament\Pages\Hrm\SalaryCompensationManagement::canAccess()),
+
             ])
             ->discoverPages(in: app_path('Filament/Pages'), for: 'App\Filament\Pages')
             ->pages([

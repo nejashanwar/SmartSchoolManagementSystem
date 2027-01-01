@@ -11,6 +11,7 @@ use App\Models\HrmPosition;
 use App\Models\HrmVacancy;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Gate;
+use Illuminate\Support\Facades\Validator;
 use Illuminate\Validation\ValidationException;
 
 class HrmRecruitmentService
@@ -98,6 +99,20 @@ class HrmRecruitmentService
     public function saveApplication(array $data, ?HrmApplication $application = null): HrmApplication
     {
         $application ? Gate::authorize('update', $application) : Gate::authorize('create', HrmApplication::class);
+
+        // Protect the nullable integer column from empty-string values.
+        if (! array_key_exists('experience_years', $data) || $data['experience_years'] === '') {
+            $data['experience_years'] = null;
+        }
+
+        // Validate here as well, so other callers cannot bypass this rule.
+        Validator::make($data, [
+            'experience_years' => ['nullable', 'integer', 'min:0', 'max:80'],
+        ])->validate();
+
+        if ($data['experience_years'] !== null) {
+            $data['experience_years'] = (int) $data['experience_years'];
+        }
 
         return DB::transaction(function () use ($data, $application): HrmApplication {
             if ($application && ! in_array($application->status, ['draft'], true)) {
@@ -248,6 +263,16 @@ class HrmRecruitmentService
             throw ValidationException::withMessages(['interview' => __('Only scheduled interviews can receive an evaluation.')]);
         }
 
+        if (! array_key_exists('score', $data) || $data['score'] === '') {
+            $data['score'] = null;
+        }
+
+        $data = Validator::make($data, [
+            'score' => ['nullable', 'integer', 'between:0,100'],
+            'notes' => ['nullable', 'string', 'max:5000'],
+            'recommendation' => ['required', 'string', 'in:shortlist,reject,reinterview'],
+        ])->validate();
+
         $evaluation = HrmInterviewEvaluation::query()->updateOrCreate(
             ['interview_id' => $interview->getKey(), 'evaluator_id' => auth()->id()],
             $data,
@@ -266,6 +291,9 @@ class HrmRecruitmentService
         if (! in_array($recommendation, ['shortlist', 'reject', 'reinterview'], true)) {
             throw ValidationException::withMessages(['recommendation' => __('Choose an allowed final recommendation.')]);
         }
+        Validator::make(['notes' => $notes], [
+            'notes' => ['nullable', 'string', 'max:5000'],
+        ])->validate();
         if ($interview->status !== 'scheduled' || ! $interview->evaluations()->exists()) {
             throw ValidationException::withMessages(['interview' => __('A scheduled interview with at least one evaluation is required before finalizing.')]);
         }
@@ -291,6 +319,18 @@ class HrmRecruitmentService
     public function saveContract(array $data, ?HrmContract $contract = null): HrmContract
     {
         $contract ? Gate::authorize('update', $contract) : Gate::authorize('create', HrmContract::class);
+
+        // Defensive normalization: optional database integer columns
+        // must receive NULL instead of an empty string.
+        foreach (['working_hours_per_week', 'probation_period_days'] as $field) {
+            if (! array_key_exists($field, $data) || $data[$field] === '') {
+                $data[$field] = null;
+            }
+        }
+
+        if (($data['ends_on'] ?? null) === '') {
+            $data['ends_on'] = null;
+        }
 
         return DB::transaction(function () use ($data, $contract): HrmContract {
             if ($contract && ! in_array($contract->status, ['draft', 'rejected'], true)) {
@@ -419,6 +459,35 @@ class HrmRecruitmentService
         if (! in_array($contract->status, ['active', 'approved', 'expired'], true)) {
             throw ValidationException::withMessages(['contract' => __('Only approved, active or expired contracts can be renewed.')]);
         }
+
+        foreach (['working_hours_per_week', 'probation_period_days', 'proposed_ends_on'] as $field) {
+            if (! isset($data[$field]) || $data[$field] === '') {
+                $data[$field] = null;
+            }
+        }
+
+        if (isset($data['salary_terms']['base_amount']) && $data['salary_terms']['base_amount'] === '') {
+            $data['salary_terms']['base_amount'] = null;
+        }
+
+        $rules = [
+            'proposed_starts_on' => ['required', 'date'],
+            'proposed_ends_on' => ['nullable', 'date', 'after_or_equal:proposed_starts_on'],
+            'contract_type' => ['required', 'string', 'in:permanent,fixed_term,temporary,probation,part_time,other'],
+            'working_hours_per_week' => ['nullable', 'integer', 'between:1,168'],
+            'benefits' => ['nullable', 'string', 'max:5000'],
+            'probation_period_days' => ['nullable', 'integer', 'between:0,730'],
+            'reason' => ['required', 'string', 'max:5000'],
+        ];
+
+        if (auth()->user()?->can('Update:HrmContractSalaryTerms')) {
+            $rules['salary_terms'] = ['nullable', 'array'];
+            $rules['salary_terms.base_amount'] = ['nullable', 'numeric', 'min:0', 'max:999999999'];
+            $rules['salary_terms.currency'] = ['nullable', 'string', 'size:3'];
+            $rules['salary_terms.reference'] = ['nullable', 'string', 'max:120'];
+        }
+
+        $data = Validator::make($data, $rules)->validate();
 
         return DB::transaction(function () use ($contract, $data): HrmContractRenewal {
             $contract = HrmContract::query()->lockForUpdate()->findOrFail($contract->getKey());
